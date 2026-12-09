@@ -41,6 +41,7 @@ body.playing #sky{display:none}
 </style>
 </head>
 <body>
+<button id="mus" aria-label="背景音樂開關">♪</button>
 <svg id="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <pattern id="win" width="14" height="16" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="4" height="6" fill="#EDB72A" opacity=".35"/></pattern>
@@ -77,6 +78,9 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 .lv{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;margin-left:6px;font-weight:700}
 .lv.e{background:#163d27;color:#9ee6bd}.lv.m{background:#4a3a08;color:#f6d77a}.lv.h{background:#4d0b18;color:#ffb3c0}
 #bStart{font-size:22px;padding:14px 36px}
+.filebtn{display:inline-flex;align-items:center;min-height:50px;border:3px solid #000;border-radius:10px;padding:10px 20px;font-weight:900;background:rgba(255,255,255,.06);box-shadow:4px 4px 0 #000;cursor:pointer}
+#mus{position:fixed;left:12px;bottom:12px;z-index:20;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;font-size:24px;background:var(--pink);color:#2a0014}
+#mus.off{background:#2a2333;color:var(--mut);text-decoration:line-through}
 </style>
 <section id="setup" class="scr on">
   <div class="kicker">支線任務三 · 寶島尋寶圖</div>
@@ -105,12 +109,19 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
       <div class="row" id="sfxBtns" style="gap:8px">
         <button class="ghost" data-sfx="ok">答對</button><button class="ghost" data-sfx="pass">PASS</button><button class="ghost" data-sfx="reveal">揭題</button><button class="ghost" data-sfx="last">最後 10 秒</button><button class="ghost" data-sfx="timeup">時間到</button><button class="ghost" data-sfx="passed">任務完成</button><button class="ghost" data-sfx="fanfare">公布冠軍</button>
       </div>
+      <h3 style="margin-top:18px">背景音樂</h3>
+      <div class="fields">
+        <label for="tMus">音樂</label><select id="tMus"><option value="built">內建：西岸 G-funk（原創）</option><option value="file">自選音樂檔</option><option value="off">關閉</option></select>
+        <label for="tVol">音量</label><input id="tVol" type="range" min="0" max="100" style="padding:0">
+      </div>
+      <div class="row" style="margin-top:10px"><label class="filebtn">選擇音樂檔<input type="file" id="tFile" accept="audio/*" hidden></label><span class="note" id="fileName"></span></div>
+      <p style="margin-top:10px">從開始任務到結算一直播放；輪到隊伍作畫時會自動調小，讓猜題的人聽得到。</p>
     </div>
   </div>
-  <div class="grid" style="margin-top:16px">
-    <div class="card"><h3>題庫<span class="lv e">簡單</span></h3><textarea id="tE"></textarea></div>
-    <div class="card"><h3>題庫<span class="lv m">中等</span></h3><textarea id="tM"></textarea></div>
-    <div class="card"><h3>題庫<span class="lv h">困難</span></h3><textarea id="tH"></textarea></div>
+  <div class="card" style="margin-top:16px">
+    <h3>題庫（一行一題）</h3>
+    <p>所有題目放在同一個題庫，各隊隨機抽、彼此不重複。想加題目直接打在最下面。</p>
+    <textarea id="tP" style="min-height:220px;columns:auto"></textarea>
   </div>
   <p class="note" id="poolInfo"></p>
   <div class="row"><button class="gold" id="bStart">開始任務</button><button class="ghost" id="bReset">恢復預設題庫</button></div>
@@ -224,60 +235,60 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 <script>
 {
 const DEF={
- teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,crew:3,rev:3,tb:15,sound:true,
- e:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕",
- m:"臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡",
- h:"日月潭 天燈 大腸包小腸 颱風 無人機 海盜 藏寶圖 剪刀石頭布 台灣黑熊 衝浪 掃地機器人 外送員 自拍 塞車 雪人 恐龍 火山 金字塔 美人魚 外星人 火箭 潛水艇 熱氣球 消防車 獨角獸 聖誕老人 太空人 舞獅 夾娃娃機 鯊魚"
+ teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,crew:3,rev:3,tb:15,sound:true,music:"built",vol:60,
+ p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗"
 };
-const CK="gta-cfg-v2",GK="gta-game-v2",PAT="EEMEMHMEHMEMHEMHEMHH",LV={E:"e",M:"m",H:"h"};
+const CK="gta-cfg-v3",GK="gta-game-v2";
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const split=s=>[...new Set(String(s||"").split(/[\s,，、]+/).map(x=>x.trim()).filter(Boolean))];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cfg=Object.assign({},DEF,store.get(CK)||{});
-let teams=[],cur=-1,G=null,tbQ=null,wake=null,pools={E:[],M:[],H:[]};
-const all=L=>split(cfg[LV[L]]);
+let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[];
+const all=()=>split(cfg.p);
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 const tv=v=>v==null||v<0?Infinity:v;
 const passTxt=()=>cfg.pass<0?"PASS 不限次數":cfg.pass===0?"不能 PASS":`可 PASS ${cfg.pass} 次`;
 
-function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));document.body.classList.toggle("playing",id==="play");if(id==="play")fit();window.scrollTo(0,0)}
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));document.body.classList.toggle("playing",id==="play");level();if(id==="play")fit();window.scrollTo(0,0)}
 
 function fillSetup(){
   $("tTeams").value=cfg.teams;$("tSecs").value=cfg.secs;$("tPass").value=String(cfg.pass);$("tCrew").value=String(cfg.crew);
   $("tRev").value=cfg.rev;$("tTb").value=cfg.tb;$("tSnd").checked=cfg.sound!==false;
-  $("tE").value=split(cfg.e).join("\n");$("tM").value=split(cfg.m).join("\n");$("tH").value=split(cfg.h).join("\n");info();
+  $("tP").value=split(cfg.p).join("\n");$("tMus").value=cfg.music||"built";$("tVol").value=cfg.vol??60;info();
   const sv=store.get(GK),played=sv&&Array.isArray(sv.teams)?sv.teams.filter(t=>t.score!==null).length:0;
   $("resumeRow").style.display=played?"flex":"none";if(played)$("bResume").textContent=`繼續上次的遊戲（${played}／${sv.teams.length} 隊已上台）`;
 }
 function readSetup(){
   const n=(id,lo,hi,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))};
   cfg.teams=$("tTeams").value;cfg.secs=n("tSecs",30,600,120);cfg.pass=parseInt($("tPass").value,10);cfg.crew=parseInt($("tCrew").value,10);
-  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.sound=$("tSnd").checked;cfg.e=$("tE").value;cfg.m=$("tM").value;cfg.h=$("tH").value;store.set(CK,cfg);
+  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.music=$("tMus").value;cfg.vol=+$("tVol").value;store.set(CK,cfg);
 }
 function info(){
-  const tn=$("tTeams").value.split("\n").map(s=>s.trim()).filter(Boolean).length;
-  const c=[split($("tE").value).length,split($("tM").value).length,split($("tH").value).length];
-  const low=c.some(x=>x<tn*6);
-  $("poolInfo").textContent=`題庫：簡單 ${c[0]}、中等 ${c[1]}、困難 ${c[2]} 題（重複的會自動去掉）。每隊的題目依「簡單→困難」同樣的節奏出題，各隊不重複；`+(low?`以 ${tn} 隊來說題目偏少，用完會開始重複，建議每級至少 ${tn*6} 題。`:"數量足夠。");
+  const tn=$("tTeams").value.split("\n").map(s=>s.trim()).filter(Boolean).length,c=split($("tP").value).length,need=tn*15;
+  $("poolInfo").textContent=`題庫共 ${c} 題（重複的會自動去掉）。各隊隨機出題、彼此不重複；`+(c<need?`以 ${tn} 隊來說建議至少 ${need} 題，不然後面的隊伍可能抽到別隊出過的題目。`:"數量足夠。");
 }
-["tTeams","tE","tM","tH"].forEach(id=>$(id).addEventListener("input",info));
-$("bReset").onclick=()=>{$("tE").value=split(DEF.e).join("\n");$("tM").value=split(DEF.m).join("\n");$("tH").value=split(DEF.h).join("\n");info()};
+["tTeams","tP"].forEach(id=>$(id).addEventListener("input",info));
+$("bReset").onclick=()=>{$("tP").value=split(DEF.p).join("\n");info()};
 
-let actx=null,master=null;
-function unlockAudio(){try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.7;master.connect(actx.destination)}if(actx.resume)actx.resume()}catch(e){}}
+let actx=null,master=null,NB=null,curBus=null,pvBus=null,seqT=[];
+function unlockAudio(){try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.8;master.connect(actx.destination);
+  NB=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
+  if(actx.resume)actx.resume()}catch(e){}bgmApply()}
 const on=()=>actx&&cfg.sound!==false;
-function tone(f,t0,d,o){o=o||{};try{if(!on())return;const t=actx.currentTime+t0,v=o.v||.15;
-  const os=actx.createOscillator(),g=actx.createGain();os.type=o.type||"square";os.frequency.setValueAtTime(f,t);
-  if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+d);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  let node=os;if(o.lp){const f2=actx.createBiquadFilter();f2.type="lowpass";f2.frequency.value=o.lp;os.connect(f2);node=f2}
-  node.connect(g);g.connect(master);os.start(t);os.stop(t+d+.03)}catch(e){}}
-function noise(t0,d,v,type,f1,f2){try{if(!on())return;const t=actx.currentTime+t0,n=Math.max(1,Math.floor(actx.sampleRate*d)),b=actx.createBuffer(1,n,actx.sampleRate),c=b.getChannelData(0);
-  for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const src=actx.createBufferSource(),fl=actx.createBiquadFilter(),g=actx.createGain();src.buffer=b;fl.type=type;
-  fl.frequency.setValueAtTime(f1,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  src.connect(fl);fl.connect(g);g.connect(master);src.start(t);src.stop(t+d)}catch(e){}}
+function osc(f,at,d,o,out){const v=o.v||.15,os=actx.createOscillator(),g=actx.createGain(),a=o.att||.008;os.type=o.type||"square";
+  os.frequency.setValueAtTime(o.from||f,at);if(o.from)os.frequency.exponentialRampToValueAtTime(f,at+(o.glide||.08));if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,at+d);
+  if(o.vib){const l=actx.createOscillator(),lg=actx.createGain();l.frequency.value=5.5;lg.gain.value=o.vib;l.connect(lg);lg.connect(os.frequency);l.start(at);l.stop(at+d+.05)}
+  g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(v,at+a);if(o.hold)g.gain.setValueAtTime(v,at+Math.max(a+.001,d*o.hold));g.gain.exponentialRampToValueAtTime(.0001,at+d);
+  let n=os;if(o.lp){const fl=actx.createBiquadFilter();fl.type="lowpass";fl.frequency.value=o.lp;os.connect(fl);n=fl}
+  n.connect(g);g.connect(out);os.start(at);os.stop(at+d+.05)}
+function nz(at,d,v,type,f1,f2,out){const src=actx.createBufferSource(),fl=actx.createBiquadFilter(),g=actx.createGain();src.buffer=NB;fl.type=type;
+  fl.frequency.setValueAtTime(f1,at);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,at+d);g.gain.setValueAtTime(v,at);g.gain.exponentialRampToValueAtTime(.0001,at+d);
+  src.connect(fl);fl.connect(g);g.connect(out);src.start(at,Math.random()*.5,d)}
+function tone(f,t0,d,o){try{if(on())osc(f,actx.currentTime+t0,d,o||{},curBus||master)}catch(e){}}
+function noise(t0,d,v,type,f1,f2){try{if(on())nz(actx.currentTime+t0,d,v,type,f1,f2,curBus||master)}catch(e){}}
+function sched(ms,fn){const b=curBus;seqT.push(setTimeout(()=>{const p=curBus;curBus=b;fn();curBus=p},ms))}
 const kick=t=>tone(150,t,.38,{type:"sine",f2:42,v:.9});
 const snare=t=>{noise(t,.16,.35,"highpass",1500);tone(190,t,.08,{type:"triangle",v:.25})};
 const hat=(t,v)=>noise(t,.045,v||.18,"highpass",7000);
@@ -293,20 +304,57 @@ const SFX={
   passed(){[[0,73.4],[.2,87.3],[.4,110],[.6,146.8]].forEach(([t,f])=>tone(f,t,.2,{type:"sawtooth",v:.22,lp:700}));
     kick(0);hat(.1);snare(.2);hat(.3);kick(.4);snare(.6);stab(.6,[293.7,349.2,440,523.3,659.3],.8,.045)},
   fanfare(){SFX.passed();kick(1);snare(1.2);stab(1,[392,493.9,587.3,740],1.1,.05);tone(98,1,1.1,{type:"sawtooth",v:.2,lp:600})},
-  reveal(){[0,1,2].forEach(i=>setTimeout(SFX.blip,i*1000));setTimeout(SFX.go,3000)},
-  last(){[10,9,8,7,6,5,4].forEach((n,i)=>setTimeout(()=>SFX.tick(n),i*1000));[0,1,2].forEach(i=>setTimeout(SFX.beep,(7+i)*1000));setTimeout(SFX.timeup,10000)}
+  reveal(){SFX.blip();sched(1000,SFX.blip);sched(2000,SFX.blip);sched(3000,SFX.go)},
+  last(){[10,9,8,7,6,5,4].forEach((n,i)=>sched(i*1000,()=>SFX.tick(n)));[0,1,2].forEach(i=>sched((7+i)*1000,SFX.beep));sched(10000,SFX.timeup)}
 };
-$("sfxBtns").addEventListener("click",e=>{const b=e.target.closest("button[data-sfx]");if(!b)return;unlockAudio();const was=cfg.sound;cfg.sound=$("tSnd").checked;SFX[b.dataset.sfx]();cfg.sound=was});
+function stopPreview(){seqT.forEach(clearTimeout);seqT=[];if(pvBus){const old=pvBus;pvBus=null;try{old.gain.setTargetAtTime(0,actx.currentTime,.015)}catch(e){}setTimeout(()=>{try{old.disconnect()}catch(e){}},300)}}
+$("sfxBtns").addEventListener("click",e=>{const b=e.target.closest("button[data-sfx]");if(!b)return;unlockAudio();if(!actx)return;stopPreview();
+  pvBus=actx.createGain();pvBus.connect(master);const was=cfg.sound;cfg.sound=$("tSnd").checked;curBus=pvBus;SFX[b.dataset.sfx]();curBus=null;cfg.sound=was});
 
-function initPools(){const used=new Set(teams.flatMap(t=>t.seen||[]));for(const L of "EMH")pools[L]=shuf(all(L).filter(w=>!used.has(w)))}
-function draw(t,L){let w=pools[L].pop();
-  if(w===undefined){pools[L]=shuf(all(L).filter(x=>!t.seen.includes(x)));w=pools[L].pop()}
-  if(w===undefined){const a=all(L).length?all(L):all("E").concat(all("M"),all("H"));w=a.length?a[Math.floor(Math.random()*a.length)]:"（題庫空了）"}
+const BPM=92,ST=60/BPM/4,SW=.14,ROOT=[55,73.42,87.31,82.41];
+const CH=[[220,261.6,329.6,392],[174.6,220,261.6,329.6],[261.6,329.6,349.2,440],[207.7,246.9,293.7,329.6]];
+const BASS=[[0,1,3],[3,1,1],[6,2,1],[8,1,2],[11,1.5,1],[14,2,1]];
+const LEAD=[[2,659.3,2],[4,587.3,2],[6,523.3,6,587.3],[14,440,2],[18,523.3,2],[20,587.3,2],[22,659.3,8,587.3],[34,784,2],[36,659.3,2],[38,587.3,4],[42,523.3,4],[48,493.9,6,523.3],[56,587.3,2],[58,523.3,2],[60,493.9,4]];
+let bg=null,fileEl=null,fileUrl=null,fileGain=null;
+function bgmVol(){const v=(cfg.vol??60)/100;return document.body.classList.contains("playing")?v*.35:v}
+function level(){if(!actx)return;const v=bgmVol(),t=actx.currentTime;try{if(bg)bg.g.gain.setTargetAtTime(v*.9,t,.4);if(fileGain)fileGain.gain.setTargetAtTime(v,t,.4)}catch(e){}}
+function playStep(s,at,out){const bar=s>>4,i=s&15,r=ROOT[bar];
+  if(i===0||i===7||i===10)osc(140,at,.32,{type:"sine",f2:45,v:.75},out);
+  if(i===4||i===12){nz(at,.16,.22,"highpass",1500,0,out);osc(190,at,.08,{type:"triangle",v:.14},out)}
+  if(i%2===0&&i!==14)nz(at,.035,.07,"highpass",7000,0,out);
+  if(i===14)nz(at,.2,.06,"highpass",6000,0,out);
+  BASS.forEach(([st,m,len])=>{if(i===st)osc(r*m,at,len*ST*.95,{type:"sawtooth",v:.2,lp:420,att:.01,hold:.7},out)});
+  if(i===0)CH[bar].forEach(f=>osc(f,at,16*ST,{type:"triangle",v:.03,att:.25,hold:.6,lp:1600},out));
+  LEAD.forEach(([st,f,len,from])=>{if(s===st)osc(f,at,len*ST,{type:"sine",v:.06,att:.04,hold:.75,vib:7,from,glide:.12},out)})}
+function tickBgm(){if(!bg)return;try{while(bg.next<actx.currentTime+.15){playStep(bg.step,bg.next,bg.g);bg.next+=ST*(bg.step%2?1-SW:1+SW);bg.step=(bg.step+1)%64}}catch(e){}}
+function startBuilt(){const g=actx.createGain();g.gain.value=.0001;g.connect(master);bg={g,next:actx.currentTime+.15,step:0,timer:setInterval(tickBgm,25)}}
+function stopBuilt(){const b=bg;bg=null;clearInterval(b.timer);try{b.g.gain.setTargetAtTime(0,actx.currentTime,.1)}catch(e){}setTimeout(()=>{try{b.g.disconnect()}catch(e){}},1500)}
+function startFile(){if(!fileUrl){$("fileName").textContent="還沒選擇音樂檔";return}
+  if(!fileEl){fileEl=new Audio();fileEl.loop=true;try{const n=actx.createMediaElementSource(fileEl);fileGain=actx.createGain();fileGain.gain.value=.0001;n.connect(fileGain);fileGain.connect(master)}catch(e){}}
+  if(fileEl.src!==fileUrl)fileEl.src=fileUrl;const pr=fileEl.play();if(pr&&pr.catch)pr.catch(()=>{})}
+function bgmApply(){if(!actx)return;const m=cfg.music||"built";
+  if(m!=="built"&&bg)stopBuilt();if(m!=="file"&&fileEl)fileEl.pause();
+  if(m==="built"&&!bg)startBuilt();if(m==="file")startFile();level();$("mus").classList.toggle("off",m==="off")}
+function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("gta-bgm",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+function setFile(blob,name){if(fileUrl)URL.revokeObjectURL(fileUrl);fileUrl=URL.createObjectURL(blob);$("fileName").textContent="目前："+name}
+idb().then(db=>{const q=db.transaction("f").objectStore("f").get("bgm");q.onsuccess=()=>{const v=q.result;if(v&&v.blob)setFile(v.blob,v.name)}}).catch(()=>{});
+$("tFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;setFile(f,f.name);
+  idb().then(db=>db.transaction("f","readwrite").objectStore("f").put({name:f.name,blob:f},"bgm")).catch(()=>{});
+  $("tMus").value="file";cfg.music="file";store.set(CK,cfg);if(fileEl)fileEl.src=fileUrl;unlockAudio()};
+$("tMus").onchange=()=>{cfg.music=$("tMus").value;store.set(CK,cfg);unlockAudio()};
+$("tVol").oninput=()=>{cfg.vol=+$("tVol").value;store.set(CK,cfg);level()};
+$("mus").onclick=()=>{if(cfg.music==="off")cfg.music=cfg.lastMusic||"built";else{cfg.lastMusic=cfg.music;cfg.music="off"}$("tMus").value=cfg.music;store.set(CK,cfg);unlockAudio()};
+document.addEventListener("click",()=>unlockAudio(),{once:true,capture:true});
+
+function initPools(){const used=new Set(teams.flatMap(t=>t.seen||[]));pool=shuf(all().filter(w=>!used.has(w)))}
+function draw(t){let w=pool.pop();
+  if(w===undefined){pool=shuf(all().filter(x=>!t.seen.includes(x)));w=pool.pop()}
+  if(w===undefined){const a=all();w=a.length?a[Math.floor(Math.random()*a.length)]:"（題庫空了）"}
   t.seen.push(w);return w}
 const saveGame=()=>store.set(GK,{teams});
 
 $("bStart").onclick=()=>{
-  readSetup();unlockAudio();
+  readSetup();unlockAudio();stopPreview();
   const names=cfg.teams.split("\n").map(s=>s.trim()).filter(Boolean);
   if(!names.length){$("poolInfo").textContent="請至少輸入一隊。";return}
   teams=names.map(n=>({name:n,score:null,log:[],seen:[],tbs:[]}));tbQ=null;initPools();saveGame();renderLobby();show("lobby");
@@ -360,7 +408,7 @@ function startTimer(secs){const g=G;g.end=Date.now()+secs*1000;g.last=secs;rende
   g.tm=setInterval(()=>{if(G!==g||g.done){clearInterval(g.tm);return}const left=Math.max(0,Math.ceil((g.end-Date.now())/1000));
     if(left!==g.last){g.last=left;renderTime(left);if(left<=10&&left>3)SFX.tick(left);else if(left<=3&&left>0)SFX.beep()}
     if(left<=0)endTurn({timeUp:true})},100)}
-function nextPrompt(){const g=G;if(!g||g.done)return;g.word=draw(g.t,g.tb?"M":PAT[g.n%PAT.length]);g.n++;clearCv();
+function nextPrompt(){const g=G;if(!g||g.done)return;g.word=draw(g.t);g.n++;clearCv();
   reveal(()=>{if(g.tb){g.t0=Date.now();startTimer(cfg.tb)}})}
 function reveal(cb){const g=G;g.lock=true;setBtns();
   $("rvW").textContent=g.word;$("reveal").classList.add("on");
