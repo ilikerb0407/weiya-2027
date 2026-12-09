@@ -95,9 +95,9 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
     </div>
     <div class="card">
       <h3>規則</h3>
+      <p>每隊 3 人接力：1 人畫、2 人猜，答對或 PASS 後換下一位畫。</p>
       <div class="fields">
-        <label for="tCrew">玩法</label><select id="tCrew"><option value="3">3 人接力：每題換人畫</option><option value="2">2 人：固定 1 畫 1 猜</option></select>
-        <label for="tSecs">每隊秒數</label><input id="tSecs" type="number" inputmode="numeric" min="30" max="600" step="10">
+                <label for="tSecs">每隊秒數</label><input id="tSecs" type="number" inputmode="numeric" min="30" max="600" step="10">
         <label for="tPass">PASS 次數</label><select id="tPass"><option value="-1">不限</option><option value="0">不能 PASS</option><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option><option value="5">5 次</option></select>
         <label for="tRev">揭題秒數</label><input id="tRev" type="number" inputmode="numeric" min="1" max="10">
         <label for="tTb">加賽秒數</label><input id="tTb" type="number" inputmode="numeric" min="5" max="60">
@@ -235,7 +235,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 <script>
 {
 const DEF={
- teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,crew:3,rev:3,tb:15,sound:true,music:"built",vol:60,
+ teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,sound:true,music:"built",vol:60,
  p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗"
 };
 const CK="gta-cfg-v3",GK="gta-game-v2";
@@ -254,7 +254,7 @@ const passTxt=()=>cfg.pass<0?"PASS 不限次數":cfg.pass===0?"不能 PASS":`可
 function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));document.body.classList.toggle("playing",id==="play");level();if(id==="play")fit();window.scrollTo(0,0)}
 
 function fillSetup(){
-  $("tTeams").value=cfg.teams;$("tSecs").value=cfg.secs;$("tPass").value=String(cfg.pass);$("tCrew").value=String(cfg.crew);
+  $("tTeams").value=cfg.teams;$("tSecs").value=cfg.secs;$("tPass").value=String(cfg.pass);
   $("tRev").value=cfg.rev;$("tTb").value=cfg.tb;$("tSnd").checked=cfg.sound!==false;
   $("tP").value=split(cfg.p).join("\n");$("tMus").value=cfg.music||"built";$("tVol").value=cfg.vol??60;info();
   const sv=store.get(GK),played=sv&&Array.isArray(sv.teams)?sv.teams.filter(t=>t.score!==null).length:0;
@@ -262,7 +262,7 @@ function fillSetup(){
 }
 function readSetup(){
   const n=(id,lo,hi,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))};
-  cfg.teams=$("tTeams").value;cfg.secs=n("tSecs",30,600,120);cfg.pass=parseInt($("tPass").value,10);cfg.crew=parseInt($("tCrew").value,10);
+  cfg.teams=$("tTeams").value;cfg.secs=n("tSecs",30,600,120);cfg.pass=parseInt($("tPass").value,10);
   cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.music=$("tMus").value;cfg.vol=+$("tVol").value;store.set(CK,cfg);
 }
 function info(){
@@ -380,7 +380,7 @@ function openReady(){
   const t=teams[cur];
   $("rTag").textContent=tbQ?`同分加賽 · 第 ${tbQ.round+1} 輪`:"下一隊出任務";$("rName").textContent=t.name;
   $("rRule").textContent=tbQ?`只有一題，揭題後限時 ${cfg.tb} 秒，答對越快越好。`:
-    `限時 ${fmt(cfg.secs)}，${passTxt()}。每題先亮 ${cfg.rev} 秒，猜題者背對螢幕。`+(cfg.crew>2?"答對或 PASS 都要換下一位畫。":"");
+    `限時 ${fmt(cfg.secs)}，${passTxt()}。每題先亮 ${cfg.rev} 秒，猜題者背對螢幕。`+"答對或 PASS 都要換下一位畫。";
   $("count").style.display="none";$("rBtns").style.display="flex";show("ready");
 }
 $("bCancel").onclick=()=>{if(tbQ){tbQ=null;showFinal()}else show("lobby")};
@@ -421,10 +421,10 @@ function later(fn){const g=G;g.lock=true;setBtns();setTimeout(()=>{if(G===g&&!g.
 function onOk(){const g=G;if(!g||g.lock||g.done)return;
   if(g.tb){const s=(Date.now()-g.t0)/1000;SFX.ok();endTurn({tbTime:s});return}
   g.log.push({w:g.word,r:"ok"});g.score++;$("pScore").textContent=g.score;SFX.ok();
-  flash("答對！",cfg.crew>2?"換下一位畫":"下一題","",800);later(nextPrompt)}
+  flash("答對！","換下一位畫","",800);later(nextPrompt)}
 function onPass(){const g=G;if(!g||g.lock||g.done||g.tb||g.pass===0)return;
   g.log.push({w:g.word,r:"pass"});if(g.pass>0)g.pass--;updPass();SFX.pass();
-  flash("PASS",cfg.crew>2?"換下一位畫":"下一題","pass",800);later(nextPrompt)}
+  flash("PASS","換下一位畫","pass",800);later(nextPrompt)}
 $("bOk").onclick=onOk;$("bPass").onclick=onPass;
 let abortArm=0;
 $("bAbort").onclick=()=>{const b=$("bAbort");if(Date.now()-abortArm<3000){abortArm=0;b.textContent="中止這回合";endTurn({timeUp:true,abort:true});return}
