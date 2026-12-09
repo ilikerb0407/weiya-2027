@@ -2,371 +2,449 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>看圖說「畫」</title>
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Guess The Art">
+<meta name="theme-color" content="#0d0a14">
+<title>GTA – Guess The Art</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-/* VOICE: party game show, loud but clean, readable from the back of a banquet hall
-   IDEA: a night-city mission screen — every turn is a side mission, ending in MISSION PASSED
-   PICTURE: the drawing canvas itself fills most of the screen; the timer is the second hero
-   COLOUR and TYPE: night black, lucky red, fortune gold, neon pink accent; Noto Sans TC 900
-   LAYOUT: landscape = canvas left, control rail right; portrait stacks */
-:root{--bg:#121212;--panel:#1d1b1e;--ink:#f6f1e7;--mut:#a9a2a8;--gold:#D4A017;--red:#C8102E;--pink:#FF3E9A;--ok:#2EB872;color-scheme:dark}
+/* VOICE: loud party game show, a mission HUD from a neon night-city game (original, no official logo or font)
+   IDEA: every turn is a side mission — loading-screen skyline, outlined slanted titles, MISSION PASSED card
+   PICTURE: the drawing board fills the play screen; elsewhere a Taipei skyline with 101 glows on a magenta horizon
+   COLOUR and TYPE: night black, lucky red, fortune gold, neon pink and purple; Anton for Latin, Noto Sans TC 900
+   LAYOUT: landscape = board left, HUD rail right; portrait stacks; menus centred, max 1100px */
+:root{--night:#0d0a14;--ink:#fff;--mut:#b9aec6;--gold:#EDB72A;--red:#C8102E;--pink:#FF3E9A;--purple:#7B2CBF;--green:#2EB872;--panel:rgba(18,12,28,.82);color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
-button,input,textarea{font:inherit;color:inherit}
-button{min-height:48px;border:0;border-radius:14px;padding:10px 20px;font-weight:700;cursor:pointer;background:#2c2a2e}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-button:disabled{opacity:.35}
-.gold{background:var(--gold);color:#1a1300}.red{background:var(--red);color:#fff}.ok{background:var(--ok);color:#03200f}.ghost{background:transparent;border:2px solid #3a373c}
+body{margin:0;color:var(--ink);font:17px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+ background:linear-gradient(180deg,#0d0a14 0%,#1a0c2e 45%,#47103f 78%,#9c1239 100%) fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+body.playing{background:var(--night);overflow:hidden;overscroll-behavior:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{min-height:50px;border:3px solid #000;border-radius:10px;padding:10px 20px;font-weight:900;cursor:pointer;background:#2a2333;box-shadow:4px 4px 0 #000;touch-action:manipulation;transition:transform .06s}
+button:active{transform:translate(3px,3px);box-shadow:1px 1px 0 #000}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+button:disabled{opacity:.35;box-shadow:none}
+.gold{background:var(--gold);color:#1a1000}.ok{background:var(--green);color:#03200f}.pinkb{background:var(--pink);color:#2a0014}.ghost{background:rgba(255,255,255,.06);color:var(--ink)}
+.out{text-shadow:-3px -3px 0 #000,3px -3px 0 #000,-3px 3px 0 #000,3px 3px 0 #000,0 4px 0 #000,0 -4px 0 #000,4px 0 0 #000,-4px 0 0 #000,7px 8px 0 rgba(0,0,0,.55)}
+.slant{display:inline-block;transform:skewX(-8deg)}
+.anton{font-family:Anton,"Noto Sans TC",sans-serif;font-weight:400;letter-spacing:.02em}
 .scr{display:none;min-height:100%}.scr.on{display:flex}
-.tag{color:var(--pink);font-weight:700;font-size:15px;letter-spacing:.05em}
-h1{font-weight:900;font-size:clamp(34px,6vw,56px);line-height:1.05;margin:4px 0 8px;text-wrap:balance}
-h1 em{font-style:normal;color:var(--gold)}
+.note{color:var(--mut);font-size:14px}
+#sky{position:fixed;left:0;right:0;bottom:0;height:min(26vh,200px);pointer-events:none;z-index:-1}
+body.playing #sky{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<svg id="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <pattern id="win" width="14" height="16" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="4" height="6" fill="#EDB72A" opacity=".35"/></pattern>
+    <path id="seg" d="M-30 0H30L23 14H-23Z"/>
+  </defs>
+  <g fill="#07050c">
+    <rect x="0" y="120" width="90" height="80"/><rect x="95" y="90" width="70" height="110"/><rect x="170" y="135" width="60" height="65"/><rect x="235" y="70" width="80" height="130"/>
+    <rect x="320" y="110" width="55" height="90"/><rect x="380" y="95" width="90" height="105"/><rect x="475" y="130" width="70" height="70"/>
+    <rect x="655" y="120" width="70" height="80"/><rect x="730" y="80" width="85" height="120"/><rect x="820" y="125" width="60" height="75"/><rect x="885" y="100" width="95" height="100"/>
+    <rect x="985" y="140" width="60" height="60"/><rect x="1050" y="85" width="75" height="115"/><rect x="1130" y="125" width="70" height="75"/>
+    <rect x="574" y="146" width="52" height="54"/>
+    <use href="#seg" x="600" y="34"/><use href="#seg" x="600" y="48"/><use href="#seg" x="600" y="62"/><use href="#seg" x="600" y="76"/>
+    <use href="#seg" x="600" y="90"/><use href="#seg" x="600" y="104"/><use href="#seg" x="600" y="118"/><use href="#seg" x="600" y="132"/>
+    <rect x="589" y="18" width="22" height="16"/><rect x="598" y="0" width="4" height="18"/>
+  </g>
+  <g fill="url(#win)"><rect x="95" y="90" width="70" height="110"/><rect x="235" y="70" width="80" height="130"/><rect x="380" y="95" width="90" height="105"/><rect x="730" y="80" width="85" height="120"/><rect x="885" y="100" width="95" height="100"/><rect x="1050" y="85" width="75" height="115"/></g>
+  <circle cx="600" cy="2" r="3" fill="#FF3E9A"/>
+</svg>
 
 <style>
-#setup,#lobby,#final{flex-direction:column;padding:clamp(20px,4vw,48px) max(5vw,16px);max-width:1100px;margin:0 auto}
-.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
-.card{background:var(--panel);border-radius:18px;padding:18px}
-.card h3{margin:0 0 8px;font-size:17px}
+#setup,#lobby,#final{flex-direction:column;padding:clamp(20px,4vw,44px) max(5vw,16px) 220px;max-width:1100px;margin:0 auto;width:100%}
+.kicker{color:var(--pink);font-weight:900;font-size:15px;letter-spacing:.08em}
+h1{margin:6px 0 10px;font-weight:900;font-size:clamp(40px,7vw,72px);line-height:1.05;color:var(--gold)}
+h1 small{display:block;font-size:.5em;color:#fff}
+h1 small.slant{display:block;width:fit-content;margin-top:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.card{background:var(--panel);border:2px solid #2d2238;border-radius:16px;padding:18px}
+.card h3{margin:0 0 10px;font-size:18px}
 .card p{margin:0 0 10px;color:var(--mut);font-size:14px}
-textarea{width:100%;min-height:120px;background:#0d0c0e;border:1px solid #38343a;border-radius:12px;padding:10px;font-size:16px;line-height:1.6;-webkit-user-select:text;user-select:text}
+textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47;border-radius:10px;padding:10px;font-size:16px;line-height:1.6;-webkit-user-select:text;user-select:text}
+.fields{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 12px;align-items:center}
+.fields input,.fields select{min-height:48px;background:#08060c;border:2px solid #3a2d47;border-radius:10px;padding:8px 10px;font-size:16px;width:100%}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-.num{display:flex;align-items:center;gap:8px}
-.num input{width:90px;min-height:48px;background:#0d0c0e;border:1px solid #38343a;border-radius:12px;padding:8px;font-size:18px;text-align:center}
-.lv{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;margin-left:6px}
+.lv{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;margin-left:6px;font-weight:700}
 .lv.e{background:#163d27;color:#9ee6bd}.lv.m{background:#4a3a08;color:#f6d77a}.lv.h{background:#4d0b18;color:#ffb3c0}
-.note{color:var(--mut);font-size:14px}
+#bStart{font-size:22px;padding:14px 36px}
 </style>
 <section id="setup" class="scr on">
-  <div class="tag">支線任務三 · 寶島尋寶圖</div>
-  <h1>看圖說<em>「畫」</em></h1>
-  <p class="note">兩人一組，一人畫、一人猜。每題開始時題目會全螢幕顯示幾秒，猜的人要閉眼；題目消失後開始畫。答對按綠色、跳過按 PASS。</p>
-  <div class="grid2" style="margin-top:12px">
+  <div class="kicker">支線任務三 · 寶島尋寶圖</div>
+  <h1 class="out"><span class="slant anton">GTA – GUESS THE ART</span><small class="slant">看圖說「畫」</small></h1>
+  <p class="note" style="max-width:720px">每題題目先在螢幕亮 3 秒，猜題者背對螢幕、不准看平板；題目消失後畫圖者開始畫，答對或 PASS 都直接換下一題。不能寫字、數字、說話或比手勢。</p>
+  <div class="row" id="resumeRow" style="margin:6px 0 14px;display:none"><button class="pinkb" id="bResume"></button><span class="note">重新整理或不小心關掉時，分數會保留在這裡。</span></div>
+  <div class="grid">
     <div class="card">
       <h3>隊伍（一行一隊）</h3>
-      <p>依猜拳結果在下一頁選誰先上台，這裡順序不重要。</p>
+      <p>上台順序在下一頁點選，這裡的順序不重要。</p>
       <textarea id="tTeams"></textarea>
     </div>
     <div class="card">
       <h3>規則</h3>
-      <div class="row" style="margin-bottom:12px">
-        <label class="num">每隊秒數 <input id="tSecs" type="number" inputmode="numeric" min="30" max="600" step="10"></label>
-        <label class="num">PASS 次數 <input id="tPass" type="number" inputmode="numeric" min="0" max="9"></label>
-        <label class="num">揭題秒數 <input id="tRev" type="number" inputmode="numeric" min="1" max="10"></label>
+      <div class="fields">
+        <label for="tCrew">玩法</label><select id="tCrew"><option value="3">3 人接力：每題換人畫</option><option value="2">2 人：固定 1 畫 1 猜</option></select>
+        <label for="tSecs">每隊秒數</label><input id="tSecs" type="number" inputmode="numeric" min="30" max="600" step="10">
+        <label for="tPass">PASS 次數</label><select id="tPass"><option value="-1">不限</option><option value="0">不能 PASS</option><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option><option value="5">5 次</option></select>
+        <label for="tRev">揭題秒數</label><input id="tRev" type="number" inputmode="numeric" min="1" max="10">
+        <label for="tTb">加賽秒數</label><input id="tTb" type="number" inputmode="numeric" min="5" max="60">
       </div>
-      <p>每隊會拿到 20 題，結構相同：7 簡單、7 中等、6 困難，依同樣順序排列，各隊題目不重複。</p>
-      <div class="row"><button class="ghost" id="bReset">恢復預設題庫</button></div>
     </div>
     <div class="card">
       <h3>音效</h3>
       <label class="row" style="gap:10px;margin-bottom:10px"><input type="checkbox" id="tSnd" style="width:24px;height:24px"> 開啟音效</label>
-      <p>先試聽，確認 iPad 沒有靜音、音量夠大。</p>
       <div class="row" id="sfxBtns" style="gap:8px">
-        <button class="ghost" data-sfx="ok">答對</button><button class="ghost" data-sfx="pass">PASS</button><button class="ghost" data-sfx="reveal">揭題倒數</button><button class="ghost" data-sfx="last">最後 10 秒</button><button class="ghost" data-sfx="horn">時間到</button><button class="ghost" data-sfx="fanfare">公布結果</button>
+        <button class="ghost" data-sfx="ok">答對</button><button class="ghost" data-sfx="pass">PASS</button><button class="ghost" data-sfx="reveal">揭題</button><button class="ghost" data-sfx="last">最後 10 秒</button><button class="ghost" data-sfx="timeup">時間到</button><button class="ghost" data-sfx="passed">任務完成</button><button class="ghost" data-sfx="fanfare">公布冠軍</button>
       </div>
     </div>
   </div>
-  <div class="grid2" style="margin-top:16px">
+  <div class="grid" style="margin-top:16px">
     <div class="card"><h3>題庫<span class="lv e">簡單</span></h3><textarea id="tE"></textarea></div>
     <div class="card"><h3>題庫<span class="lv m">中等</span></h3><textarea id="tM"></textarea></div>
     <div class="card"><h3>題庫<span class="lv h">困難</span></h3><textarea id="tH"></textarea></div>
   </div>
   <p class="note" id="poolInfo"></p>
-  <div class="row" style="margin-top:8px"><button class="gold" id="bStart" style="font-size:20px;padding:14px 32px">開始任務</button></div>
+  <div class="row"><button class="gold" id="bStart">開始任務</button><button class="ghost" id="bReset">恢復預設題庫</button></div>
 </section>
 
 <style>
 .teams{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin:18px 0}
-.team{background:var(--panel);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:10px;border:2px solid transparent}
-.team.done{border-color:#2f2b31}
+.team{background:var(--panel);border:2px solid #2d2238;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.team.done{border-color:var(--gold)}
 .team b{font-size:22px}
-.team .sc{font-size:44px;font-weight:900;color:var(--gold);line-height:1}
+.team .sc{font-size:48px;font-weight:900;color:var(--gold);line-height:1}
 .team .sc small{font-size:16px;color:var(--mut);font-weight:500;margin-left:6px}
 </style>
 <section id="lobby" class="scr">
-  <div class="tag">選擇下一隊出任務</div>
-  <h1>誰要<em>上台</em>？</h1>
+  <div class="kicker">MISSION SELECT</div>
+  <h1 class="out"><span class="slant">誰要上台出任務？</span></h1>
   <div class="teams" id="teamList"></div>
-  <div class="row">
-    <button class="gold" id="bFinal">公布結果</button>
-    <button class="ghost" id="bBack">回到設定</button>
-  </div>
+  <div class="row"><button class="gold" id="bFinal">公布結果</button><button class="ghost" id="bBack">回到設定</button></div>
 </section>
 
 <style>
-#ready{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:10px}
-#ready .big{font-size:clamp(44px,9vw,88px);font-weight:900;line-height:1.05}
-#count{font-size:clamp(120px,30vw,260px);font-weight:900;color:var(--gold);line-height:1;display:none}
+#ready{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 24px 200px;gap:12px}
+#ready .big{font-size:clamp(48px,9vw,96px);font-weight:900;line-height:1.05}
+#count{font-size:clamp(140px,30vw,280px);color:var(--gold);line-height:1;display:none}
 </style>
 <section id="ready" class="scr">
-  <div class="tag" id="rTag"></div>
-  <div class="big" id="rName"></div>
-  <p class="note" id="rRule"></p>
-  <div id="count"></div>
-  <div class="row" id="rBtns" style="justify-content:center">
-    <button class="gold" id="bGo" style="font-size:24px;padding:16px 48px">開始計時</button>
-    <button class="ghost" id="bCancel">返回</button>
-  </div>
+  <div class="kicker" id="rTag"></div>
+  <div class="big out"><span class="slant" id="rName"></span></div>
+  <p class="note" id="rRule" style="font-size:17px;max-width:640px"></p>
+  <div id="count" class="anton out"></div>
+  <div class="row" id="rBtns" style="justify-content:center"><button class="gold" id="bGo" style="font-size:24px;padding:16px 48px">開始計時</button><button class="ghost" id="bCancel">返回</button></div>
 </section>
 
 <style>
-#play{height:100dvh;display:none;gap:12px;padding:12px}
-#play.on{display:grid;grid-template-columns:minmax(0,1fr) 260px}
-.board{position:relative;background:#0b0a0c;border:2px solid #2b282d;border-radius:18px;overflow:hidden;touch-action:none}
+#play{height:100dvh;gap:12px;padding:12px}
+#play.on{display:grid;grid-template-columns:minmax(0,1fr) 270px}
+.board{position:relative;background:#0a0810;border:3px solid #2d2238;border-radius:16px;overflow:hidden;touch-action:none}
 .board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
-.flash{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:clamp(48px,8vw,96px);color:var(--ok);background:rgba(10,10,12,.82);opacity:0;pointer-events:none;transition:opacity .2s}
-.flash small{font-size:clamp(20px,3vw,30px);color:var(--ink);font-weight:700}
-.flash.on{opacity:1}
-.reveal{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--bg);text-align:center;padding:16px}
+.flash{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:clamp(56px,9vw,110px);color:var(--gold);background:rgba(8,6,12,.8);opacity:0;pointer-events:none;transition:opacity .15s;text-align:center}
+.flash small{font-size:clamp(20px,3vw,32px);color:#fff}
+.flash.on{opacity:1}.flash.pass{color:#c9c2d1}.flash.go{color:var(--pink)}.flash.up{color:var(--red)}
+.reveal{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--night);text-align:center;padding:16px}
 .reveal.on{display:flex}
-.reveal .eyes{color:var(--pink);font-weight:900;font-size:clamp(28px,4.5vw,48px)}
-.reveal .w{font-size:clamp(64px,11vw,140px);font-weight:900;color:var(--gold);line-height:1.1}
-.reveal .bar{width:min(60%,520px);height:12px;background:#2c2a2e;border-radius:99px;overflow:hidden}
+.reveal .eyes{color:var(--pink);font-weight:900;font-size:clamp(30px,4.6vw,52px)}
+.reveal .w{font-size:clamp(70px,12vw,150px);font-weight:900;color:var(--gold);line-height:1.1}
+.reveal .bar{width:min(60%,520px);height:14px;background:#2a2333;border:2px solid #000;border-radius:99px;overflow:hidden}
 .reveal .bar i{display:block;height:100%;width:100%;background:var(--pink)}
 .rail{display:flex;flex-direction:column;gap:10px}
-.rail .tm{font-size:64px;font-weight:900;text-align:center;line-height:1;font-variant-numeric:tabular-nums;padding:10px 0;border-radius:16px;background:var(--panel)}
-.rail .tm.low{color:#fff;background:var(--red);animation:pulse 1s infinite}
-@keyframes pulse{50%{opacity:.7}}
-.rail .meta{display:flex;justify-content:space-between;background:var(--panel);border-radius:14px;padding:10px 14px;font-weight:700}
-.rail .meta span:last-child{color:var(--gold);font-size:22px}
-#bOk{min-height:110px;font-size:30px}
-.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-@media (max-width:760px),(orientation:portrait){#play.on{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.rail{display:grid;grid-template-columns:repeat(3,1fr)}.rail .tm{font-size:40px}#bOk{min-height:64px;font-size:20px}}
+.hud{background:#000;border:3px solid #2d2238;border-radius:14px;text-align:center;padding:8px 0}
+.hud .tm{font-size:72px;line-height:1;font-variant-numeric:tabular-nums}
+.hud.low{border-color:var(--red);animation:pulse 1s infinite}.hud.low .tm{color:var(--red)}
+@keyframes pulse{50%{border-color:#000}}
+.meta{display:flex;justify-content:space-between;align-items:center;background:#000;border:3px solid #2d2238;border-radius:14px;padding:10px 14px;font-weight:900}
+.meta span:last-child{color:var(--gold);font-size:30px}
+#bOk{min-height:120px;font-size:34px}
+#bPass{min-height:64px;font-size:20px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:760px),(orientation:portrait){#play.on{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hud .tm{font-size:44px}#bOk{min-height:70px;font-size:24px}.rail .note{display:none}}
 </style>
 <section id="play" class="scr">
   <div class="board" id="board">
     <canvas id="cv"></canvas>
     <div class="flash" id="flash"></div>
-    <div class="reveal" id="reveal"><div class="eyes">猜題者請閉眼！</div><div class="w" id="rvW"></div><div class="bar"><i id="rvBar"></i></div><div class="note" id="rvN"></div></div>
+    <div class="reveal" id="reveal"><div class="eyes out">猜題者請背對！</div><div class="note" style="font-size:18px;color:#fff">畫圖者看題目，平板轉向自己</div><div class="w out" id="rvW"></div><div class="bar"><i id="rvBar"></i></div><div class="note" id="rvN"></div></div>
   </div>
   <div class="rail">
-    <div class="tm" id="tm">3:00</div>
-    <div class="meta"><span id="pTeam"></span><span id="pScore">0</span></div>
+    <div class="hud" id="hud"><div class="tm anton out" id="tm">2:00</div></div>
+    <div class="meta"><span id="pTeam"></span><span id="pScore" class="anton">0</span></div>
     <button class="ok" id="bOk">答對 ✓</button>
     <button class="ghost" id="bPass">PASS</button>
-    <div class="tools">
-      <button class="ghost" id="bUndo">復原一筆</button>
-      <button class="ghost" id="bClear">清除畫面</button>
-    </div>
+    <div class="tools"><button class="ghost" id="bUndo">復原一筆</button><button class="ghost" id="bClear">清除畫面</button></div>
     <div class="note" style="font-size:13px;text-align:center">鍵盤：Enter 答對 · P 跳過 · Z 復原 · C 清除</div>
     <button class="ghost" id="bAbort" style="font-size:14px;min-height:44px">中止這回合</button>
   </div>
 </section>
 
 <style>
-#turnEnd{flex-direction:column;align-items:center;padding:clamp(20px,4vw,48px) 16px;text-align:center}
-.score-big{font-size:clamp(90px,18vw,180px);font-weight:900;color:var(--gold);line-height:1}
+#turnEnd{flex-direction:column;align-items:center;padding:clamp(20px,5vw,56px) 16px 200px;text-align:center}
+.mp{font-size:clamp(56px,11vw,120px);color:var(--gold);line-height:1.05;margin:0}
+.score-big{font-size:clamp(100px,18vw,190px);color:#fff;line-height:1}
 .log{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px;margin:18px 0 24px}
-.log span{padding:6px 14px;border-radius:99px;font-weight:700;font-size:18px}
-.log .ok{background:#163d27;color:#9ee6bd}.log .pass{background:#2c2a2e;color:var(--mut);text-decoration:line-through}.log .miss{background:#4d0b18;color:#ffb3c0}
+.log span{padding:6px 14px;border-radius:99px;font-weight:700;font-size:18px;border:2px solid #000}
+.log .ok{background:#163d27;color:#9ee6bd}.log .pass{background:#2a2333;color:var(--mut);text-decoration:line-through}.log .miss{background:#4d0b18;color:#ffb3c0}
 </style>
 <section id="turnEnd" class="scr">
-  <div class="tag">MISSION PASSED</div>
-  <div style="font-size:28px;font-weight:900" id="eName"></div>
-  <div class="score-big" id="eScore"></div>
-  <div class="note">答對題數</div>
+  <h2 class="mp anton out"><span class="slant" id="eHead">MISSION PASSED</span></h2>
+  <div style="font-size:30px;font-weight:900" id="eName"></div>
+  <div class="score-big anton out" id="eScore"></div>
+  <div class="note" id="eLabel" style="font-size:18px"></div>
   <div class="log" id="eLog"></div>
-  <button class="gold" id="bLobby">回到隊伍列表</button>
+  <button class="gold" id="bEnd">回到隊伍列表</button>
 </section>
 
 <style>
 .rank{display:flex;flex-direction:column;gap:12px;margin:18px 0}
-.rk{display:grid;grid-template-columns:64px minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--panel);border-radius:18px;padding:16px 20px}
-.rk .n{font-size:34px;font-weight:900;color:var(--mut);text-align:center}
-.rk.first{background:var(--gold);color:#1a1300}.rk.first .n,.rk.first .s{color:#1a1300}
-.rk b{font-size:24px}.rk .s{font-size:40px;font-weight:900;color:var(--gold)}
+.rk{display:grid;grid-template-columns:60px minmax(0,1fr) auto;align-items:center;gap:14px;background:var(--panel);border:2px solid #2d2238;border-radius:16px;padding:14px 20px}
+.rk .n{font-size:36px;color:var(--mut);text-align:center}
+.rk.first{background:var(--gold);color:#1a1000;border-color:#000}.rk.first .n,.rk.first .s,.rk.first small{color:#1a1000}
+.rk b{font-size:24px}.rk small{display:block;color:var(--mut);font-size:14px;font-weight:500}
+.rk .s{font-size:44px;color:var(--gold);white-space:nowrap}
 </style>
 <section id="final" class="scr">
-  <div class="tag">支線任務三 · 完成</div>
-  <h1 id="fTitle"></h1>
-  <p class="note" id="fTie"></p>
+  <div class="kicker">支線任務三 · 結算</div>
+  <h1 class="out" id="fTitle"></h1>
+  <p class="note" id="fSub" style="font-size:18px;color:#fff"></p>
+  <div class="row"><button class="pinkb" id="bTb" style="font-size:20px;display:none">開始加賽</button></div>
   <div class="rank" id="rank"></div>
-  <div class="row"><button class="ghost" id="bFinalBack">回到隊伍列表</button><button class="ghost" id="bNew">重新開始</button></div>
+  <div class="row"><button class="ghost" id="bFinalBack">回到隊伍列表</button><button class="ghost" id="bNew">回到設定</button></div>
 </section>
 
 <script>
 {
 const DEF={
- teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:180,pass:2,rev:3,sound:true,
+ teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,crew:3,rev:3,tb:15,sound:true,
  e:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕",
- m:"臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 鳳梨酥 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 財神爺 春聯 金幣 寶箱",
- h:"日月潭 阿里山小火車 野柳女王頭 天燈 布袋戲 大腸包小腸 鹽酥雞 衛星 塞車 收費站 無人機 溫室 插秧 颱風 地震 外送員 自拍 加班 年終獎金 尾牙 摸彩箱 藏寶圖 海盜 剪刀石頭布 黑面琵鷺 台灣黑熊 衝浪 媽祖遶境 電音三太子 掃地機器人"
+ m:"臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡",
+ h:"日月潭 天燈 大腸包小腸 颱風 無人機 海盜 藏寶圖 剪刀石頭布 台灣黑熊 衝浪 掃地機器人 外送員 自拍 塞車 雪人 恐龍 火山 金字塔 美人魚 外星人 火箭 潛水艇 熱氣球 消防車 獨角獸 聖誕老人 太空人 舞獅 夾娃娃機 鯊魚"
 };
-const PAT="EEMEMHMEHMEMHEMHEMHH";
+const CK="gta-cfg-v2",GK="gta-game-v2",PAT="EEMEMHMEHMEMHEMHEMHH",LV={E:"e",M:"m",H:"h"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const split=s=>s.split(/[\s,，、]+/).map(x=>x.trim()).filter(Boolean);
+const split=s=>[...new Set(String(s||"").split(/[\s,，、]+/).map(x=>x.trim()).filter(Boolean))];
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-let cfg=Object.assign({},DEF);
-try{const s=JSON.parse(localStorage.getItem("drawgame-cfg")||"null");if(s)cfg=Object.assign(cfg,s)}catch(e){}
-const save=()=>{try{localStorage.setItem("drawgame-cfg",JSON.stringify(cfg))}catch(e){}};
-let teams=[],cur=-1,G=null;
+const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cfg=Object.assign({},DEF,store.get(CK)||{});
+let teams=[],cur=-1,G=null,tbQ=null,wake=null,pools={E:[],M:[],H:[]};
+const all=L=>split(cfg[LV[L]]);
+const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
+const tv=v=>v==null||v<0?Infinity:v;
+const passTxt=()=>cfg.pass<0?"PASS 不限次數":cfg.pass===0?"不能 PASS":`可 PASS ${cfg.pass} 次`;
 
-function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));if(id==="play")fit()}
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));document.body.classList.toggle("playing",id==="play");if(id==="play")fit();window.scrollTo(0,0)}
+
 function fillSetup(){
-  $("tTeams").value=cfg.teams;$("tSecs").value=cfg.secs;$("tPass").value=cfg.pass;$("tRev").value=cfg.rev;$("tSnd").checked=cfg.sound!==false;
+  $("tTeams").value=cfg.teams;$("tSecs").value=cfg.secs;$("tPass").value=String(cfg.pass);$("tCrew").value=String(cfg.crew);
+  $("tRev").value=cfg.rev;$("tTb").value=cfg.tb;$("tSnd").checked=cfg.sound!==false;
   $("tE").value=split(cfg.e).join("\n");$("tM").value=split(cfg.m).join("\n");$("tH").value=split(cfg.h).join("\n");info();
+  const sv=store.get(GK),played=sv&&Array.isArray(sv.teams)?sv.teams.filter(t=>t.score!==null).length:0;
+  $("resumeRow").style.display=played?"flex":"none";if(played)$("bResume").textContent=`繼續上次的遊戲（${played}／${sv.teams.length} 隊已上台）`;
 }
 function readSetup(){
-  cfg.teams=$("tTeams").value;cfg.secs=Math.max(30,Math.min(600,+$("tSecs").value||180));cfg.pass=Math.max(0,Math.min(9,+$("tPass").value||0));cfg.rev=Math.max(1,Math.min(10,+$("tRev").value||3));cfg.sound=$("tSnd").checked;
-  cfg.e=$("tE").value;cfg.m=$("tM").value;cfg.h=$("tH").value;save();
+  const n=(id,lo,hi,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))};
+  cfg.teams=$("tTeams").value;cfg.secs=n("tSecs",30,600,120);cfg.pass=parseInt($("tPass").value,10);cfg.crew=parseInt($("tCrew").value,10);
+  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.sound=$("tSnd").checked;cfg.e=$("tE").value;cfg.m=$("tM").value;cfg.h=$("tH").value;store.set(CK,cfg);
 }
 function info(){
   const tn=$("tTeams").value.split("\n").map(s=>s.trim()).filter(Boolean).length;
   const c=[split($("tE").value).length,split($("tM").value).length,split($("tH").value).length];
-  const need=[7*tn,7*tn,6*tn];
-  const short=c.some((x,i)=>x<need[i]);
-  $("poolInfo").textContent=`題庫：簡單 ${c[0]}、中等 ${c[1]}、困難 ${c[2]} 題。${tn} 隊至少需要 ${need[0]}／${need[1]}／${need[2]} 題才不會重複`+(short?"（目前不足，會有隊伍抽到重複題）":"。");
+  const low=c.some(x=>x<tn*6);
+  $("poolInfo").textContent=`題庫：簡單 ${c[0]}、中等 ${c[1]}、困難 ${c[2]} 題（重複的會自動去掉）。每隊的題目依「簡單→困難」同樣的節奏出題，各隊不重複；`+(low?`以 ${tn} 隊來說題目偏少，用完會開始重複，建議每級至少 ${tn*6} 題。`:"數量足夠。");
 }
 ["tTeams","tE","tM","tH"].forEach(id=>$(id).addEventListener("input",info));
-$("bReset").onclick=()=>{cfg.e=DEF.e;cfg.m=DEF.m;cfg.h=DEF.h;$("tE").value=split(DEF.e).join("\n");$("tM").value=split(DEF.m).join("\n");$("tH").value=split(DEF.h).join("\n");info()};
+$("bReset").onclick=()=>{$("tE").value=split(DEF.e).join("\n");$("tM").value=split(DEF.m).join("\n");$("tH").value=split(DEF.h).join("\n");info()};
 
 let actx=null,master=null;
-function unlockAudio(){try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.6;master.connect(actx.destination)}actx.resume&&actx.resume()}catch(e){}}
-function tone(f,t0,d,o){o=o||{};try{if(!actx||cfg.sound===false)return;const t=actx.currentTime+t0,v=o.v||.15;
+function unlockAudio(){try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.7;master.connect(actx.destination)}if(actx.resume)actx.resume()}catch(e){}}
+const on=()=>actx&&cfg.sound!==false;
+function tone(f,t0,d,o){o=o||{};try{if(!on())return;const t=actx.currentTime+t0,v=o.v||.15;
   const os=actx.createOscillator(),g=actx.createGain();os.type=o.type||"square";os.frequency.setValueAtTime(f,t);
   if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,t+d);
-  if(o.vib){const l=actx.createOscillator(),lg=actx.createGain();l.frequency.value=6;lg.gain.value=o.vib;l.connect(lg);lg.connect(os.frequency);l.start(t);l.stop(t+d)}
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.01);g.gain.setValueAtTime(v,t+Math.max(.012,d-.06));g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  os.connect(g);g.connect(master);os.start(t);os.stop(t+d+.03)}catch(e){}}
-function noise(t0,d,v,f1,f2){try{if(!actx||cfg.sound===false)return;const t=actx.currentTime+t0,n=Math.floor(actx.sampleRate*d),b=actx.createBuffer(1,n,actx.sampleRate),c=b.getChannelData(0);
-  for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const src=actx.createBufferSource(),bp=actx.createBiquadFilter(),g=actx.createGain();src.buffer=b;bp.type="bandpass";bp.Q.value=1.5;
-  bp.frequency.setValueAtTime(f1,t);bp.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
-  src.connect(bp);bp.connect(g);g.connect(master);src.start(t);src.stop(t+d)}catch(e){}}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  let node=os;if(o.lp){const f2=actx.createBiquadFilter();f2.type="lowpass";f2.frequency.value=o.lp;os.connect(f2);node=f2}
+  node.connect(g);g.connect(master);os.start(t);os.stop(t+d+.03)}catch(e){}}
+function noise(t0,d,v,type,f1,f2){try{if(!on())return;const t=actx.currentTime+t0,n=Math.max(1,Math.floor(actx.sampleRate*d)),b=actx.createBuffer(1,n,actx.sampleRate),c=b.getChannelData(0);
+  for(let i=0;i<n;i++)c[i]=Math.random()*2-1;const src=actx.createBufferSource(),fl=actx.createBiquadFilter(),g=actx.createGain();src.buffer=b;fl.type=type;
+  fl.frequency.setValueAtTime(f1,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  src.connect(fl);fl.connect(g);g.connect(master);src.start(t);src.stop(t+d)}catch(e){}}
+const kick=t=>tone(150,t,.38,{type:"sine",f2:42,v:.9});
+const snare=t=>{noise(t,.16,.35,"highpass",1500);tone(190,t,.08,{type:"triangle",v:.25})};
+const hat=(t,v)=>noise(t,.045,v||.18,"highpass",7000);
+const stab=(t,notes,d,v)=>notes.forEach(f=>tone(f,t,d||.25,{type:"sawtooth",v:v||.05,lp:2200}));
 const SFX={
-  ok(){const k=Math.floor(Math.random()*3);
-    if(k===0){tone(988,0,.08);tone(1319,.08,.4)}
-    else if(k===1){[523,659,784,1047].forEach((f,i)=>tone(f,i*.07,.12,{type:"triangle",v:.22}));tone(1568,.28,.35,{type:"triangle",v:.18})}
-    else{tone(1319,0,.7,{type:"sine",v:.22});tone(1760,.06,.7,{type:"sine",v:.16});tone(2637,.12,.6,{type:"sine",v:.08});noise(0,.15,.15,2000,6000)}},
-  pass(){[392,370,349].forEach((f,i)=>tone(f,i*.3,.28,{type:"sawtooth",v:.12}));tone(330,.9,.9,{type:"sawtooth",v:.12,vib:9})},
-  blip(){tone(660,0,.12,{type:"sine",v:.25})},
-  go(){noise(0,.35,.35,400,5000);tone(880,.08,.12,{type:"triangle",v:.18});tone(1320,.18,.18,{type:"triangle",v:.18})},
-  tick(i){tone(i%2?1250:900,0,.05,{type:"triangle",v:.3})},
-  beep(){tone(1000,0,.2,{type:"square",v:.16})},
-  horn(){[0,.4].forEach((s,j)=>[415,466,523].forEach(f=>tone(f,s,j?1:.32,{type:"sawtooth",v:.09})))},
-  fanfare(){[523,659,784].forEach((f,i)=>tone(f,i*.14,.13,{type:"square",v:.12}));[523,659,784,1047].forEach(f=>tone(f,.48,1,{type:"square",v:.07}))},
+  ok(){hat(0,.25);noise(.01,.06,.25,"bandpass",3000);tone(2093,.03,.35,{type:"sine",v:.22});tone(2637,.09,.5,{type:"sine",v:.2});tone(4186,.09,.3,{type:"sine",v:.05})},
+  pass(){tone(170,0,.26,{type:"sine",f2:55,v:.5});noise(0,.12,.06,"lowpass",900,200)},
+  blip(){tone(330,0,.1,{type:"triangle",v:.3});hat(0,.08)},
+  go(){kick(0);stab(.02,[146.8,220,293.7,349.2],.3,.06);noise(0,.35,.18,"bandpass",500,5000)},
+  tick(i){hat(0,i%2?.3:.2);tone(i%2?1400:1050,0,.03,{type:"triangle",v:.12})},
+  beep(){kick(0);tone(880,0,.14,{type:"square",v:.1})},
+  timeup(){kick(0);tone(420,0,1.3,{type:"sawtooth",f2:45,v:.16,lp:1000});noise(0,.9,.12,"lowpass",3000,150)},
+  passed(){[[0,73.4],[.2,87.3],[.4,110],[.6,146.8]].forEach(([t,f])=>tone(f,t,.2,{type:"sawtooth",v:.22,lp:700}));
+    kick(0);hat(.1);snare(.2);hat(.3);kick(.4);snare(.6);stab(.6,[293.7,349.2,440,523.3,659.3],.8,.045)},
+  fanfare(){SFX.passed();kick(1);snare(1.2);stab(1,[392,493.9,587.3,740],1.1,.05);tone(98,1,1.1,{type:"sawtooth",v:.2,lp:600})},
   reveal(){[0,1,2].forEach(i=>setTimeout(SFX.blip,i*1000));setTimeout(SFX.go,3000)},
-  last(){[10,9,8,7,6,5,4].forEach((n,i)=>setTimeout(()=>SFX.tick(n),i*1000));[0,1,2].forEach(i=>setTimeout(SFX.beep,(7+i)*1000));setTimeout(SFX.horn,10000)}
+  last(){[10,9,8,7,6,5,4].forEach((n,i)=>setTimeout(()=>SFX.tick(n),i*1000));[0,1,2].forEach(i=>setTimeout(SFX.beep,(7+i)*1000));setTimeout(SFX.timeup,10000)}
 };
 $("sfxBtns").addEventListener("click",e=>{const b=e.target.closest("button[data-sfx]");if(!b)return;unlockAudio();const was=cfg.sound;cfg.sound=$("tSnd").checked;SFX[b.dataset.sfx]();cfg.sound=was});
+
+function initPools(){const used=new Set(teams.flatMap(t=>t.seen||[]));for(const L of "EMH")pools[L]=shuf(all(L).filter(w=>!used.has(w)))}
+function draw(t,L){let w=pools[L].pop();
+  if(w===undefined){pools[L]=shuf(all(L).filter(x=>!t.seen.includes(x)));w=pools[L].pop()}
+  if(w===undefined){const a=all(L).length?all(L):all("E").concat(all("M"),all("H"));w=a.length?a[Math.floor(Math.random()*a.length)]:"（題庫空了）"}
+  t.seen.push(w);return w}
+const saveGame=()=>store.set(GK,{teams});
 
 $("bStart").onclick=()=>{
   readSetup();unlockAudio();
   const names=cfg.teams.split("\n").map(s=>s.trim()).filter(Boolean);
-  if(names.length<1){$("poolInfo").textContent="請至少輸入一隊。";return}
-  const pools={E:shuf(split(cfg.e)),M:shuf(split(cfg.m)),H:shuf(split(cfg.h))};
-  const all={E:split(cfg.e),M:split(cfg.m),H:split(cfg.h)};
-  teams=names.map(n=>({name:n,score:null,log:[],q:[]}));
-  for(const ch of PAT)for(const t of teams){
-    let w=pools[ch].pop();
-    if(w===undefined){const r=all[ch].filter(x=>!t.q.includes(x));w=r[Math.floor(Math.random()*r.length)]||all[ch][0]||"（題庫空了）"}
-    t.q.push(w);
-  }
-  renderLobby();show("lobby");
+  if(!names.length){$("poolInfo").textContent="請至少輸入一隊。";return}
+  teams=names.map(n=>({name:n,score:null,log:[],seen:[],tbs:[]}));tbQ=null;initPools();saveGame();renderLobby();show("lobby");
 };
+$("bResume").onclick=()=>{readSetup();unlockAudio();const sv=store.get(GK);if(!sv||!Array.isArray(sv.teams))return;
+  teams=sv.teams.map(t=>({name:String(t.name),score:t.score==null?null:+t.score,log:Array.isArray(t.log)?t.log:[],seen:Array.isArray(t.seen)?t.seen:[],tbs:Array.isArray(t.tbs)?t.tbs:[]}));
+  tbQ=null;initPools();renderLobby();show("lobby")};
+
+let finalArm=0;
 function renderLobby(){
   $("teamList").innerHTML=teams.map((t,i)=>`<div class="team ${t.score!==null?"done":""}"><b>${esc(t.name)}</b>
-   <div class="sc">${t.score===null?"—":t.score}<small>${t.score===null?"尚未上台":"題"}</small></div>
+   <div class="sc anton">${t.score===null?"—":t.score}<small>${t.score===null?"尚未上台":"題"}</small></div>
    <button class="${t.score===null?"gold":"ghost"}" data-i="${i}">${t.score===null?"上台出任務":"重玩這隊"}</button></div>`).join("");
-  $("bFinal").disabled=!teams.some(t=>t.score!==null);
+  $("bFinal").disabled=!teams.some(t=>t.score!==null);$("bFinal").textContent="公布結果";finalArm=0;
 }
-$("teamList").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;cur=+b.dataset.i;openReady()});
+$("teamList").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;tbQ=null;cur=+b.dataset.i;openReady()});
 $("bBack").onclick=()=>{fillSetup();show("setup")};
+$("bFinal").onclick=()=>{const left=teams.filter(t=>t.score===null).length;
+  if(left&&Date.now()-finalArm>4000){finalArm=Date.now();$("bFinal").textContent=`還有 ${left} 隊沒上台，再按一次公布`;return}
+  showFinal()};
 
 function openReady(){
   const t=teams[cur];
-  $("rTag").textContent="下一隊";$("rName").textContent=t.name;
-  $("rRule").textContent=`限時 ${fmt(cfg.secs)}，可 PASS ${cfg.pass} 次。每題題目先亮 ${cfg.rev} 秒，猜的人要閉眼。`;
+  $("rTag").textContent=tbQ?`同分加賽 · 第 ${tbQ.round+1} 輪`:"下一隊出任務";$("rName").textContent=t.name;
+  $("rRule").textContent=tbQ?`只有一題，揭題後限時 ${cfg.tb} 秒，答對越快越好。`:
+    `限時 ${fmt(cfg.secs)}，${passTxt()}。每題先亮 ${cfg.rev} 秒，猜題者背對螢幕。`+(cfg.crew>2?"答對或 PASS 都要換下一位畫。":"");
   $("count").style.display="none";$("rBtns").style.display="flex";show("ready");
 }
-$("bCancel").onclick=()=>show("lobby");
+$("bCancel").onclick=()=>{if(tbQ){tbQ=null;showFinal()}else show("lobby")};
 $("bGo").onclick=()=>{
   unlockAudio();$("rBtns").style.display="none";const c=$("count");c.style.display="block";
   let n=3;c.textContent=n;SFX.blip();
   const iv=setInterval(()=>{n--;if(n>0){c.textContent=n;SFX.blip()}else{clearInterval(iv);startTurn()}},1000);
 };
 
-const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
-let tick=null,wake=null,abortArm=0;
+function setBtns(){const l=!G||G.lock;["bOk","bUndo","bClear"].forEach(id=>$(id).disabled=l);$("bPass").disabled=l||!G||G.tb||G.pass===0}
+function updPass(){if(G)$("bPass").textContent=G.pass<0?"PASS":`PASS（剩 ${G.pass}）`;setBtns()}
+function renderTime(s){$("tm").textContent=fmt(s);$("hud").classList.toggle("low",s<=10)}
+function flash(big,small,kind,ms){const f=$("flash");f.className="flash on "+(kind||"");f.innerHTML=`<span class="out">${esc(big)}</span><small class="out">${esc(small||"")}</small>`;clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove("on"),ms||900)}
+
 async function startTurn(){
-  const t=teams[cur];
-  G={qi:0,pass:cfg.pass,score:0,log:[],end:Date.now()+cfg.secs*1000,last:cfg.secs,lock:false,rvT:null};
-  $("pTeam").textContent=t.name;$("pScore").textContent="0";updPass();clearCv();show("play");renderTime(cfg.secs);reveal();
+  const t=teams[cur],tb=!!tbQ;
+  G={tb,t,n:0,word:"",pass:tb?0:cfg.pass,score:0,log:[],end:0,last:0,lock:true,rvT:null,tm:null,t0:0,done:false};
+  $("pTeam").textContent=t.name;$("pScore").textContent=tb?"加賽":"0";$("bPass").style.display=tb?"none":"";
+  updPass();clearCv();show("play");
+  if(tb)renderTime(cfg.tb);else startTimer(cfg.secs);
+  nextPrompt();
   try{if(navigator.wakeLock)wake=await navigator.wakeLock.request("screen")}catch(e){}
-  tick=setInterval(()=>{const left=Math.max(0,Math.ceil((G.end-Date.now())/1000));
-    if(left!==G.last){G.last=left;renderTime(left);if(left<=10&&left>3)SFX.tick(left);else if(left<=3&&left>0)SFX.beep()}
-    if(left<=0)finishTurn(true)},200);
 }
-function renderTime(s){const el=$("tm");el.textContent=fmt(s);el.classList.toggle("low",s<=10)}
-function word(){return teams[cur].q[G.qi]}
-function updPass(){$("bPass").textContent=`PASS（剩 ${G.pass}）`;setBtns()}
-function setBtns(){const l=!G||G.lock;["bOk","bUndo","bClear"].forEach(id=>$(id).disabled=l);$("bPass").disabled=l||!G||G.pass<=0}
-function reveal(){
-  const g=G;g.lock=true;setBtns();clearCv();
-  $("rvW").textContent=word();$("reveal").classList.add("on");
+function startTimer(secs){const g=G;g.end=Date.now()+secs*1000;g.last=secs;renderTime(secs);clearInterval(g.tm);
+  g.tm=setInterval(()=>{if(G!==g||g.done){clearInterval(g.tm);return}const left=Math.max(0,Math.ceil((g.end-Date.now())/1000));
+    if(left!==g.last){g.last=left;renderTime(left);if(left<=10&&left>3)SFX.tick(left);else if(left<=3&&left>0)SFX.beep()}
+    if(left<=0)endTurn({timeUp:true})},100)}
+function nextPrompt(){const g=G;if(!g||g.done)return;g.word=draw(g.t,g.tb?"M":PAT[g.n%PAT.length]);g.n++;clearCv();
+  reveal(()=>{if(g.tb){g.t0=Date.now();startTimer(cfg.tb)}})}
+function reveal(cb){const g=G;g.lock=true;setBtns();
+  $("rvW").textContent=g.word;$("reveal").classList.add("on");
   const bar=$("rvBar");bar.style.transition="none";bar.style.width="100%";void bar.offsetWidth;bar.style.transition=`width ${cfg.rev}s linear`;bar.style.width="0%";
   let n=cfg.rev;$("rvN").textContent=`${n} 秒後開始畫`;SFX.blip();clearInterval(g.rvT);
-  g.rvT=setInterval(()=>{if(G!==g){clearInterval(g.rvT);return}n--;
+  g.rvT=setInterval(()=>{if(G!==g||g.done){clearInterval(g.rvT);return}n--;
     if(n>0){$("rvN").textContent=`${n} 秒後開始畫`;SFX.blip()}
-    else{clearInterval(g.rvT);$("reveal").classList.remove("on");g.lock=false;setBtns();SFX.go();flash("開始畫！","猜的人可以睜眼了")}},1000);
-}
-function flash(big,small){const f=$("flash");f.innerHTML=`${esc(big)}<small>${esc(small||"")}</small>`;f.classList.add("on");clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove("on"),900)}
-function next(){G.qi++;clearCv();if(G.qi>=teams[cur].q.length)finishTurn(false);else reveal()}
-function later(fn){const g=G;g.lock=true;setBtns();setTimeout(()=>{if(G===g)fn()},800)}
-$("bOk").onclick=()=>{if(!G||G.lock)return;G.log.push({w:word(),r:"ok"});G.score++;$("pScore").textContent=G.score;SFX.ok();flash("答對！","下一題，猜的人請閉眼");later(next)};
-$("bPass").onclick=()=>{if(!G||G.lock||G.pass<=0)return;G.log.push({w:word(),r:"pass"});G.pass--;updPass();SFX.pass();flash("PASS","下一題，猜的人請閉眼");later(next);$("flash").style.color="var(--mut)";setTimeout(()=>$("flash").style.color="",950)};
-$("bAbort").onclick=()=>{const b=$("bAbort");if(Date.now()-abortArm<3000){finishTurn(true);return}abortArm=Date.now();b.textContent="再按一次確定中止";b.style.borderColor="var(--red)";setTimeout(()=>{b.textContent="中止這回合";b.style.borderColor=""},3000)};
+    else{clearInterval(g.rvT);$("reveal").classList.remove("on");g.lock=false;setBtns();SFX.go();flash("開始畫！","猜題者可以轉回來了","go");if(cb)cb()}},1000)}
+function later(fn){const g=G;g.lock=true;setBtns();setTimeout(()=>{if(G===g&&!g.done)fn()},800)}
+function onOk(){const g=G;if(!g||g.lock||g.done)return;
+  if(g.tb){const s=(Date.now()-g.t0)/1000;SFX.ok();endTurn({tbTime:s});return}
+  g.log.push({w:g.word,r:"ok"});g.score++;$("pScore").textContent=g.score;SFX.ok();
+  flash("答對！",cfg.crew>2?"換下一位畫":"下一題","",800);later(nextPrompt)}
+function onPass(){const g=G;if(!g||g.lock||g.done||g.tb||g.pass===0)return;
+  g.log.push({w:g.word,r:"pass"});if(g.pass>0)g.pass--;updPass();SFX.pass();
+  flash("PASS",cfg.crew>2?"換下一位畫":"下一題","pass",800);later(nextPrompt)}
+$("bOk").onclick=onOk;$("bPass").onclick=onPass;
+let abortArm=0;
+$("bAbort").onclick=()=>{const b=$("bAbort");if(Date.now()-abortArm<3000){abortArm=0;b.textContent="中止這回合";endTurn({timeUp:true,abort:true});return}
+  abortArm=Date.now();b.textContent="再按一次確定中止";setTimeout(()=>{b.textContent="中止這回合"},3000)};
 
-function finishTurn(timeUp){
-  if(!G)return;clearInterval(tick);clearInterval(G.rvT);$("reveal").classList.remove("on");
-  try{wake&&wake.release()}catch(e){}wake=null;
-  if(timeUp&&G.qi<teams[cur].q.length)G.log.push({w:word(),r:"miss"});
-  SFX.horn();
-  const t=teams[cur];t.score=G.score;t.log=G.log;G=null;
-  $("eName").textContent=t.name;$("eScore").textContent=t.score;
-  $("eLog").innerHTML=t.log.map(l=>`<span class="${l.r}">${esc(l.w)}</span>`).join("")||'<span class="pass">沒有題目紀錄</span>';
+function endTurn(o){const g=G;if(!g||g.done)return;g.done=true;g.lock=true;setBtns();clearInterval(g.tm);clearInterval(g.rvT);
+  $("reveal").classList.remove("on");try{if(wake)wake.release()}catch(e){}wake=null;
+  const t=g.t;
+  if(g.tb){t.tbs[tbQ.round]=o.tbTime!=null?Math.round(o.tbTime*10)/10:-1;
+    if(o.tbTime!=null)flash("答對！",`${t.tbs[tbQ.round].toFixed(1)} 秒`,"",1400);else{SFX.timeup();flash("時間到！","這題沒有答對","up",1400)}}
+  else{const last=g.log[g.log.length-1];if(g.word&&(!last||last.w!==g.word))g.log.push({w:g.word,r:"miss"});
+    t.score=g.score;t.log=g.log;SFX.timeup();flash(o.abort?"任務中止":"時間到！","","up",1400)}
+  saveGame();setTimeout(()=>{if(G!==g)return;G=null;showEnd(t,g.tb)},1500)}
+
+function showEnd(t,tb){
+  $("eName").textContent=t.name;
+  if(tb){const v=t.tbs[tbQ.round];$("eHead").textContent=v<0?"TIME'S UP":"MISSION PASSED";$("eScore").textContent=v<0?"✗":v.toFixed(1)+"s";
+    $("eLabel").textContent=v<0?"加賽沒有答對":"加賽答對花費的秒數";$("eLog").innerHTML="";
+    tbQ.i++;$("bEnd").textContent=tbQ.i<tbQ.list.length?`下一隊加賽：${teams[tbQ.list[tbQ.i]].name}`:"看加賽結果";if(v>=0)SFX.passed()}
+  else{$("eHead").textContent="MISSION PASSED";$("eScore").textContent=t.score;$("eLabel").textContent=`答對 ${t.score} 題`;
+    $("eLog").innerHTML=t.log.map(l=>`<span class="${l.r}">${esc(l.w)}</span>`).join("")||'<span class="pass">沒有題目紀錄</span>';
+    $("bEnd").textContent="回到隊伍列表";SFX.passed()}
   show("turnEnd");
 }
-$("bLobby").onclick=()=>{renderLobby();show("lobby")};
+$("bEnd").onclick=()=>{if(tbQ){if(tbQ.i<tbQ.list.length){cur=tbQ.list[tbQ.i];openReady()}else{tbQ=null;showFinal()}}else{renderLobby();show("lobby")}};
 
-$("bFinal").onclick=()=>{
-  const r=teams.filter(t=>t.score!==null).slice().sort((a,b)=>b.score-a.score);
-  const top=r[0].score,winners=r.filter(t=>t.score===top);
-  $("fTitle").innerHTML=winners.length>1?"同分<em>加賽</em>！":`<em>${esc(winners[0].name)}</em> 完成任務`;
-  $("fTie").textContent=winners.length>1?`${winners.map(t=>t.name).join("、")} 同為 ${top} 題，請隊長上台猜拳決勝。`:`答對 ${top} 題，獲得獎金 3,000 元。`;
-  let rk=0,prev=null;
-  $("rank").innerHTML=r.map((t,i)=>{if(t.score!==prev){rk=i+1;prev=t.score}return`<div class="rk ${rk===1?"first":""}"><div class="n">${rk}</div><b>${esc(t.name)}</b><div class="s">${t.score}</div></div>`}).join("");
-  SFX.fanfare();
-  show("final");
-};
+function resolve(){const P=teams.filter(t=>t.score!==null);if(!P.length)return null;
+  const top=Math.max(...P.map(t=>t.score));let c=P.filter(t=>t.score===top),k=0;
+  while(c.length>1){if(!c.every(t=>t.tbs.length>k))return{top,c,k,winner:null,failed:k>0};
+    const best=Math.min(...c.map(t=>tv(t.tbs[k])));if(best!==Infinity)c=c.filter(t=>tv(t.tbs[k])===best);k++}
+  return{top,c,k,winner:c[0]}}
+function cmp(a,b){if(b.score!==a.score)return(b.score??-1)-(a.score??-1);const n=Math.max(a.tbs.length,b.tbs.length);
+  for(let i=0;i<n;i++){const x=tv(a.tbs[i]),y=tv(b.tbs[i]);if(x!==y)return x-y}return 0}
+function showFinal(){const R=resolve();if(!R){renderLobby();show("lobby");return}
+  if(R.winner){$("fTitle").innerHTML=`<span class="slant anton">MISSION PASSED</span><small class="slant">${esc(R.winner.name)} 獲勝！</small>`;
+    $("fSub").textContent=`答對 ${R.top} 題，獎金 NT$3,000 由隊員平分。`;$("bTb").style.display="none";SFX.fanfare()}
+  else{$("fTitle").innerHTML=`<span class="slant">同分！進入加賽</span>`;
+    $("fSub").textContent=`${R.c.map(t=>t.name).join("、")} 同為 ${R.top} 題。`+(R.failed?"上一輪沒有分出勝負，再加賽一輪。":"")+`每隊一題、限時 ${cfg.tb} 秒，最快答對的隊伍獲勝。`;
+    $("bTb").style.display="";$("bTb").onclick=()=>{tbQ={round:R.k,list:R.c.map(t=>teams.indexOf(t)),i:0};cur=tbQ.list[0];openReady()}}
+  const r=teams.filter(t=>t.score!==null).slice().sort(cmp);let rk=0;
+  $("rank").innerHTML=r.map((t,i)=>{if(i===0||cmp(r[i-1],t)!==0)rk=i+1;const first=R.winner===t;
+    const tbt=t.tbs.length?`<small>加賽：${t.tbs.map(v=>v<0?"未答對":v.toFixed(1)+" 秒").join(" → ")}</small>`:"";
+    return`<div class="rk ${first?"first":""}"><div class="n anton">${rk}</div><div><b>${esc(t.name)}</b>${tbt}</div><div class="s anton">${t.score}</div></div>`}).join("");
+  show("final")}
 $("bFinalBack").onclick=()=>{renderLobby();show("lobby")};
 $("bNew").onclick=()=>{fillSetup();show("setup")};
 
 const cv=$("cv"),ctx=cv.getContext("2d");let strokes=[],curS=null,penSeen=false;
-function fit(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);redraw()}
+function fit(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);redraw()}
 function lw(){const r=cv.getBoundingClientRect();return Math.max(5,Math.min(r.width,r.height)/90)}
-function drawS(s){if(!s.length)return;ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#ffffff";ctx.lineWidth=lw();ctx.beginPath();ctx.moveTo(s[0][0],s[0][1]);if(s.length===1)ctx.lineTo(s[0][0]+.1,s[0][1]);for(let i=1;i<s.length;i++)ctx.lineTo(s[i][0],s[i][1]);ctx.stroke()}
+function pen(){ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#ffffff";ctx.lineWidth=lw()}
+function drawS(s){if(!s.length)return;pen();ctx.beginPath();ctx.moveTo(s[0][0],s[0][1]);if(s.length===1)ctx.lineTo(s[0][0]+.1,s[0][1]);for(let i=1;i<s.length;i++)ctx.lineTo(s[i][0],s[i][1]);ctx.stroke()}
 function redraw(){const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);strokes.forEach(drawS)}
-function clearCv(){strokes=[];redraw()}
+function clearCv(){strokes=[];curS=null;redraw()}
 const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener("pointerdown",e=>{if(!G||G.lock)return;if(e.pointerType==="pen")penSeen=true;if(penSeen&&e.pointerType==="touch")return;e.preventDefault();cv.setPointerCapture(e.pointerId);curS=[pt(e)];strokes.push(curS);redraw()});
-cv.addEventListener("pointermove",e=>{if(!curS)return;const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const s=curS;const a=s[s.length-1];evs.forEach(ev=>s.push(pt(ev)));ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#fff";ctx.lineWidth=lw();ctx.beginPath();ctx.moveTo(a[0],a[1]);for(let i=s.length-evs.length;i<s.length;i++)ctx.lineTo(s[i][0],s[i][1]);ctx.stroke()});
+cv.addEventListener("pointerdown",e=>{if(!G||G.lock)return;if(e.pointerType==="pen")penSeen=true;if(penSeen&&e.pointerType==="touch")return;e.preventDefault();
+  try{cv.setPointerCapture(e.pointerId)}catch(x){}curS=[pt(e)];strokes.push(curS);redraw()});
+cv.addEventListener("pointermove",e=>{if(!curS)return;if(!G||G.lock){curS=null;return}const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const s=curS,a=s[s.length-1];
+  evs.forEach(ev=>s.push(pt(ev)));pen();ctx.beginPath();ctx.moveTo(a[0],a[1]);for(let i=s.length-evs.length;i<s.length;i++)ctx.lineTo(s[i][0],s[i][1]);ctx.stroke()});
 ["pointerup","pointercancel"].forEach(ev=>cv.addEventListener(ev,()=>{curS=null}));
-$("bUndo").onclick=()=>{strokes.pop();redraw()};
-$("bClear").onclick=clearCv;
+$("bUndo").onclick=()=>{if(G&&!G.lock){strokes.pop();redraw()}};
+$("bClear").onclick=()=>{if(G&&!G.lock)clearCv()};
 const ro=new ResizeObserver(()=>{if($("play").classList.contains("on"))fit()});ro.observe($("board"));
 document.addEventListener("gesturestart",e=>e.preventDefault());
+document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 document.addEventListener("keydown",e=>{if(!$("play").classList.contains("on")||e.repeat)return;const k=e.key.toLowerCase();
-  if(k==="enter"||k===" "){e.preventDefault();$("bOk").click()}else if(k==="p")$("bPass").click();else if(k==="z")$("bUndo").click();else if(k==="c")$("bClear").click()});
-
+  if(k==="enter"||k===" "){e.preventDefault();onOk()}else if(k==="p")onPass();else if(k==="z")$("bUndo").click();else if(k==="c")$("bClear").click()});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&G&&!G.done&&navigator.wakeLock){navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})}});
 
 fillSetup();
 }
