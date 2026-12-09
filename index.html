@@ -37,7 +37,22 @@ button:disabled{opacity:.35;box-shadow:none}
 .note{color:var(--mut);font-size:14px}
 #sky{position:fixed;left:0;right:0;bottom:0;height:min(26vh,200px);pointer-events:none;z-index:-1}
 body.playing #sky{display:none}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* motion: one hero move per moment, under 1s, ease-out with a little overshoot; nothing moves on the board while drawing */
+@keyframes slam{0%{transform:scale(2.3) skewX(-8deg);opacity:0}55%{transform:scale(.94) skewX(-8deg);opacity:1}100%{transform:scale(1) skewX(-8deg)}}
+@keyframes stamp{0%{transform:scale(2.1) rotate(-12deg);opacity:0}60%{transform:scale(.95) rotate(-4deg);opacity:1}100%{transform:scale(1) rotate(-5deg)}}
+@keyframes flick{0%{transform:translateX(90px) skewX(-14deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes rise{0%{transform:translateY(18px);opacity:0}100%{transform:none;opacity:1}}
+@keyframes bump{0%{transform:scale(1)}35%{transform:scale(1.7);color:#fff}100%{transform:scale(1)}}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-4px,0) rotate(-1deg)}40%{transform:translate(4px,0) rotate(1deg)}60%{transform:translate(-3px,0)}80%{transform:translate(3px,0)}}
+@keyframes shake2{0%,100%{transform:none}15%{transform:translate(-8px,2px) rotate(-2deg) scale(1.06)}35%{transform:translate(8px,-2px) rotate(2deg) scale(1.06)}55%{transform:translate(-6px,1px)}75%{transform:translate(5px,0)}}
+@keyframes coin{0%{transform:translate(-50%,-50%) scale(.3) rotateY(0);opacity:1}55%{transform:translate(calc(-50% + var(--dx)*.75),calc(-50% + var(--dy))) scale(1) rotateY(540deg);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy) + 160px)) scale(.9) rotateY(900deg);opacity:0}}
+@keyframes shine{0%{left:-45%}100%{left:130%}}
+@keyframes fall{0%{transform:translateY(-10vh) rotate(0)}100%{transform:translateY(110vh) rotate(var(--r))}}
+@keyframes rowIn{0%{transform:translateX(-60px) skewX(-10deg);opacity:0}100%{transform:none;opacity:1}}
+.coin{position:absolute;left:50%;top:58%;width:30px;height:30px;border-radius:50%;z-index:2;pointer-events:none;border:2px solid #000;
+ background:radial-gradient(circle at 35% 30%,#fff6c2 0 18%,#EDB72A 45%,#a8770a 100%);animation:coin .95s cubic-bezier(.15,.75,.35,1) forwards}
+.confetti{position:fixed;top:0;width:12px;height:18px;z-index:30;pointer-events:none;animation:fall var(--d) linear var(--del) forwards;transform:translateY(-10vh)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.coin,.confetti{display:none}}
 </style>
 </head>
 <body>
@@ -146,6 +161,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 #ready{flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px 24px 200px;gap:12px}
 #ready .big{font-size:clamp(48px,9vw,96px);font-weight:900;line-height:1.05}
 #count{font-size:clamp(140px,30vw,280px);color:var(--gold);line-height:1;display:none}
+#count.go{animation:slam .45s cubic-bezier(.2,1.3,.4,1) both}
 </style>
 <section id="ready" class="scr">
   <div class="kicker" id="rTag"></div>
@@ -172,8 +188,15 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 .rail{display:flex;flex-direction:column;gap:10px}
 .hud{background:#000;border:3px solid #2d2238;border-radius:14px;text-align:center;padding:8px 0}
 .hud .tm{font-size:72px;line-height:1;font-variant-numeric:tabular-nums}
-.hud.low{border-color:var(--red);animation:pulse 1s infinite}.hud.low .tm{color:var(--red)}
-@keyframes pulse{50%{border-color:#000}}
+.hud.low{border-color:var(--red)}.hud.low .tm{color:var(--red)}
+.hud.shake{animation:shake .32s}.hud.shake2{animation:shake2 .4s}
+#pScore{display:inline-block}#pScore.bump{animation:bump .45s cubic-bezier(.2,1.4,.4,1)}
+.flash.on span.out{display:inline-block;animation:stamp .38s cubic-bezier(.2,1.3,.4,1) both}
+.flash.on.pass span.out{animation:flick .3s ease-out both}
+.flash.on.up span.out{animation:slam .5s cubic-bezier(.2,1.3,.4,1) both}
+.flash.on small{animation:rise .3s .12s ease-out both}
+.board canvas{transition:filter 1.1s,transform 1.4s ease-out}
+.board.slowmo canvas{filter:grayscale(1) brightness(.6) contrast(1.2);transform:scale(1.05)}
 .meta{display:flex;justify-content:space-between;align-items:center;background:#000;border:3px solid #2d2238;border-radius:14px;padding:10px 14px;font-weight:900}
 .meta span:last-child{color:var(--gold);font-size:30px}
 #bOk{min-height:120px;font-size:34px}
@@ -200,7 +223,13 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 
 <style>
 #turnEnd{flex-direction:column;align-items:center;padding:clamp(20px,5vw,56px) 16px 200px;text-align:center}
-.mp{font-size:clamp(56px,11vw,120px);color:var(--gold);line-height:1.05;margin:0}
+.mp{font-size:clamp(56px,11vw,120px);color:var(--gold);line-height:1.05;margin:0;position:relative;overflow:hidden;padding:0 24px}
+.mp::after{content:"";position:absolute;top:0;bottom:0;left:-45%;width:28%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);mix-blend-mode:overlay;pointer-events:none}
+#turnEnd.anim .mp>span{animation:slam .55s cubic-bezier(.2,1.3,.4,1) both}
+#turnEnd.anim .mp::after{animation:shine .9s .55s ease-out both}
+#turnEnd.anim #eName{animation:rise .35s .35s ease-out both}
+#turnEnd.anim #eScore{animation:rise .35s .45s ease-out both}
+#turnEnd.anim .log span{animation:rise .3s both;animation-delay:calc(.9s + var(--i)*45ms)}
 .score-big{font-size:clamp(100px,18vw,190px);color:#fff;line-height:1}
 .log{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px;margin:18px 0 24px}
 .log span{padding:6px 14px;border-radius:99px;font-weight:700;font-size:18px;border:2px solid #000}
@@ -222,6 +251,8 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 .rk.first{background:var(--gold);color:#1a1000;border-color:#000}.rk.first .n,.rk.first .s,.rk.first small{color:#1a1000}
 .rk b{font-size:24px}.rk small{display:block;color:var(--mut);font-size:14px;font-weight:500}
 .rk .s{font-size:44px;color:var(--gold);white-space:nowrap}
+#final.anim .rk{animation:rowIn .45s cubic-bezier(.2,1.2,.4,1) both;animation-delay:calc(.35s + var(--i)*110ms)}
+#final.anim h1{animation:slam .55s cubic-bezier(.2,1.3,.4,1) both;transform-origin:left center}
 </style>
 <section id="final" class="scr">
   <div class="kicker">支線任務三 · 結算</div>
@@ -386,20 +417,32 @@ function openReady(){
 $("bCancel").onclick=()=>{if(tbQ){tbQ=null;showFinal()}else show("lobby")};
 $("bGo").onclick=()=>{
   unlockAudio();$("rBtns").style.display="none";const c=$("count");c.style.display="block";
-  let n=3;c.textContent=n;SFX.blip();
-  const iv=setInterval(()=>{n--;if(n>0){c.textContent=n;SFX.blip()}else{clearInterval(iv);startTurn()}},1000);
+  let n=3;c.textContent=n;replay(c,"go");SFX.blip();
+  const iv=setInterval(()=>{n--;if(n>0){c.textContent=n;replay(c,"go");SFX.blip()}else{clearInterval(iv);c.classList.remove("go");startTurn()}},1000);
 };
 
 function setBtns(){const l=!G||G.lock;["bOk","bUndo","bClear"].forEach(id=>$(id).disabled=l);$("bPass").disabled=l||!G||G.tb||G.pass===0}
 function updPass(){if(G)$("bPass").textContent=G.pass<0?"PASS":`PASS（剩 ${G.pass}）`;setBtns()}
-function renderTime(s){$("tm").textContent=fmt(s);$("hud").classList.toggle("low",s<=10)}
+const calm=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
+function renderTime(s){$("tm").textContent=fmt(s);const h=$("hud");h.classList.toggle("low",s<=10);
+  if(s>0&&s<=10&&G&&G.last===s&&G.end){h.classList.remove("shake","shake2");void h.offsetWidth;h.classList.add(s<=3?"shake2":"shake")}}
+function coins(){if(calm())return;const b=$("board");for(let i=0;i<16;i++){const c=document.createElement("i");c.className="coin";
+  const a=-Math.PI/2+(Math.random()-.5)*2.2,r=160+Math.random()*180;c.style.setProperty("--dx",Math.cos(a)*r+"px");c.style.setProperty("--dy",Math.sin(a)*r+"px");
+  c.style.animationDelay=Math.random()*80+"ms";b.appendChild(c);setTimeout(()=>c.remove(),1200)}}
+function confetti(){if(calm())return;const cols=["#EDB72A","#FF3E9A","#7B2CBF","#C8102E","#2EB872","#ffffff"];
+  for(let i=0;i<70;i++){const d=document.createElement("i");d.className="confetti";d.style.left=Math.random()*100+"vw";d.style.background=cols[i%cols.length];
+    d.style.setProperty("--d",(2.2+Math.random()*1.6)+"s");d.style.setProperty("--del",(Math.random()*.9)+"s");d.style.setProperty("--r",(Math.random()*1080-540)+"deg");
+    if(i%3===0)d.style.borderRadius="50%";document.body.appendChild(d);setTimeout(()=>d.remove(),5200)}}
+function countUp(el,to){if(calm()||to<=0){el.textContent=to;return}const t0=performance.now(),dur=Math.min(900,250+to*70);
+  (function f(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(e*to);if(k<1)requestAnimationFrame(f)})(t0)}
 function flash(big,small,kind,ms){const f=$("flash");f.className="flash on "+(kind||"");f.innerHTML=`<span class="out">${esc(big)}</span><small class="out">${esc(small||"")}</small>`;clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove("on"),ms||900)}
 
 async function startTurn(){
   const t=teams[cur],tb=!!tbQ;
   G={tb,t,n:0,word:"",pass:tb?0:cfg.pass,score:0,log:[],end:0,last:0,lock:true,rvT:null,tm:null,t0:0,done:false};
   $("pTeam").textContent=t.name;$("pScore").textContent=tb?"加賽":"0";$("bPass").style.display=tb?"none":"";
-  updPass();clearCv();show("play");
+  $("board").classList.remove("slowmo");$("hud").classList.remove("shake","shake2");updPass();clearCv();show("play");
   if(tb)renderTime(cfg.tb);else startTimer(cfg.secs);
   nextPrompt();
   try{if(navigator.wakeLock)wake=await navigator.wakeLock.request("screen")}catch(e){}
@@ -419,8 +462,8 @@ function reveal(cb){const g=G;g.lock=true;setBtns();
     else{clearInterval(g.rvT);$("reveal").classList.remove("on");g.lock=false;setBtns();SFX.go();flash("開始畫！","猜題者可以轉回來了","go");if(cb)cb()}},1000)}
 function later(fn){const g=G;g.lock=true;setBtns();setTimeout(()=>{if(G===g&&!g.done)fn()},800)}
 function onOk(){const g=G;if(!g||g.lock||g.done)return;
-  if(g.tb){const s=(Date.now()-g.t0)/1000;SFX.ok();endTurn({tbTime:s});return}
-  g.log.push({w:g.word,r:"ok"});g.score++;$("pScore").textContent=g.score;SFX.ok();
+  if(g.tb){const s=(Date.now()-g.t0)/1000;coins();SFX.ok();endTurn({tbTime:s});return}
+  g.log.push({w:g.word,r:"ok"});g.score++;$("pScore").textContent=g.score;replay($("pScore"),"bump");coins();SFX.ok();
   flash("答對！","換下一位畫","",800);later(nextPrompt)}
 function onPass(){const g=G;if(!g||g.lock||g.done||g.tb||g.pass===0)return;
   g.log.push({w:g.word,r:"pass"});if(g.pass>0)g.pass--;updPass();SFX.pass();
@@ -434,9 +477,9 @@ function endTurn(o){const g=G;if(!g||g.done)return;g.done=true;g.lock=true;setBt
   $("reveal").classList.remove("on");try{if(wake)wake.release()}catch(e){}wake=null;
   const t=g.t;
   if(g.tb){t.tbs[tbQ.round]=o.tbTime!=null?Math.round(o.tbTime*10)/10:-1;
-    if(o.tbTime!=null)flash("答對！",`${t.tbs[tbQ.round].toFixed(1)} 秒`,"",1400);else{SFX.timeup();flash("時間到！","這題沒有答對","up",1400)}}
+    if(o.tbTime!=null)flash("答對！",`${t.tbs[tbQ.round].toFixed(1)} 秒`,"",1400);else{SFX.timeup();$("board").classList.add("slowmo");flash("時間到！","這題沒有答對","up",1400)}}
   else{const last=g.log[g.log.length-1];if(g.word&&(!last||last.w!==g.word))g.log.push({w:g.word,r:"miss"});
-    t.score=g.score;t.log=g.log;SFX.timeup();flash(o.abort?"任務中止":"時間到！","","up",1400)}
+    t.score=g.score;t.log=g.log;SFX.timeup();$("board").classList.add("slowmo");flash(o.abort?"任務中止":"時間到！","","up",1400)}
   saveGame();setTimeout(()=>{if(G!==g)return;G=null;showEnd(t,g.tb)},1500)}
 
 function showEnd(t,tb){
@@ -444,10 +487,10 @@ function showEnd(t,tb){
   if(tb){const v=t.tbs[tbQ.round];$("eHead").textContent=v<0?"TIME'S UP":"MISSION PASSED";$("eScore").textContent=v<0?"✗":v.toFixed(1)+"s";
     $("eLabel").textContent=v<0?"加賽沒有答對":"加賽答對花費的秒數";$("eLog").innerHTML="";
     tbQ.i++;$("bEnd").textContent=tbQ.i<tbQ.list.length?`下一隊加賽：${teams[tbQ.list[tbQ.i]].name}`:"看加賽結果";if(v>=0)SFX.passed()}
-  else{$("eHead").textContent="MISSION PASSED";$("eScore").textContent=t.score;$("eLabel").textContent=`答對 ${t.score} 題`;
-    $("eLog").innerHTML=t.log.map(l=>`<span class="${l.r}">${esc(l.w)}</span>`).join("")||'<span class="pass">沒有題目紀錄</span>';
-    $("bEnd").textContent="回到隊伍列表";SFX.passed()}
-  show("turnEnd");
+  else{$("eHead").textContent="MISSION PASSED";$("eScore").textContent="0";$("eLabel").textContent=`答對 ${t.score} 題`;
+    $("eLog").innerHTML=t.log.map((l,i)=>`<span class="${l.r}" style="--i:${i}">${esc(l.w)}</span>`).join("")||'<span class="pass">沒有題目紀錄</span>';
+    $("bEnd").textContent="回到隊伍列表";SFX.passed();setTimeout(()=>countUp($("eScore"),t.score),450)}
+  show("turnEnd");replay($("turnEnd"),"anim");
 }
 $("bEnd").onclick=()=>{if(tbQ){if(tbQ.i<tbQ.list.length){cur=tbQ.list[tbQ.i];openReady()}else{tbQ=null;showFinal()}}else{renderLobby();show("lobby")}};
 
@@ -467,8 +510,8 @@ function showFinal(){const R=resolve();if(!R){renderLobby();show("lobby");return
   const r=teams.filter(t=>t.score!==null).slice().sort(cmp);let rk=0;
   $("rank").innerHTML=r.map((t,i)=>{if(i===0||cmp(r[i-1],t)!==0)rk=i+1;const first=R.winner===t;
     const tbt=t.tbs.length?`<small>加賽：${t.tbs.map(v=>v<0?"未答對":v.toFixed(1)+" 秒").join(" → ")}</small>`:"";
-    return`<div class="rk ${first?"first":""}"><div class="n anton">${rk}</div><div><b>${esc(t.name)}</b>${tbt}</div><div class="s anton">${t.score}</div></div>`}).join("");
-  show("final")}
+    return`<div class="rk ${first?"first":""}" style="--i:${i}"><div class="n anton">${rk}</div><div><b>${esc(t.name)}</b>${tbt}</div><div class="s anton">${t.score}</div></div>`}).join("");
+  show("final");replay($("final"),"anim");if(R.winner)setTimeout(confetti,300)}
 $("bFinalBack").onclick=()=>{renderLobby();show("lobby")};
 $("bNew").onclick=()=>{fillSetup();show("setup")};
 
