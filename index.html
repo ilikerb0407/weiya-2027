@@ -100,7 +100,11 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 #bStart{font-size:22px;padding:14px 36px}
 .conn{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:18px;align-items:center}
 .conn .code{font-size:64px;line-height:1;color:var(--gold);letter-spacing:.08em}
-.conn.mini{grid-template-columns:1fr}#lobby .conn .code{font-size:40px}
+.conn.mini{grid-template-columns:1fr}
+.urls{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.url{display:grid;grid-template-columns:150px minmax(0,1fr) auto;gap:10px;align-items:center;background:#08060c;border:2px solid #2d2238;border-radius:10px;padding:6px 10px}
+.url code{font-size:13px;color:var(--mut);overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}.url button{min-height:40px;padding:6px 14px;font-size:14px}
+@media (max-width:700px){.url{grid-template-columns:1fr}}#lobby .conn .code{font-size:40px}
 .conn .qr{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:700}
 .conn .qr>div{background:#fff;padding:8px;border-radius:10px;border:3px solid #000;min-width:120px;min-height:120px;display:grid;place-items:center;color:#000;font-size:12px;word-break:break-all}
 .conn .qr img,.conn .qr canvas{display:block;width:140px!important;height:140px!important}
@@ -116,7 +120,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 .rolec{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:130px;padding:18px 20px;background:var(--panel);color:#fff;border-color:#000}
 .rolec b{font-size:24px;color:var(--gold)}.rolec span{font-weight:500;color:var(--mut);font-size:15px}
 .rolec.solo{opacity:.85}.rolec.solo b{color:#fff}
-#joinCode{min-height:56px;width:170px;font-size:30px;text-align:center;letter-spacing:.3em;background:#08060c;border:2px solid #3a2d47;border-radius:10px}
+#joinCode{min-height:56px;width:260px;font-size:28px;text-transform:uppercase;text-align:center;letter-spacing:.3em;background:#08060c;border:2px solid #3a2d47;border-radius:10px}
 </style>
 <section id="role" class="scr">
   <div class="kicker">支線任務三 · 寶島尋寶圖</div>
@@ -129,8 +133,8 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
   </div>
   <div class="card" id="joinBox" style="display:none;margin-top:18px">
     <h3 id="joinT"></h3>
-    <p>輸入大螢幕上的 4 位數房間碼，或直接用相機掃大螢幕上的 QR code。</p>
-    <div class="row"><input id="joinCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="房間碼"><button class="gold" id="bJoin">加入</button></div>
+    <p>最簡單是用相機掃大螢幕上的 QR code。也可以輸入主控台「顯示配對 QR code」裡的配對碼，例如 7675-GT8K。</p>
+    <div class="row"><input id="joinCode" maxlength="12" autocomplete="off" autocapitalize="characters" placeholder="7675-GT8K" aria-label="配對碼"><button class="gold" id="bJoin">加入</button></div>
     <p class="note" id="joinErr"></p>
   </div>
 </section>
@@ -370,6 +374,9 @@ let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[],evN=0;
 const QS=new URLSearchParams(location.search),LOCALNET=QS.get("net")==="local",BOOT=Date.now();
 const CID=store.get("gta-cid")||Math.random().toString(36).slice(2,10);store.set("gta-cid",CID);
 let AUTH=null,lastPadSt={};
+const KA="ABCDEFGHJKMNPQRSTUVWXYZ23456789",mkKey=()=>Array.from({length:4},()=>KA[Math.floor(Math.random()*KA.length)]).join("");
+const H=x=>{let h=0x811c9dc5;for(const ch of String(x)){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return "k"+h.toString(36)};
+let KEY=(QS.get("key")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8),KH="";
 let ROLE="",ROOM=(QS.get("room")||"").replace(/\D/g,"").slice(0,4),NET=null;
 const all=()=>split(cfg.p);
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
@@ -657,7 +664,8 @@ function fbNet(base){if(!firebase.apps.length)firebase.initializeApp(FB);const d
   return{set:(p,v)=>R(p).set(v).catch(ok),remove:p=>R(p).remove().catch(ok),push:(p,v)=>{R(p).push(v).catch(ok)},key:()=>db.ref().push().key,
     onValue:(p,cb)=>R(p).on("value",s=>cb(s.val())),
     onChild:(p,h)=>{const r=R(p);if(h.add)r.on("child_added",s=>h.add(s.key,s.val()));if(h.chg)r.on("child_changed",s=>h.chg(s.key,s.val()));if(h.rem)r.on("child_removed",s=>h.rem(s.key))},
-    presence:p=>{const r=R(p);db.ref(".info/connected").on("value",s=>{if(s.val()){r.onDisconnect().remove();r.set(firebase.database.ServerValue.TIMESTAMP)}})},
+    once:p=>R(p).once("value").then(s=>s.val()).catch(()=>null),
+    presence:(p,v)=>{const r=R(p);db.ref(".info/connected").on("value",s=>{if(s.val()){r.onDisconnect().remove();r.set(Object.assign({t:firebase.database.ServerValue.TIMESTAMP},v||{}))}})},
     onConn:cb=>db.ref(".info/connected").on("value",s=>cb(!!s.val()))}}
 function localNet(base){const ch=new BroadcastChannel("gta-local"),V=[],C=[];let tree={},kc=0;
   const parts=p=>(base+p).split("/").filter(Boolean),get=ps=>ps.reduce((a,k)=>a&&typeof a==="object"?a[k]:undefined,tree);
@@ -673,7 +681,8 @@ function localNet(base){const ch=new BroadcastChannel("gta-local"),V=[],C=[];let
   const key=()=>Date.now().toString(36).padStart(9,"0")+(kc++).toString(36).padStart(4,"0")+Math.random().toString(36).slice(2,5);
   return{set:(p,v)=>op(base+p,v),remove:p=>op(base+p,null),push:(p,v)=>op(base+p+"/"+key(),v),key,
     onValue:(p,cb)=>{V.push({ps:parts(p),cb,last:undefined});emit()},onChild:(p,h)=>{C.push({ps:parts(p),h,prev:{}});emit()},
-    presence:p=>{op(base+p,Date.now());addEventListener("pagehide",()=>op(base+p,null))},onConn:cb=>cb(true)}}
+    once:p=>new Promise(r=>setTimeout(()=>r(JSON.parse(JSON.stringify(get(parts(p))??null))),250)),
+    presence:(p,v)=>{op(base+p,Object.assign({t:Date.now()},v||{}));addEventListener("pagehide",()=>op(base+p,null))},onConn:cb=>cb(true)}}
 async function getNet(code){const base=`rooms/${code}/`;if(LOCALNET)return localNet(base);
   try{if(!window.firebase)await loadScript(FBV+"firebase-app-compat.js");if(!firebase.database)await loadScript(FBV+"firebase-database-compat.js");return fbNet(base)}catch(e){return null}}
 let nbT=0;function netBar(ok,msg){clearTimeout(nbT);const b=$("netBar");if(ok){b.classList.remove("on");return}
@@ -689,39 +698,50 @@ function pub(){if(ROLE!=="screen"||!NET)return;clearTimeout(pub.t);pub.t=setTime
   if(scr==="ready"){st.count=CD;st.team=teams[cur]?teams[cur].name:""}
   if(G&&scr==="play"){st.len=cfg.hint?[...(G.word||"")].length:0;st.team=G.t.name;st.score=G.score;st.left=G.last;st.tb=G.tb;st.pass=G.pass;st.word=G.word||"";st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
   NET.set("state",JSON.parse(JSON.stringify(st)))},40)}
-function handleCmd(v){if(!v||typeof v!=="object"||(v.ts&&v.ts<BOOT-30000)||!PAIR.remote||v.cid!==PAIR.remote)return;
+function handleCmd(v){if(!v||typeof v!=="object"||(v.ts&&v.ts<BOOT-30000)||!KH||v.h!==KH)return;
   if(v.a==="ok")onOk();else if(v.a==="pass")onPass();
   else if(v.a==="act"&&typeof v.id==="string"){const b=v.id.startsWith("team:")?document.querySelector(`#teamList button[data-i="${parseInt(v.id.slice(5),10)}"]`):document.getElementById(v.id);
     const sec=b&&b.closest(".scr");if(b&&sec&&sec.classList.contains("on")&&!b.disabled&&b.offsetParent!==null&&!NOACT.has(b.id))b.click()}}
-let qrShown=false,connMsg="",PAIR={},pairBase={},lastPeers={};
-const pairKey=()=>"gta-pair-"+ROOM;
-function savePair(){store.set(pairKey(),PAIR);if(NET)NET.set("pair",PAIR)}
+let qrShown=false,connMsg="",lastPeers={},screenBlocked=false;
+const roleUrl=r=>`${location.origin}${location.pathname}?role=${r}&room=${ROOM}&key=${KEY}`+(LOCALNET?"&net=local":"");
+const joinUrl=roleUrl;
 function renderConn(msg){if(msg!==undefined)connMsg=msg;document.querySelectorAll(".connbox").forEach(box=>{box.style.display="";
-  const tip=connMsg||(qrShown?"用 iPad 和主持人手機的相機掃 QR code。兩台都連上後，QR code 會自動收起來。":"QR code 已隱藏，台下看不到。只有配對過的 iPad 和手機能操作，其他人就算連進來也會被擋下。");
-  box.innerHTML=`<div class="conn ${qrShown?"":"mini"}"><div><div class="note">房間碼</div><div class="code anton out">${esc(ROOM)}</div><div class="chips"></div><p class="note">${esc(tip)}</p>
-    <div class="row"><button class="${qrShown?"ghost":"pinkb"} qrT">${qrShown?"隱藏 QR code":"顯示配對 QR code"}</button><button class="ghost rePair">重新配對</button></div></div>
-    ${qrShown?`<div class="qr"><div data-qr="pad"></div>畫板（iPad）</div><div class="qr"><div data-qr="remote"></div>遙控器（主持人手機）</div>`:""}</div>`;
-  box.querySelectorAll("[data-qr]").forEach(el=>{const u=joinUrl(el.dataset.qr);try{if(window.QRCode)new QRCode(el,{text:u,width:140,height:140,correctLevel:QRCode.CorrectLevel.M});else el.textContent=u}catch(e){el.textContent=u}})});
+  if(screenBlocked){box.innerHTML=`<div class="conn mini"><div><div class="note">房間碼</div><div class="code anton out">${esc(ROOM)}</div><p class="note" style="color:#ffb3c0;font-size:16px">${esc(connMsg)}</p>
+    <div class="row"><button class="pinkb newRoom">改用新房間</button></div></div></div>`;return}
+  const tip=connMsg||(qrShown?"用 iPad 和主持人手機的相機掃 QR code，或把下面的網址存成書籤／加入主畫面。兩台都連上後，這裡會自動收起來。":"配對碼已隱藏，台下看不到。沒有配對碼的人就算知道房間碼也連不進來。");
+  const urls=qrShown?`<div class="urls">${[["screen","主控台（筆電）"],["pad","畫板（iPad）"],["remote","遙控器（主持人手機）"]].map(([r,n])=>`<div class="url"><b>${n}</b><code>${esc(roleUrl(r))}</code><button class="ghost cpy" data-u="${esc(roleUrl(r))}">複製</button></div>`).join("")}</div>`:"";
+  box.innerHTML=`<div class="conn ${qrShown?"":"mini"}"><div><div class="note">房間碼${qrShown?` · 配對碼 <b style="color:#fff;font-size:18px">${esc(ROOM)}-${esc(KEY)}</b>`:""}</div><div class="code anton out">${esc(ROOM)}</div><div class="chips"></div><p class="note">${esc(tip)}</p>
+    <div class="row"><button class="${qrShown?"ghost":"pinkb"} qrT">${qrShown?"隱藏配對資訊":"顯示配對 QR code"}</button><button class="ghost rePair">更換配對碼</button></div></div>
+    ${qrShown?`<div class="qr"><div data-qr="pad"></div>畫板（iPad）</div><div class="qr"><div data-qr="remote"></div>遙控器（主持人手機）</div>`:""}</div>${urls}`;
+  box.querySelectorAll("[data-qr]").forEach(el=>{const u=roleUrl(el.dataset.qr);try{if(window.QRCode)new QRCode(el,{text:u,width:140,height:140,correctLevel:QRCode.CorrectLevel.M});else el.textContent=u}catch(e){el.textContent=u}})});
   renderChips()}
 const peersOf=r=>lastPeers[r]&&typeof lastPeers[r]==="object"?lastPeers[r]:{};
-function updChips(v){lastPeers=v||{};let ch=false;
-  ["pad","remote"].forEach(r=>{if(PAIR[r])return;const on=peersOf(r),ids=Object.keys(on).filter(k=>!(k in pairBase)||on[k]>pairBase[k]).sort((a,b)=>on[b]-on[a]);if(ids.length){PAIR[r]=ids[0];ch=true}});
-  if(ch)savePair();renderChips();pub()}
-function renderChips(){document.querySelectorAll(".chips").forEach(el=>{el.innerHTML=["pad","remote"].map(r=>{const on=peersOf(r),ok=PAIR[r]&&on[PAIR[r]],extra=Object.keys(on).filter(k=>k!==PAIR[r]).length;
-    return`<span class="chip ${ok?"on":""}">${r==="pad"?"畫板":"遙控器"} ${ok?"已連線":PAIR[r]?"已配對・離線":"未連線"}${extra?`（擋下 ${extra} 台）`:""}</span>`}).join("")});
-  if(qrShown&&["pad","remote"].every(r=>PAIR[r]&&peersOf(r)[PAIR[r]])){qrShown=false;connMsg="";renderConn()}}
+const okN=r=>Object.values(peersOf(r)).filter(x=>x&&x.h===KH).length,badN=r=>Object.values(peersOf(r)).filter(x=>!(x&&x.h===KH)).length;
+function updChips(v){lastPeers=v||{};renderChips();pub()}
+function renderChips(){document.querySelectorAll(".chips").forEach(el=>{el.innerHTML=["pad","remote"].map(r=>{const n=okN(r),b=badN(r);
+    return`<span class="chip ${n?"on":""}">${r==="pad"?"畫板":"遙控器"} ${n?"已連線"+(n>1?` ×${n}`:""):"未連線"}${b?`（擋下 ${b} 台）`:""}</span>`}).join("")});
+  if(qrShown&&okN("pad")&&okN("remote")){qrShown=false;connMsg="";renderConn()}}
 let rpArm=0;
-document.addEventListener("click",e=>{if(e.target.closest(".qrT")){qrShown=!qrShown;connMsg="";renderConn()}
-  else{const b=e.target.closest(".rePair");if(!b)return;if(Date.now()-rpArm>4000){rpArm=Date.now();b.textContent="再按一次確定重新配對";return}
-    rpArm=0;pairBase={};["pad","remote"].forEach(r=>Object.assign(pairBase,peersOf(r)));PAIR={};savePair();qrShown=true;
-    connMsg="已解除配對。請在要使用的 iPad 和手機上重新掃 QR code，或重新整理頁面。";renderConn();pub()}});
-const joinUrl=r=>`${location.origin}${location.pathname}?role=${r}&room=${ROOM}`+(LOCALNET?"&net=local":"");
+document.addEventListener("click",e=>{const t=e.target;
+  if(t.closest(".qrT")){qrShown=!qrShown;connMsg="";renderConn();return}
+  const cp=t.closest(".cpy");if(cp){const u=cp.dataset.u;const done=()=>{cp.textContent="已複製";setTimeout(()=>cp.textContent="複製",1500)};
+    try{navigator.clipboard.writeText(u).then(done,()=>{cp.textContent="請長按網址複製"})}catch(x){cp.textContent="請長按網址複製"}return}
+  if(t.closest(".newRoom")){store.set("gta-room",null);location.href=location.pathname+"?role=screen"+(LOCALNET?"&net=local":"");return}
+  const b=t.closest(".rePair");if(!b||!NET)return;if(Date.now()-rpArm>4000){rpArm=Date.now();b.textContent="再按一次：舊網址會失效";return}
+  rpArm=0;KEY=mkKey();KH=H(KEY);store.set("gta-key-"+ROOM,KEY);NET.set("meta",{at:Date.now(),kh:KH});MB.clear();qrShown=true;
+  connMsg="已更換配對碼。之前存的網址和主畫面捷徑都會失效，請重新掃 QR code 或複製新網址。";renderConn();pub()});
+async function claimScreen(){const meta=await NET.once("meta");
+  if(meta&&meta.kh){if(!KEY||H(KEY)!==meta.kh){screenBlocked=true;renderConn("這個房間已經有主控台在使用。請用完整的主控台網址（含配對碼）開啟，或改用新房間。");return false}}
+  else{if(!KEY)KEY=mkKey();NET.set("meta",{at:Date.now(),kh:H(KEY)})}
+  KH=H(KEY);store.set("gta-key-"+ROOM,KEY);store.set("gta-room",ROOM);
+  try{history.replaceState(null,"",location.pathname+"?role=screen&room="+ROOM+(LOCALNET?"&net=local":""))}catch(e){}
+  return true}
 
 /* ---------- pad (iPad) ---------- */
 const PB=makeBoard($("pcv")),own=new Set();let padCan=false,lastEv=null;
 function padFit(){PB.fit();const b=PB.box();if(NET&&b.h)NET.set("aspect",Math.round(b.w/b.h*1000)/1000)}
 function padSend(c){if(!NET||c.sent>=c.pts.length)return;const chunk=[].concat(...c.pts.slice(c.sent));c.sent=c.pts.length;NET.set(`strokes/${c.id}/${c.n++}`,chunk)}
-attachInput(PB,()=>padCan,{key:()=>CID+"~"+(NET?NET.key():lkey()),start:c=>{own.add(c.id);c.sent=0;c.n=0;c.t=setInterval(()=>padSend(c),45)},end:c=>{clearInterval(c.t);padSend(c)}});
+attachInput(PB,()=>padCan,{key:()=>KH+"~"+(NET?NET.key():lkey()),start:c=>{own.add(c.id);c.sent=0;c.n=0;c.t=setInterval(()=>padSend(c),45)},end:c=>{clearInterval(c.t);padSend(c)}});
 $("padUndo").onclick=()=>{if(!padCan)return;const k=PB.last(x=>own.has(x));if(!k)return;PB.del(k);own.delete(k);PB.redraw();if(NET)NET.remove("strokes/"+k)};
 $("padClear").onclick=()=>{if(!padCan)return;PB.clear();own.clear();if(NET)NET.remove("strokes")};
 function padFlash(k){const m={ok:["答對！","換下一位畫",""],pass:["PASS","換下一位畫","pass"],up:["時間到！","","up"]}[k];if(!m)return;const f=$("pflash");
@@ -730,8 +750,8 @@ const WAIT={setup:"主控台設定中",lobby:"主持人正在選隊伍",ready:"�
 function padState(st){st=st||{};lastPadSt=st;const play=st.scr==="play";
   $("padTeam").textContent=play?st.team:"等待中";$("padTime").textContent=play&&st.left!=null?fmt(st.left):"";$("padScore").textContent=play&&!st.tb?String(st.score??""):"";
   const hb=$("padHint"),hn=play&&st.len&&st.phase!=="reveal"&&st.phase!=="end";hb.classList.toggle("on",!!hn);if(hn)hb.innerHTML=hintHTML(st.len);
-  let t="",s="";if(AUTH===false){t="這個房間已經有畫板了";s="如果要改用這台 iPad，請在主控台按「重新配對」，再重新整理這頁"}
-  else if(!st.scr){t="等待主控台…";s="請確認大螢幕已開啟「大螢幕主控」"}else if(AUTH===null){t="配對中…";s="請稍等，主控台會自動配對"}
+  let t="",s="";if(AUTH===false){t="配對碼不對或已更換";s="請重新掃大螢幕上的 QR code（主控台按「顯示配對 QR code」）"}
+  else if(!st.scr){t="等待主控台…";s="請確認大螢幕已開啟「大螢幕主控」"}else if(AUTH===null){t="等待主控台…";s="請確認大螢幕已開啟「大螢幕主控」"}
   else if(st.scr==="ready"&&st.count){t=String(st.count);s=(st.team||"")+" 準備！"}else if(!play){t="等待下一隊上台";s=WAIT[st.scr]||""}
   else if(st.phase==="reveal"){t="看大螢幕！";s="畫圖者轉身看題目，猜題者面向台下"}else if(st.phase==="end"){t="時間到！"}
   $("pover").classList.toggle("on",!!t);$("poT").textContent=t;$("poS").textContent=s;
@@ -740,9 +760,9 @@ function padState(st){st=st||{};lastPadSt=st;const play=st.scr==="play";
 
 /* ---------- remote (host phone) ---------- */
 let rmLast={},rmHold=0;
-function send(v){if(!NET||AUTH!==true)return;v.ts=Date.now();v.cid=CID;NET.push("cmd",v);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}rmHold=Date.now()+700;remoteState(rmLast);setTimeout(()=>remoteState(rmLast),720)}
-function remoteState(st){st=st||{};rmLast=st;if(AUTH!==true){$("rmPlay").style.display="none";$("rmActs").style.display="";$("rmTeam").textContent=AUTH===false?"已有其他遙控器":"配對中…";$("rmTime").textContent=$("rmScore").textContent="";
-    $("rmActs").innerHTML=`<p>${AUTH===false?"這個房間已經有主持人遙控器了。如果要改用這支手機，請在主控台按「重新配對」，再重新整理這頁。":"請稍等，主控台會自動配對。"}</p>`;return}
+function send(v){if(!NET||AUTH!==true)return;v.ts=Date.now();v.h=KH;NET.push("cmd",v);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}rmHold=Date.now()+700;remoteState(rmLast);setTimeout(()=>remoteState(rmLast),720)}
+function remoteState(st){st=st||{};rmLast=st;if(AUTH!==true){$("rmPlay").style.display="none";$("rmActs").style.display="";$("rmTeam").textContent=AUTH===false?"配對碼不對":"等待主控台…";$("rmTime").textContent=$("rmScore").textContent="";
+    $("rmActs").innerHTML=`<p>${AUTH===false?"網址裡的配對碼不對或已更換。請重新掃大螢幕上的 QR code（主控台按「顯示配對 QR code」）。":"請確認筆電已開啟「大螢幕主控」。"}</p>`;return}
   const play=st.scr==="play",hold=Date.now()<rmHold;
   $("rmTeam").textContent=play||st.scr==="ready"?(st.team||""):(st.scr?"等待中":"等待主控台…");$("rmTime").textContent=play&&st.left!=null?fmt(st.left):"";$("rmScore").textContent=play?(st.tb?"加賽":(st.score??0)+" 題"):"";
   $("rmPlay").style.display=play?"":"none";$("rmActs").style.display=play?"none":"";
@@ -758,27 +778,28 @@ $("rmActs").addEventListener("click",e=>{const b=e.target.closest("button[data-a
 /* ---------- roles ---------- */
 async function start(role){ROLE=role;document.body.dataset.role=role;
   if(role==="solo"){fillSetup();show("setup");return}
-  if(role==="screen"){ROOM=ROOM||store.get("gta-room")||String(1000+Math.floor(Math.random()*9000));store.set("gta-room",ROOM);
+  if(role==="screen"){ROOM=ROOM||store.get("gta-room")||String(1000+Math.floor(Math.random()*9000));
     $("reveal").querySelector(".eyes").textContent="猜題者面向台下，不准回頭！";$("reveal").querySelector(".note").textContent="畫圖者轉身看大螢幕";
     MB.aspect=4/3;MB.frame=true;$("intro").textContent="這台是大螢幕主控：計時、出題、音效和音樂都在這台。iPad 當畫板、主持人手機當遙控器，掃下面的 QR code 就能連進來。三人面向台下，揭題時畫圖者轉身看大螢幕；答案會一直顯示在大螢幕角落給台下看。";fillSetup();show("setup");renderConn("連線中…");$("intro").textContent=$("intro").textContent.replace("掃下面的 QR code 就能連進來","按下面的「顯示配對 QR code」掃描連線");
     loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").catch(()=>{}).then(()=>renderConn());
     NET=await getNet(ROOM);if(!NET){renderConn("無法連上同步服務。請確認這台電腦有網路，或改用單機模式。");return}
-    PAIR=store.get(pairKey())||{};if(!PAIR.pad||!PAIR.remote)qrShown=true;renderConn("");
-    NET.set("meta",{at:Date.now()});NET.set("pair",PAIR);NET.remove("cmd");NET.presence("peers/screen");NET.onConn(ok=>netBar(ok));
+    KEY=KEY||store.get("gta-key-"+ROOM)||"";if(!await claimScreen())return;qrShown=true;renderConn("");
+    NET.remove("cmd");NET.presence("peers/screen");NET.onConn(ok=>netBar(ok));
     NET.onValue("peers",updChips);NET.onValue("aspect",v=>{MB.aspect=+v||4/3;MB.redraw()});
-    const put=(k,v)=>{if(!PAIR.pad||!k.startsWith(PAIR.pad+"~"))return;MB.put(k,unchunk(v));MB.soon()};NET.onChild("strokes",{add:put,chg:put,rem:k=>{MB.del(k);MB.soon()}});
+    const put=(k,v)=>{if(!KH||!k.startsWith(KH+"~"))return;MB.put(k,unchunk(v));MB.soon()};NET.onChild("strokes",{add:put,chg:put,rem:k=>{MB.del(k);MB.soon()}});
     NET.onChild("cmd",{add:(k,v)=>{NET.remove("cmd/"+k);handleCmd(v)}});pub();return}
   if(!/^\d{4}$/.test(ROOM)){show("role");return}
   show(role);NET=await getNet(ROOM);if(!NET){netBar(false,"無法連上同步服務，請確認網路");return}
-  NET.onConn(ok=>netBar(ok));NET.presence(`peers/${role}/${CID}`);
-  NET.onValue("pair",v=>{v=v||{};AUTH=v[role]?v[role]===CID:null;if(role==="pad")padState(lastPadSt);else remoteState(rmLast)});
+  KH=KEY?H(KEY):"";NET.onConn(ok=>netBar(ok));NET.presence(`peers/${role}/${CID}`,{h:KH||"none"});
+  NET.onValue("meta",m=>{AUTH=!KH?false:m&&m.kh?m.kh===KH:null;if(role==="pad")padState(lastPadSt);else remoteState(rmLast)});
   document.addEventListener("click",()=>{try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})}catch(e){}},{capture:true});
   if(role==="pad"){NET.onValue("state",padState);NET.onChild("strokes",{add:(k,v)=>{if(!own.has(k)){PB.put(k,unchunk(v));PB.soon()}},chg:(k,v)=>{if(!own.has(k)){PB.put(k,unchunk(v));PB.soon()}},rem:k=>{PB.del(k);own.delete(k);PB.soon()}});padFit()}
   else NET.onValue("state",remoteState)}
 let joinRole="";
 document.querySelectorAll(".rolec").forEach(b=>b.onclick=()=>{const r=b.dataset.role;
   if(r==="pad"||r==="remote"){joinRole=r;$("joinBox").style.display="";$("joinT").textContent=r==="pad"?"加入成為畫板":"加入成為遙控器";$("joinErr").textContent="";$("joinCode").focus()}else start(r)});
-$("bJoin").onclick=()=>{const c=$("joinCode").value.replace(/\D/g,"");if(c.length!==4){$("joinErr").textContent="請輸入 4 位數房間碼";return}ROOM=c;start(joinRole)};
+$("bJoin").onclick=()=>{const m=$("joinCode").value.toUpperCase().replace(/\s/g,"").match(/^(\d{4})-?([A-Z0-9]{4,8})$/);if(!m){$("joinErr").textContent="請輸入配對碼，例如 7675-GT8K";return}
+  ROOM=m[1];KEY=m[2];try{history.replaceState(null,"",location.pathname+`?role=${joinRole}&room=${ROOM}&key=${KEY}`+(LOCALNET?"&net=local":""))}catch(e){}start(joinRole)};
 $("joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("bJoin").click()});
 $("bRole").onclick=()=>{location.href=location.pathname+(LOCALNET?"?net=local":"")};
 
