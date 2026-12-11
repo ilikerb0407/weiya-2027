@@ -271,6 +271,7 @@ body[data-role=screen] .team button{min-height:60px;font-size:20px}
     <div class="meta"><span id="pTeam"></span><span id="pScore" class="anton">0</span></div>
     <button class="ok" id="bOk">答對 ✓</button>
     <button class="ghost" id="bPass">PASS</button>
+    <div class="pal soloPal" aria-label="畫筆顏色"></div>
     <div class="tools"><button class="ghost" id="bUndo">復原一筆</button><button class="ghost" id="bClear">清除畫面</button></div>
     <div class="note" style="font-size:13px;text-align:center">鍵盤：Enter 答對 · P 跳過 · Z 復原 · C 清除</div>
     <div class="chips" id="railConn" style="text-align:center"></div>
@@ -286,18 +287,18 @@ body[data-role=screen] .team button{min-height:60px;font-size:20px}
 #turnEnd.anim .mp::after{animation:shine .9s .55s ease-out both}
 #turnEnd.anim #eName{animation:rise .35s .35s ease-out both}
 #turnEnd.anim #eScore{animation:rise .35s .45s ease-out both}
-#turnEnd.anim .log span{animation:rise .3s both;animation-delay:calc(.9s + var(--i)*45ms)}
+#turnEnd.anim .log>span{animation:rise .3s both;animation-delay:calc(.9s + var(--i)*45ms)}
 .score-big{font-size:clamp(100px,18vw,190px);color:#fff;line-height:1}
 .log{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px;margin:18px 0 24px}
-.log span{padding:6px 14px;border-radius:99px;font-weight:700;font-size:18px;border:2px solid #000}
-.log .ok{background:#163d27;color:#9ee6bd}.log .pass{background:#2a2333;color:var(--mut);text-decoration:line-through}.log .miss{background:#4d0b18;color:#ffb3c0}
+.log>span{display:inline-block;margin:4px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:18px;border:2px solid #000}
+.log>span.ok{background:#163d27;color:#9ee6bd}.log>span.pass{background:#2a2333;color:var(--mut);text-decoration:line-through}.log>span.miss{background:#4d0b18;color:#ffb3c0}
 </style>
 <section id="turnEnd" class="scr">
   <h2 class="mp anton out"><span class="slant" id="eHead">MISSION PASSED</span></h2>
   <div style="font-size:30px;font-weight:900" id="eName"></div>
   <div class="score-big anton out" id="eScore"></div>
   <div class="note" id="eLabel" style="font-size:18px"></div>
-  <div class="log" id="eLog"></div>
+  <div class="log" id="eLog" style="display:block;max-width:1100px;width:100%"></div>
   <button class="gold" id="bEnd">回到隊伍列表</button>
 </section>
 
@@ -317,6 +318,7 @@ body[data-role=screen] .team button{min-height:60px;font-size:20px}
   <p class="note" id="fSub" style="font-size:18px;color:#fff"></p>
   <div class="row"><button class="pinkb" id="bTb" style="font-size:20px;display:none">開始加賽</button></div>
   <div class="rank" id="rank"></div>
+  <div class="fgal" id="fGal"></div>
   <div class="row"><button class="ghost" id="bFinalBack">回到隊伍列表</button><button class="ghost" id="bNew">回到設定</button></div>
 </section>
 
@@ -343,6 +345,18 @@ body[data-role=screen] .team button{min-height:60px;font-size:20px}
 #rmActs{display:flex;flex-direction:column;gap:12px}
 #rmActs button{min-height:72px;font-size:22px;width:100%}
 #rmActs p{text-align:center;font-size:18px;color:var(--mut);margin-top:30px}
+.pal{display:flex;gap:6px;align-items:center}.pal button{min-height:0;width:38px;height:38px;padding:0;border-radius:50%;border:3px solid #000;box-shadow:2px 2px 0 #000}
+.pal button.on{outline:3px solid #fff;outline-offset:2px}.soloPal{justify-content:space-between}body:not([data-role=solo]) .soloPal{display:none}
+.galGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,220px));justify-content:center;gap:12px;width:100%;max-width:1100px;margin:16px auto 22px;text-align:left}
+figure.gal{margin:0;color:#fff;background:#000;border:3px solid #2d2238;border-radius:12px;overflow:hidden}figure.gal.ok{border-color:var(--green)}figure.gal.miss{border-color:var(--red)}
+figure.gal img{display:block;width:100%;aspect-ratio:4/3;object-fit:contain;background:#0a0810}
+figure.gal figcaption{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 10px;font-weight:900;font-size:17px}
+figure.gal figcaption em{font-style:normal;font-size:12px;padding:2px 8px;border-radius:99px;background:#2a2333;color:var(--mut);white-space:nowrap}
+figure.gal.ok figcaption em{background:#163d27;color:#9ee6bd}figure.gal.miss figcaption em{background:#4d0b18;color:#ffb3c0}
+#turnEnd.anim figure.gal{animation:rise .35s both;animation-delay:calc(.9s + var(--i)*70ms)}
+.fgal h2{margin:26px 0 0;font-size:26px;color:var(--gold)}
+.rmBoard{display:flex;flex-direction:column;gap:6px;margin-top:6px}.rmBoard div{display:flex;justify-content:space-between;background:var(--panel);border:2px solid #2d2238;border-radius:10px;padding:8px 14px;font-weight:900;font-size:18px}
+.rmBoard div.lead{border-color:var(--gold)}.rmBoard span:last-child{color:var(--gold)}
 #rmCfg{display:flex;flex-direction:column;gap:12px;padding:14px}
 .cfgRow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;font-weight:700}
 .cfgRow small{display:block;color:var(--mut);font-weight:500;font-size:13px}
@@ -350,7 +364,7 @@ body[data-role=screen] .team button{min-height:60px;font-size:20px}
 #rmCfg select{min-height:44px;max-width:180px;background:#08060c;border:2px solid #3a2d47;border-radius:10px;padding:6px;font-size:15px}
 </style>
 <section id="pad" class="scr">
-  <div class="pbar"><span id="padTeam">等待中</span><span id="padHint"></span><span id="padTime" class="anton out"></span><span id="padScore" class="anton out"></span><button class="ghost" id="padUndo">復原</button><button class="ghost" id="padClear">清除</button></div>
+  <div class="pbar"><span id="padTeam">等待中</span><span id="padHint"></span><span id="padTime" class="anton out"></span><span id="padScore" class="anton out"></span><div class="pal" aria-label="畫筆顏色"></div><button class="ghost" id="padUndo">復原</button><button class="ghost" id="padClear">清除</button></div>
   <div class="board" id="padBoard">
     <canvas id="pcv"></canvas>
     <div class="flash" id="pflash"></div>
@@ -496,7 +510,14 @@ function draw(t){let w=pool.pop();
   if(w===undefined){pool=shuf(all().filter(x=>!t.seen.includes(x)));w=pool.pop()}
   if(w===undefined){const a=all();w=a.length?a[Math.floor(Math.random()*a.length)]:"（題庫空了）"}
   t.seen.push(w);return w}
-const saveGame=()=>store.set(GK,{teams});
+const saveGame=()=>{try{localStorage.setItem(GK,JSON.stringify({teams}))}catch(e){try{localStorage.setItem(GK,JSON.stringify({teams:teams.map(t=>Object.assign({},t,{log:(t.log||[]).map(l=>({w:l.w,r:l.r}))}))}))}catch(x){}}};
+function snap(){if(!MB.m.size)return null;try{const r=MB.cv.getBoundingClientRect(),a=MB.aspect||(r.height?r.width/r.height:4/3),W=320,H=Math.max(120,Math.min(400,Math.round(W/a)));
+  const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#0a0810";x.fillRect(0,0,W,H);x.lineCap="round";x.lineJoin="round";x.lineWidth=Math.max(2.5,Math.min(W,H)/80);
+  MB.keys().forEach(k=>{const s=MB.m.get(k);if(!s||!s.length)return;x.strokeStyle=s.col||"#fff";x.beginPath();x.moveTo(s[0][0]*W,s[0][1]*H);if(s.length===1)x.lineTo(s[0][0]*W+.1,s[0][1]*H);for(let i=1;i<s.length;i++)x.lineTo(s[i][0]*W,s[i][1]*H);x.stroke()});
+  return c.toDataURL("image/jpeg",.72)}catch(e){return null}}
+const RLAB={ok:"答對",pass:"PASS",miss:"時間到"};
+const galCard=(l,i,team)=>{const img=typeof l.img==="string"&&l.img.startsWith("data:image/")?l.img:"";
+  return`<figure class="gal ${esc(l.r)}" style="--i:${i}">${img?`<img src="${img}" alt="${esc(l.w)} 的畫">`:`<img alt="" style="opacity:.3">`}<figcaption><span>${esc(l.w)}</span><em>${team?esc(team)+" · ":""}${RLAB[l.r]||""}</em></figcaption></figure>`};
 
 let startArm=0;
 $("bStart").onclick=()=>{
@@ -575,7 +596,7 @@ function startTimer(secs){const g=G;g.end=Date.now()+secs*1000;g.last=secs;rende
   g.tm=setInterval(()=>{if(G!==g||g.done){clearInterval(g.tm);return}const left=Math.max(0,Math.ceil((g.end-Date.now())/1000));
     if(left!==g.last){g.last=left;renderTime(left);if(left<=10&&left>3)SFX.tick(left);else if(left<=3&&left>0)SFX.beep()}
     if(left<=0)endTurn({timeUp:true})},100)}
-function nextPrompt(){const g=G;if(!g||g.done)return;g.word=draw(g.t);g.n++;clearCv();
+function nextPrompt(){const g=G;if(!g||g.done)return;g.word=draw(g.t);g.n++;clearCv();setPen(0);
   reveal(()=>{if(g.tb){g.t0=Date.now();startTimer(cfg.tb)}})}
 function revealTexts(g){const e=$("reveal").querySelector(".eyes"),n=$("reveal").querySelector(".note"),w=$("rvW");
   if(flashMode()){e.textContent="猜題者面向台下，不准回頭！";n.textContent=`題目只亮 ${cfg.rev} 秒，台下的朋友一起記住！`;w.textContent=g.word}
@@ -592,10 +613,10 @@ function reveal(cb){const g=G;g.lock=true;g.revealing=true;setBtns();
 function later(fn){const g=G;g.lock=true;setBtns();setTimeout(()=>{if(G===g&&!g.done)fn()},ansPad()?1400:800)}
 function onOk(){const g=G;if(!g||g.lock||g.done)return;
   if(g.tb){const s=(Date.now()-g.t0)/1000;g.ev={k:"ok",n:++evN};coins();SFX.ok();endTurn({tbTime:s});return}
-  g.ev={k:"ok",n:++evN};g.log.push({w:g.word,r:"ok"});g.score++;$("pScore").textContent=g.score;replay($("pScore"),"bump");coins();SFX.ok();
+  g.ev={k:"ok",n:++evN};g.log.push({w:g.word,r:"ok",img:snap()});g.score++;$("pScore").textContent=g.score;replay($("pScore"),"bump");coins();SFX.ok();
   flash("答對！",ansPad()?`答案：${g.word} · 換下一位畫`:"換下一位畫","",ansPad()?1400:800);later(nextPrompt)}
 function onPass(){const g=G;if(!g||g.lock||g.done||g.tb||g.pass===0)return;
-  g.ev={k:"pass",n:++evN};g.log.push({w:g.word,r:"pass"});if(g.pass>0)g.pass--;updPass();SFX.pass();
+  g.ev={k:"pass",n:++evN};g.log.push({w:g.word,r:"pass",img:snap()});if(g.pass>0)g.pass--;updPass();SFX.pass();
   flash("PASS",ansPad()?`答案是：${g.word} · 換下一位畫`:"換下一位畫","pass",ansPad()?1400:800);later(nextPrompt)}
 $("bOk").onclick=onOk;$("bPass").onclick=onPass;
 let abortArm=0;
@@ -607,7 +628,7 @@ function endTurn(o){const g=G;if(!g||g.done)return;g.done=true;g.lock=true;g.rev
   const t=g.t;
   if(g.tb){t.tbs[tbQ.round]=o.tbTime!=null?Math.round(o.tbTime*10)/10:-1;
     if(o.tbTime!=null)flash("答對！",`${t.tbs[tbQ.round].toFixed(1)} 秒`+(ansPad()?` · ${g.word}`:""),"",1400);else{SFX.timeup();$("board").classList.add("slowmo");flash("時間到！",ansPad()?`答案是：${g.word}`:"這題沒有答對","up",1400)}}
-  else{const last=g.log[g.log.length-1];if(g.word&&(!last||last.w!==g.word))g.log.push({w:g.word,r:"miss"});
+  else{const last=g.log[g.log.length-1];if(g.word&&(!last||last.w!==g.word))g.log.push({w:g.word,r:"miss",img:snap()});
     t.score=g.score;t.log=g.log;SFX.timeup();$("board").classList.add("slowmo");flash(o.abort?"任務中止":"時間到！",ansPad()&&g.word?`最後一題：${g.word}`:"","up",1400)}
   saveGame();setTimeout(()=>{if(G!==g)return;G=null;showEnd(t,g.tb)},1500)}
 
@@ -617,7 +638,9 @@ function showEnd(t,tb){
     $("eLabel").textContent=v<0?"加賽沒有答對":"加賽答對花費的秒數";$("eLog").innerHTML="";
     tbQ.i++;$("bEnd").textContent=tbQ.i<tbQ.list.length?`下一隊加賽：${teams[tbQ.list[tbQ.i]].name}`:"看加賽結果";if(v>=0)SFX.passed()}
   else{$("eHead").textContent="MISSION PASSED";$("eScore").textContent="0";$("eLabel").textContent=`答對 ${t.score} 題`;
-    $("eLog").innerHTML=t.log.map((l,i)=>`<span class="${l.r}" style="--i:${i}">${esc(l.w)}</span>`).join("")||'<span class="pass">沒有題目紀錄</span>';
+    const drawn=t.log.filter(l=>l.img);
+    const rest=t.log.filter(l=>!l.img);
+    $("eLog").innerHTML=(drawn.length?`<div class="galGrid">${drawn.map((l,i)=>galCard(l,i)).join("")}</div>`:"")+(rest.map((l,i)=>`<span class="${l.r}" style="--i:${i}">${esc(l.w)}</span>`).join("")||(drawn.length?"":'<span class="pass">沒有題目紀錄</span>'));
     $("bEnd").textContent="回到隊伍列表";SFX.passed();setTimeout(()=>countUp($("eScore"),t.score),450)}
   show("turnEnd");replay($("turnEnd"),"anim");
 }
@@ -640,6 +663,8 @@ function showFinal(){const R=resolve();if(!R){renderLobby();show("lobby");return
   $("rank").innerHTML=r.map((t,i)=>{if(i===0||cmp(r[i-1],t)!==0)rk=i+1;const first=R.winner===t;
     const tbt=t.tbs.length?`<small>加賽：${t.tbs.map(v=>v<0?"未答對":v.toFixed(1)+" 秒").join(" → ")}</small>`:"";
     return`<div class="rk ${first?"first":""}" style="--i:${i}"><div class="n anton">${rk}</div><div><b>${esc(t.name)}</b>${tbt}</div><div class="s anton">${t.score}</div></div>`}).join("");
+  const all=[];teams.forEach(t=>(t.log||[]).forEach(l=>{if(l.img)all.push([l,t.name])}));
+  $("fGal").innerHTML=all.length?`<h2 class="out">今晚名畫</h2><div class="galGrid">${all.map(([l,n],i)=>galCard(l,i,n)).join("")}</div>`:"";
   show("final");replay($("final"),"anim");if(R.winner)setTimeout(confetti,300)}
 $("bFinalBack").onclick=()=>{renderLobby();show("lobby")};
 $("bNew").onclick=()=>{fillSetup();show("setup")};
@@ -648,8 +673,8 @@ function makeBoard(cv){const ctx=cv.getContext("2d"),B={cv,m:new Map(),aspect:0,
   B.box=()=>{const r=cv.getBoundingClientRect();let x=0,y=0,w=r.width,h=r.height;
     if(B.aspect&&w&&h){if(w/h>B.aspect){const nw=h*B.aspect;x=(w-nw)/2;w=nw}else{const nh=w/B.aspect;y=(h-nh)/2;h=nh}}return{x,y,w,h,W:r.width,H:r.height,L:r.left,T:r.top}};
   B.fit=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);B.redraw()};
-  const pen=b=>{ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(4,Math.min(b.w,b.h)/90)};
-  B.seg=(s,from,b)=>{b=b||B.box();if(!s||!s.length)return;pen(b);ctx.beginPath();const i0=Math.max(0,from-1),p=s[i0];ctx.moveTo(b.x+p[0]*b.w,b.y+p[1]*b.h);
+  const pen=(b,c)=>{ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle=c||"#fff";ctx.lineWidth=Math.max(4,Math.min(b.w,b.h)/90)};
+  B.seg=(s,from,b)=>{b=b||B.box();if(!s||!s.length)return;pen(b,s.col);ctx.beginPath();const i0=Math.max(0,from-1),p=s[i0];ctx.moveTo(b.x+p[0]*b.w,b.y+p[1]*b.h);
     if(s.length===1)ctx.lineTo(b.x+p[0]*b.w+.1,b.y+p[1]*b.h);for(let i=i0+1;i<s.length;i++)ctx.lineTo(b.x+s[i][0]*b.w,b.y+s[i][1]*b.h);ctx.stroke()};
   B.keys=()=>[...B.m.keys()].sort();
   B.redraw=()=>{const b=B.box();ctx.clearRect(0,0,b.W,b.H);
@@ -664,10 +689,16 @@ let lk=0;const lkey=()=>Date.now().toString(36).padStart(9,"0")+(lk++).toString(
 function attachInput(B,can,h){let cur=null,penSeen=false;const cv=B.cv;
   const end=()=>{if(cur){const c=cur;cur=null;if(h.end)h.end(c)}};
   cv.addEventListener("pointerdown",e=>{if(!can())return;if(e.pointerType==="pen")penSeen=true;if(penSeen&&e.pointerType==="touch")return;e.preventDefault();
-    try{cv.setPointerCapture(e.pointerId)}catch(x){}cur={id:h.key(),pts:[B.norm(e)]};B.put(cur.id,cur.pts);B.seg(cur.pts,0);if(h.start)h.start(cur)});
+    try{cv.setPointerCapture(e.pointerId)}catch(x){}cur={id:h.key(),pts:[B.norm(e)]};cur.pts.col=colOf(cur.id);B.put(cur.id,cur.pts);B.seg(cur.pts,0);if(h.start)h.start(cur)});
   cv.addEventListener("pointermove",e=>{if(!cur)return;if(!can()){end();return}const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e],from=cur.pts.length;
     evs.forEach(ev=>cur.pts.push(B.norm(ev)));B.seg(cur.pts,from);if(h.move)h.move(cur)});
   ["pointerup","pointercancel"].forEach(ev=>cv.addEventListener(ev,end))}
+const COLS=["#FFFFFF","#FF4D4D","#FFD23F","#3DDC84","#4DA3FF","#FF3E9A"],CNAME=["白","紅","黃","綠","藍","粉"];let penCol=0;
+const colOf=k=>{const m=/~c(\d)$/.exec(k||"");return COLS[m?+m[1]:0]||"#fff"};
+const withCol=(k,pts)=>{pts.col=colOf(k);return pts};
+function renderPals(){document.querySelectorAll(".pal").forEach(p=>{p.innerHTML=COLS.map((c,i)=>`<button type="button" data-c="${i}" class="${i===penCol?"on":""}" style="background:${c}" aria-label="${CNAME[i]}色"></button>`).join("")})}
+function setPen(i){penCol=i;document.querySelectorAll(".pal button").forEach(b=>b.classList.toggle("on",+b.dataset.c===i))}
+document.addEventListener("click",e=>{const b=e.target.closest(".pal button[data-c]");if(b)setPen(+b.dataset.c)});
 function unchunk(v){const flat=[];if(v&&typeof v==="object")Object.keys(v).sort((a,b)=>a-b).forEach(k=>{const c=v[k];
   if(Array.isArray(c))c.forEach(n=>{if(typeof n==="number")flat.push(n)});else if(c&&typeof c==="object")Object.keys(c).sort((a,b)=>a-b).forEach(i=>{if(typeof c[i]==="number")flat.push(c[i])})});
   const pts=[];for(let i=0;i+1<flat.length;i+=2)pts.push([flat[i],flat[i+1]]);return pts}
@@ -675,7 +706,7 @@ function unchunk(v){const flat=[];if(v&&typeof v==="object")Object.keys(v).sort(
 const MB=makeBoard($("cv"));
 function fit(){MB.fit()}
 function clearCv(){MB.clear();if(ROLE==="screen"&&NET)NET.remove("strokes")}
-attachInput(MB,()=>ROLE==="solo"&&G&&!G.lock,{key:lkey});
+attachInput(MB,()=>ROLE==="solo"&&G&&!G.lock,{key:()=>lkey()+"~c"+penCol});renderPals();
 $("bUndo").onclick=()=>{if(!G||G.lock)return;const k=MB.last();if(!k)return;MB.del(k);MB.redraw();if(ROLE==="screen"&&NET)NET.remove("strokes/"+k)};
 $("bClear").onclick=()=>{if(G&&!G.lock)clearCv()};
 
@@ -717,7 +748,7 @@ function actionsFor(id){const sec=$(id);if(!sec||id==="play")return[];
   return[...sec.querySelectorAll("button")].filter(b=>!b.disabled&&b.offsetParent!==null&&!NOACT.has(b.id)&&(id!=="setup"||SETUPACT.includes(b.id))&&!b.closest(".connbox")).map(b=>({id:b.id||(b.dataset.i!=null?"team:"+b.dataset.i:""),label:(b.dataset.i!=null&&teams[+b.dataset.i]?teams[+b.dataset.i].name+"："+b.textContent.trim():b.textContent.trim()),
     k:b.classList.contains("gold")?"gold":b.classList.contains("pinkb")?"pink":"ghost"})).filter(a=>a.id)}
 function pub(){if(ROLE!=="screen"||!NET)return;clearTimeout(pub.t);pub.t=setTimeout(()=>{const on=document.querySelector(".scr.on"),scr=on?on.id:"";
-  const st={scr,ts:Date.now(),actions:actionsFor(scr),cfg:{secs:cfg.secs,pass:cfg.pass,rev:cfg.rev,tb:cfg.tb,hint:cfg.hint?1:0,show:cfg.show||"flash",music:cfg.music==="off"?"off":"on",vol:cfg.vol??60}};
+  const st={scr,ts:Date.now(),actions:actionsFor(scr),board:teams.map(t=>({n:t.name,s:t.score})),cfg:{secs:cfg.secs,pass:cfg.pass,rev:cfg.rev,tb:cfg.tb,hint:cfg.hint?1:0,show:cfg.show||"flash",music:cfg.music==="off"?"off":"on",vol:cfg.vol??60}};
   if(scr==="ready"){st.count=CD;st.team=teams[cur]?teams[cur].name:""}
   if(G&&scr==="play"){st.ans=ansPad()?"pad":"screen";st.len=cfg.hint?[...(G.word||"")].length:0;st.team=G.t.name;st.score=G.score;st.left=G.last;st.tb=G.tb;st.pass=G.pass;st.word=G.word||"";st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
   NET.set("state",JSON.parse(JSON.stringify(st)))},40)}
@@ -773,13 +804,13 @@ async function claimScreen(){const meta=await NET.once("meta");
 const PB=makeBoard($("pcv")),own=new Set();let padCan=false,lastEv=null;
 function padFit(){PB.fit();const b=PB.box();if(NET&&b.h)NET.set("aspect",Math.round(b.w/b.h*1000)/1000)}
 function padSend(c){if(!NET||c.sent>=c.pts.length)return;const chunk=[].concat(...c.pts.slice(c.sent));c.sent=c.pts.length;NET.set(`strokes/${c.id}/${c.n++}`,chunk)}
-attachInput(PB,()=>padCan,{key:()=>KH+"~"+(NET?NET.key():lkey()),start:c=>{own.add(c.id);c.sent=0;c.n=0;c.t=setInterval(()=>padSend(c),45)},end:c=>{clearInterval(c.t);padSend(c)}});
+attachInput(PB,()=>padCan,{key:()=>KH+"~"+(NET?NET.key():lkey())+"~c"+penCol,start:c=>{own.add(c.id);c.sent=0;c.n=0;c.t=setInterval(()=>padSend(c),45)},end:c=>{clearInterval(c.t);padSend(c)}});
 $("padUndo").onclick=()=>{if(!padCan)return;const k=PB.last(x=>own.has(x));if(!k)return;PB.del(k);own.delete(k);PB.redraw();if(NET)NET.remove("strokes/"+k)};
 $("padClear").onclick=()=>{if(!padCan)return;PB.clear();own.clear();if(NET)NET.remove("strokes")};
 function padFlash(k){const m={ok:["答對！","換下一位畫",""],pass:["PASS","換下一位畫","pass"],up:["時間到！","","up"]}[k];if(!m)return;const f=$("pflash");
   f.className="flash on "+m[2];f.innerHTML=`<span class="out">${m[0]}</span><small class="out">${m[1]}</small>`;clearTimeout(padFlash.t);padFlash.t=setTimeout(()=>f.classList.remove("on"),900);if(k==="ok")coins($("padBoard"))}
 const WAIT={setup:"主控台設定中",lobby:"主持人正在選隊伍",ready:"準備開始！",turnEnd:"任務完成，請看大螢幕",final:"請看大螢幕公布結果"};
-function padState(st){st=st||{};lastPadSt=st;const play=st.scr==="play";
+function padState(st){st=st||{};if(st.word!==lastPadSt.word)setPen(0);lastPadSt=st;const play=st.scr==="play";
   $("padTeam").textContent=play?st.team:"等待中";$("padTime").textContent=play&&st.left!=null?fmt(st.left):"";$("padScore").textContent=play&&!st.tb?String(st.score??""):"";
   const ap=st.ans==="pad",hb=$("padHint"),hn=play&&AUTH===true&&st.phase!=="reveal"&&st.phase!=="end"&&(ap?!!st.word:!!st.len);hb.classList.toggle("on",!!hn);
   if(hn)hb.innerHTML=ap?`題目：<b>${esc(st.word)}</b>`:hintHTML(st.len);
@@ -817,7 +848,9 @@ function remoteState(st){st=st||{};rmLast=st;if(AUTH!==true){$("rmPlay").style.d
     $("rmHint").textContent=st.phase==="reveal"?"揭題中，題目消失後才能按":st.phase==="end"?"時間到！":""}
   else{const a=st.actions||[],hint=!st.scr?"請在筆電上開啟「大螢幕主控」":st.scr==="setup"?"請在主控台按「開始任務」":st.scr==="ready"?"倒數中…":"";
     const html=st.scr==="ready"&&st.count?`<div class="rmCount anton out">${st.count}</div><p>準備開始！</p>`:a.length?a.map(x=>`<button class="${x.k==="gold"?"gold":x.k==="pink"?"pinkb":"ghost"}" data-act="${esc(x.id)}" ${hold?"disabled":""}>${esc(x.label)}</button>`).join(""):`<p>${esc(hint)}</p>`;
-    if(!rmArm.id&&$("rmActs").innerHTML!==html)$("rmActs").innerHTML=html}
+    const bd=Array.isArray(st.board)&&st.board.length&&st.scr!=="setup"?st.board:null,top=bd?Math.max(...bd.map(b=>b.s??-1)):-1;
+    const bh=bd?`<p style="margin:18px 0 0;font-size:15px;text-align:left">目前比數</p><div class="rmBoard">${bd.map(b=>`<div class="${b.s!=null&&b.s===top&&top>0?"lead":""}"><span>${esc(b.n)}</span><span>${b.s==null?"—":b.s+" 題"}</span></div>`).join("")}</div>`:"";
+    const full=html+bh;if(!rmArm.id&&$("rmActs").innerHTML!==full)$("rmActs").innerHTML=full}
   renderRmCfg()}
 $("rmOk").onclick=()=>send({a:"ok"});$("rmPass").onclick=()=>send({a:"pass"});
 const RMCONF={bBack:"再按一次：回到設定",bNew:"再按一次：回到設定",bStart:"再按一次：開始新遊戲（會清除分數）"};let rmArm={id:"",t:0};
@@ -835,14 +868,14 @@ async function start(role){ROLE=role;document.body.dataset.role=role;
     KEY=KEY||store.get("gta-key-"+ROOM)||"";if(!await claimScreen())return;qrShown=true;renderConn("");
     NET.remove("cmd");NET.presence("peers/screen");NET.onConn(ok=>netBar(ok));
     NET.onValue("peers",updChips);NET.onValue("aspect",v=>{MB.aspect=+v||4/3;MB.redraw()});
-    const put=(k,v)=>{if(!KH||!k.startsWith(KH+"~"))return;MB.put(k,unchunk(v));MB.soon()};NET.onChild("strokes",{add:put,chg:put,rem:k=>{MB.del(k);MB.soon()}});
+    const put=(k,v)=>{if(!KH||!k.startsWith(KH+"~"))return;MB.put(k,withCol(k,unchunk(v)));MB.soon()};NET.onChild("strokes",{add:put,chg:put,rem:k=>{MB.del(k);MB.soon()}});
     NET.onChild("cmd",{add:(k,v)=>{NET.remove("cmd/"+k);handleCmd(v)}});pub();return}
   if(!/^\d{4}$/.test(ROOM)){show("role");return}
   show(role);NET=await getNet(ROOM);if(!NET){netBar(false,"無法連上同步服務，請確認網路");return}
   KH=KEY?H(KEY):"";NET.onConn(ok=>netBar(ok));NET.presence(`peers/${role}/${CID}`,{h:KH||"none"});
   NET.onValue("meta",m=>{AUTH=!KH?false:m&&m.kh?m.kh===KH:null;if(role==="pad")padState(lastPadSt);else remoteState(rmLast)});
   document.addEventListener("click",()=>{try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})}catch(e){}},{capture:true});
-  if(role==="pad"){NET.onValue("state",padState);NET.onChild("strokes",{add:(k,v)=>{if(!own.has(k)){PB.put(k,unchunk(v));PB.soon()}},chg:(k,v)=>{if(!own.has(k)){PB.put(k,unchunk(v));PB.soon()}},rem:k=>{PB.del(k);own.delete(k);PB.soon()}});padFit()}
+  if(role==="pad"){NET.onValue("state",padState);NET.onChild("strokes",{add:(k,v)=>{if(!own.has(k)){PB.put(k,withCol(k,unchunk(v)));PB.soon()}},chg:(k,v)=>{if(!own.has(k)){PB.put(k,withCol(k,unchunk(v)));PB.soon()}},rem:k=>{PB.del(k);own.delete(k);PB.soon()}});padFit()}
   else NET.onValue("state",remoteState)}
 let joinRole="";
 document.querySelectorAll(".rolec").forEach(b=>b.onclick=()=>{const r=b.dataset.role;
