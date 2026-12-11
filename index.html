@@ -401,7 +401,7 @@ figure.gal.ok figcaption em{background:#163d27;color:#9ee6bd}figure.gal.miss fig
 {
 const DEF={
  teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,show:"flash",sound:true,music:"built",vol:60,
- p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗"
+ p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂"
 };
 const CK="gta-cfg-v3",GK="gta-game-v2";
 const $=id=>document.getElementById(id);
@@ -410,6 +410,7 @@ const split=s=>[...new Set(String(s||"").split(/[\s,，、]+/).map(x=>x.trim()).
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cfg=Object.assign({},DEF,store.get(CK)||{});
+const OLDP=["珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗"];if(OLDP.some(o=>split(o).join(" ")===split(cfg.p).join(" "))){cfg.p=DEF.p;store.set(CK,cfg)}
 let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[],evN=0;
 const QS=new URLSearchParams(location.search),LOCALNET=QS.get("net")==="local",BOOT=Date.now();
 const CID=store.get("gta-cid")||Math.random().toString(36).slice(2,10);store.set("gta-cid",CID);
