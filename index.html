@@ -35,7 +35,7 @@ button:disabled{opacity:.35;box-shadow:none}
 .anton{font-family:Anton,"Noto Sans TC",sans-serif;font-weight:400;letter-spacing:.02em}
 .scr{display:none;min-height:100%}.scr.on{display:flex}
 .note{color:var(--mut);font-size:14px}
-#sky{position:fixed;left:0;right:0;bottom:0;height:min(26vh,200px);pointer-events:none;z-index:-1}
+#sky{position:fixed;left:0;right:0;bottom:0;width:100%;height:min(26vh,200px);pointer-events:none;z-index:-1}
 body.playing #sky{display:none}
 /* motion: one hero move per moment, under 1s, ease-out with a little overshoot; nothing moves on the board while drawing */
 @keyframes slam{0%{transform:scale(2.3) skewX(-8deg);opacity:0}55%{transform:scale(.94) skewX(-8deg);opacity:1}100%{transform:scale(1) skewX(-8deg)}}
@@ -53,6 +53,12 @@ body.playing #sky{display:none}
  background:radial-gradient(circle at 35% 30%,#fff6c2 0 18%,#EDB72A 45%,#a8770a 100%);animation:coin .95s cubic-bezier(.15,.75,.35,1) forwards}
 .confetti{position:fixed;top:0;width:12px;height:18px;z-index:30;pointer-events:none;animation:fall var(--d) linear var(--del) forwards;transform:translateY(-10vh)}
 body[data-role=pad] #mus,body[data-role=remote] #mus,body[data-role=remote] #sky{display:none}
+body[data-role=screen] #play.on{grid-template-columns:minmax(0,1fr) clamp(300px,27vw,460px)}
+body[data-role=screen] .hud .tm{font-size:clamp(96px,9.5vw,180px)}
+body[data-role=screen] .meta{font-size:clamp(20px,1.8vw,30px)}body[data-role=screen] .meta span:last-child{font-size:clamp(40px,3.6vw,64px)}
+body[data-role=screen] .ans{font-size:clamp(34px,4.2vw,72px)}
+.hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1;background:#000;border:3px solid var(--pink);border-radius:12px;padding:6px 18px;font-weight:900;font-size:clamp(20px,2.6vw,32px);color:#fff;display:none;white-space:nowrap}
+.hint.on{display:block}.hint b{color:var(--pink);letter-spacing:.15em}
 #netBar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:40;background:var(--red);color:#fff;font-weight:900;padding:8px 18px;border:3px solid #000;border-radius:10px;display:none}
 #netBar.on{display:block}
 .chip{display:inline-block;padding:4px 12px;border-radius:99px;border:2px solid #000;background:#4d0b18;color:#ffb3c0;font-weight:700;font-size:14px;margin:4px 6px 0 0}
@@ -62,23 +68,17 @@ body[data-role=pad] #mus,body[data-role=remote] #mus,body[data-role=remote] #sky
 </head>
 <body>
 <button id="mus" aria-label="背景音樂開關">♪</button>
-<svg id="sky" viewBox="0 0 1200 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<svg id="sky" viewBox="0 0 2400 200" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
     <pattern id="win" width="14" height="16" patternUnits="userSpaceOnUse"><rect x="4" y="4" width="4" height="6" fill="#EDB72A" opacity=".35"/></pattern>
     <path id="seg" d="M-30 0H30L23 14H-23Z"/>
   </defs>
-  <g fill="#07050c">
-    <rect x="0" y="120" width="90" height="80"/><rect x="95" y="90" width="70" height="110"/><rect x="170" y="135" width="60" height="65"/><rect x="235" y="70" width="80" height="130"/>
-    <rect x="320" y="110" width="55" height="90"/><rect x="380" y="95" width="90" height="105"/><rect x="475" y="130" width="70" height="70"/>
-    <rect x="655" y="120" width="70" height="80"/><rect x="730" y="80" width="85" height="120"/><rect x="820" y="125" width="60" height="75"/><rect x="885" y="100" width="95" height="100"/>
-    <rect x="985" y="140" width="60" height="60"/><rect x="1050" y="85" width="75" height="115"/><rect x="1130" y="125" width="70" height="75"/>
-    <rect x="574" y="146" width="52" height="54"/>
-    <use href="#seg" x="600" y="34"/><use href="#seg" x="600" y="48"/><use href="#seg" x="600" y="62"/><use href="#seg" x="600" y="76"/>
-    <use href="#seg" x="600" y="90"/><use href="#seg" x="600" y="104"/><use href="#seg" x="600" y="118"/><use href="#seg" x="600" y="132"/>
-    <rect x="589" y="18" width="22" height="16"/><rect x="598" y="0" width="4" height="18"/>
+  <g fill="#07050c"><rect x="0" y="95" width="85" height="105"/><rect x="93" y="95" width="85" height="105"/><rect x="183" y="70" width="60" height="130"/><rect x="248" y="100" width="55" height="100"/><rect x="307" y="70" width="90" height="130"/><rect x="401" y="105" width="95" height="95"/><rect x="501" y="140" width="95" height="60"/><rect x="600" y="140" width="50" height="60"/><rect x="655" y="90" width="65" height="110"/><rect x="728" y="100" width="75" height="100"/><rect x="808" y="125" width="90" height="75"/><rect x="904" y="140" width="85" height="60"/><rect x="993" y="85" width="85" height="115"/><rect x="1082" y="110" width="70" height="90"/><rect x="1242" y="90" width="55" height="110"/><rect x="1305" y="120" width="55" height="80"/><rect x="1368" y="140" width="55" height="60"/><rect x="1427" y="125" width="65" height="75"/><rect x="1496" y="105" width="85" height="95"/><rect x="1589" y="135" width="80" height="65"/><rect x="1674" y="110" width="70" height="90"/><rect x="1750" y="105" width="50" height="95"/><rect x="1804" y="125" width="60" height="75"/><rect x="1868" y="140" width="50" height="60"/><rect x="1926" y="130" width="85" height="70"/><rect x="2016" y="95" width="85" height="105"/><rect x="2106" y="85" width="80" height="115"/><rect x="2194" y="125" width="80" height="75"/><rect x="2278" y="70" width="70" height="130"/><rect x="2352" y="130" width="65" height="70"/>
+    <rect x="1174" y="146" width="52" height="54"/><use href="#seg" x="1200" y="34"/><use href="#seg" x="1200" y="48"/><use href="#seg" x="1200" y="62"/><use href="#seg" x="1200" y="76"/><use href="#seg" x="1200" y="90"/><use href="#seg" x="1200" y="104"/><use href="#seg" x="1200" y="118"/><use href="#seg" x="1200" y="132"/>
+    <rect x="1189" y="18" width="22" height="16"/><rect x="1198" y="0" width="4" height="18"/>
   </g>
-  <g fill="url(#win)"><rect x="95" y="90" width="70" height="110"/><rect x="235" y="70" width="80" height="130"/><rect x="380" y="95" width="90" height="105"/><rect x="730" y="80" width="85" height="120"/><rect x="885" y="100" width="95" height="100"/><rect x="1050" y="85" width="75" height="115"/></g>
-  <circle cx="600" cy="2" r="3" fill="#FF3E9A"/>
+  <g fill="url(#win)"><rect x="183" y="70" width="60" height="130"/><rect x="248" y="100" width="55" height="100"/><rect x="655" y="90" width="65" height="110"/><rect x="728" y="100" width="75" height="100"/><rect x="993" y="85" width="85" height="115"/><rect x="1674" y="110" width="70" height="90"/><rect x="2016" y="95" width="85" height="105"/><rect x="2106" y="85" width="80" height="115"/><rect x="2278" y="70" width="70" height="130"/></g>
+  <circle cx="1200" cy="2" r="3" fill="#FF3E9A"/>
 </svg>
 
 <style>
@@ -100,6 +100,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 #bStart{font-size:22px;padding:14px 36px}
 .conn{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:18px;align-items:center}
 .conn .code{font-size:64px;line-height:1;color:var(--gold);letter-spacing:.08em}
+.conn.mini{grid-template-columns:1fr}#lobby .conn .code{font-size:40px}
 .conn .qr{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:700}
 .conn .qr>div{background:#fff;padding:8px;border-radius:10px;border:3px solid #000;min-width:120px;min-height:120px;display:grid;place-items:center;color:#000;font-size:12px;word-break:break-all}
 .conn .qr img,.conn .qr canvas{display:block;width:140px!important;height:140px!important}
@@ -154,6 +155,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
         <label for="tPass">PASS 次數</label><select id="tPass"><option value="-1">不限</option><option value="0">不能 PASS</option><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option><option value="5">5 次</option></select>
         <label for="tRev">揭題秒數</label><input id="tRev" type="number" inputmode="numeric" min="1" max="10">
         <label for="tTb">加賽秒數</label><input id="tTb" type="number" inputmode="numeric" min="5" max="60">
+        <label for="tHint">字數提示</label><select id="tHint"><option value="1">顯示「提示：X 個字」</option><option value="0">不顯示</option></select>
       </div>
     </div>
     <div class="card">
@@ -250,6 +252,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
   <div class="board" id="board">
     <canvas id="cv"></canvas>
     <div class="ans out" id="ans"></div>
+    <div class="hint" id="hint"></div>
     <div class="flash" id="flash"></div>
     <div class="reveal" id="reveal"><div class="eyes out">猜題者請背對！</div><div class="note" style="font-size:18px;color:#fff">畫圖者看題目，平板轉向自己</div><div class="w out" id="rvW"></div><div class="bar"><i id="rvBar"></i></div><div class="note" id="rvN"></div></div>
   </div>
@@ -311,7 +314,8 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 #pad{height:100dvh;flex-direction:column;gap:10px;padding:10px}
 .pbar{display:flex;gap:10px;align-items:center}
 .pbar #padTeam{flex:1;font-weight:900;font-size:22px}
-.pbar #padTime{font-size:38px;line-height:1}
+.pbar #padTime{font-size:46px;line-height:1}
+.pbar #padHint{font-weight:900;font-size:22px;color:#fff;background:#000;border:3px solid var(--pink);border-radius:10px;padding:2px 14px;display:none}.pbar #padHint.on{display:inline-block}.pbar #padHint b{color:var(--pink);letter-spacing:.15em}
 .pbar #padScore{font-size:34px;line-height:1;color:var(--gold);min-width:2ch;text-align:center}
 .pbar button{min-height:50px;font-size:17px;padding:8px 16px}
 #padBoard{flex:1}
@@ -319,6 +323,8 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 #remote{flex-direction:column;gap:14px;padding:16px;max-width:560px;margin:0 auto;width:100%;min-height:100dvh}
 .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:900;font-size:20px}
 .rhead .anton{font-size:34px;line-height:1}
+#rmTime{font-size:56px!important}
+.rmCount{font-size:160px;line-height:1;color:var(--gold);text-align:center;margin-top:30px}
 #rmLabel{color:var(--mut);font-size:14px;text-align:center;margin-top:8px}
 #rmWord{font-size:clamp(46px,15vw,88px);color:var(--gold);text-align:center;font-weight:900;line-height:1.1;min-height:1.2em;word-break:break-all}
 #rmHint{text-align:center;color:var(--pink);font-weight:700;min-height:1.5em}
@@ -329,7 +335,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 #rmActs p{text-align:center;font-size:18px;color:var(--mut);margin-top:30px}
 </style>
 <section id="pad" class="scr">
-  <div class="pbar"><span id="padTeam">等待中</span><span id="padTime" class="anton out"></span><span id="padScore" class="anton out"></span><button class="ghost" id="padUndo">復原</button><button class="ghost" id="padClear">清除</button></div>
+  <div class="pbar"><span id="padTeam">等待中</span><span id="padHint"></span><span id="padTime" class="anton out"></span><span id="padScore" class="anton out"></span><button class="ghost" id="padUndo">復原</button><button class="ghost" id="padClear">清除</button></div>
   <div class="board" id="padBoard">
     <canvas id="pcv"></canvas>
     <div class="flash" id="pflash"></div>
@@ -350,7 +356,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 <script>
 {
 const DEF={
- teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,sound:true,music:"built",vol:60,
+ teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,sound:true,music:"built",vol:60,
  p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗"
 };
 const CK="gta-cfg-v3",GK="gta-game-v2";
@@ -362,6 +368,8 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch
 let cfg=Object.assign({},DEF,store.get(CK)||{});
 let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[],evN=0;
 const QS=new URLSearchParams(location.search),LOCALNET=QS.get("net")==="local",BOOT=Date.now();
+const CID=store.get("gta-cid")||Math.random().toString(36).slice(2,10);store.set("gta-cid",CID);
+let AUTH=null,lastPadSt={};
 let ROLE="",ROOM=(QS.get("room")||"").replace(/\D/g,"").slice(0,4),NET=null;
 const all=()=>split(cfg.p);
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
@@ -372,7 +380,7 @@ function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggl
 
 function fillSetup(){
   $("tTeams").value=cfg.teams;$("tSecs").value=cfg.secs;$("tPass").value=String(cfg.pass);
-  $("tRev").value=cfg.rev;$("tTb").value=cfg.tb;$("tSnd").checked=cfg.sound!==false;
+  $("tRev").value=cfg.rev;$("tTb").value=cfg.tb;$("tHint").value=String(cfg.hint??1);$("tSnd").checked=cfg.sound!==false;
   $("tP").value=split(cfg.p).join("\n");$("tMus").value=cfg.music||"built";$("tVol").value=cfg.vol??60;info();
   const sv=store.get(GK),played=sv&&Array.isArray(sv.teams)?sv.teams.filter(t=>t.score!==null).length:0;
   $("resumeRow").style.display=played?"flex":"none";if(played)$("bResume").textContent=`繼續上次的遊戲（${played}／${sv.teams.length} 隊已上台）`;
@@ -380,7 +388,7 @@ function fillSetup(){
 function readSetup(){
   const n=(id,lo,hi,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))};
   cfg.teams=$("tTeams").value;cfg.secs=n("tSecs",30,600,120);cfg.pass=parseInt($("tPass").value,10);
-  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.music=$("tMus").value;cfg.vol=+$("tVol").value;store.set(CK,cfg);
+  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.hint=+$("tHint").value;cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.music=$("tMus").value;cfg.vol=+$("tVol").value;store.set(CK,cfg);
 }
 function info(){
   const tn=$("tTeams").value.split("\n").map(s=>s.trim()).filter(Boolean).length,c=split($("tP").value).length,need=tn*15;
@@ -500,15 +508,19 @@ function openReady(){
     `限時 ${fmt(cfg.secs)}，${passTxt()}。每題先亮 ${cfg.rev} 秒，猜題者背對螢幕。`+"答對或 PASS 都要換下一位畫。";
   $("count").style.display="none";$("rBtns").style.display="flex";show("ready");
 }
-$("bCancel").onclick=()=>{if(tbQ){tbQ=null;showFinal()}else show("lobby")};
-$("bGo").onclick=()=>{
+let CD=0;
+$("bCancel").onclick=()=>{if(CD)return;if(tbQ){tbQ=null;showFinal()}else show("lobby")};
+$("bGo").onclick=()=>{if(CD||G)return;
   unlockAudio();$("rBtns").style.display="none";const c=$("count");c.style.display="block";
-  let n=3;c.textContent=n;replay(c,"go");SFX.blip();
-  const iv=setInterval(()=>{n--;if(n>0){c.textContent=n;replay(c,"go");SFX.blip()}else{clearInterval(iv);c.classList.remove("go");startTurn()}},1000);
+  CD=3;c.textContent=CD;replay(c,"go");SFX.blip();pub();
+  const iv=setInterval(()=>{if(!$("ready").classList.contains("on")){clearInterval(iv);CD=0;return}CD--;
+    if(CD>0){c.textContent=CD;replay(c,"go");SFX.blip();pub()}else{clearInterval(iv);c.classList.remove("go");startTurn()}},1000);
 };
 
 function setBtns(){const l=!G||G.lock;["bOk","bUndo","bClear"].forEach(id=>$(id).disabled=l);$("bPass").disabled=l||!G||G.tb||G.pass===0;
-  const a=$("ans"),showA=ROLE==="screen"&&G&&!G.revealing&&!G.done&&!!G.word;a.classList.toggle("on",!!showA);if(showA)a.innerHTML=`<small>答案（台下看）</small>${esc(G.word)}`;pub()}
+  const a=$("ans"),showA=ROLE==="screen"&&G&&!G.revealing&&!G.done&&!!G.word;a.classList.toggle("on",!!showA);if(showA)a.innerHTML=`<small>答案（台下看）</small>${esc(G.word)}`;
+  const h=$("hint"),showH=ROLE==="solo"&&cfg.hint&&G&&!G.revealing&&!G.done&&!!G.word;h.classList.toggle("on",!!showH);if(showH)h.innerHTML=hintHTML([...G.word].length);pub()}
+const hintHTML=n=>`提示：<b>${"□".repeat(Math.min(n,8))}</b> ${n} 個字`;
 function updPass(){if(G)$("bPass").textContent=G.pass<0?"PASS":`PASS（剩 ${G.pass}）`;setBtns()}
 const calm=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
@@ -645,7 +657,7 @@ function fbNet(base){if(!firebase.apps.length)firebase.initializeApp(FB);const d
   return{set:(p,v)=>R(p).set(v).catch(ok),remove:p=>R(p).remove().catch(ok),push:(p,v)=>{R(p).push(v).catch(ok)},key:()=>db.ref().push().key,
     onValue:(p,cb)=>R(p).on("value",s=>cb(s.val())),
     onChild:(p,h)=>{const r=R(p);if(h.add)r.on("child_added",s=>h.add(s.key,s.val()));if(h.chg)r.on("child_changed",s=>h.chg(s.key,s.val()));if(h.rem)r.on("child_removed",s=>h.rem(s.key))},
-    presence:p=>{const r=R(p);db.ref(".info/connected").on("value",s=>{if(s.val()){r.onDisconnect().remove();r.set(Date.now())}})},
+    presence:p=>{const r=R(p);db.ref(".info/connected").on("value",s=>{if(s.val()){r.onDisconnect().remove();r.set(firebase.database.ServerValue.TIMESTAMP)}})},
     onConn:cb=>db.ref(".info/connected").on("value",s=>cb(!!s.val()))}}
 function localNet(base){const ch=new BroadcastChannel("gta-local"),V=[],C=[];let tree={},kc=0;
   const parts=p=>(base+p).split("/").filter(Boolean),get=ps=>ps.reduce((a,k)=>a&&typeof a==="object"?a[k]:undefined,tree);
@@ -674,50 +686,71 @@ function actionsFor(id){const sec=$(id);if(!sec||id==="play"||id==="setup")retur
     k:b.classList.contains("gold")?"gold":b.classList.contains("pinkb")?"pink":"ghost"})).filter(a=>a.id)}
 function pub(){if(ROLE!=="screen"||!NET)return;clearTimeout(pub.t);pub.t=setTimeout(()=>{const on=document.querySelector(".scr.on"),scr=on?on.id:"";
   const st={scr,ts:Date.now(),actions:actionsFor(scr)};
-  if(G&&scr==="play"){st.team=G.t.name;st.score=G.score;st.left=G.last;st.tb=G.tb;st.pass=G.pass;st.word=G.word||"";st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
+  if(scr==="ready"){st.count=CD;st.team=teams[cur]?teams[cur].name:""}
+  if(G&&scr==="play"){st.len=cfg.hint?[...(G.word||"")].length:0;st.team=G.t.name;st.score=G.score;st.left=G.last;st.tb=G.tb;st.pass=G.pass;st.word=G.word||"";st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
   NET.set("state",JSON.parse(JSON.stringify(st)))},40)}
-function handleCmd(v){if(!v||typeof v!=="object"||(v.ts&&v.ts<BOOT-30000))return;
+function handleCmd(v){if(!v||typeof v!=="object"||(v.ts&&v.ts<BOOT-30000)||!PAIR.remote||v.cid!==PAIR.remote)return;
   if(v.a==="ok")onOk();else if(v.a==="pass")onPass();
   else if(v.a==="act"&&typeof v.id==="string"){const b=v.id.startsWith("team:")?document.querySelector(`#teamList button[data-i="${parseInt(v.id.slice(5),10)}"]`):document.getElementById(v.id);
-    const sec=b&&b.closest(".scr");if(b&&sec&&sec.classList.contains("on")&&!b.disabled&&!NOACT.has(b.id))b.click()}}
-const joinUrl=r=>`${location.origin}${location.pathname}?role=${r}&room=${ROOM}`+(LOCALNET?"&net=local":"");
-function renderConn(msg){document.querySelectorAll(".connbox").forEach(box=>{box.style.display="";
-  box.innerHTML=`<div class="conn"><div><div class="note">房間碼</div><div class="code anton out">${esc(ROOM)}</div><div class="chips"></div><p class="note connMsg">${esc(msg||"iPad 和主持人手機用相機掃右邊的 QR code，就會自動連進來。")}</p></div>
-    <div class="qr"><div data-qr="pad"></div>畫板（iPad）</div><div class="qr"><div data-qr="remote"></div>遙控器（主持人手機）</div></div>`;
+    const sec=b&&b.closest(".scr");if(b&&sec&&sec.classList.contains("on")&&!b.disabled&&b.offsetParent!==null&&!NOACT.has(b.id))b.click()}}
+let qrShown=false,connMsg="",PAIR={},pairBase={},lastPeers={};
+const pairKey=()=>"gta-pair-"+ROOM;
+function savePair(){store.set(pairKey(),PAIR);if(NET)NET.set("pair",PAIR)}
+function renderConn(msg){if(msg!==undefined)connMsg=msg;document.querySelectorAll(".connbox").forEach(box=>{box.style.display="";
+  const tip=connMsg||(qrShown?"用 iPad 和主持人手機的相機掃 QR code。兩台都連上後，QR code 會自動收起來。":"QR code 已隱藏，台下看不到。只有配對過的 iPad 和手機能操作，其他人就算連進來也會被擋下。");
+  box.innerHTML=`<div class="conn ${qrShown?"":"mini"}"><div><div class="note">房間碼</div><div class="code anton out">${esc(ROOM)}</div><div class="chips"></div><p class="note">${esc(tip)}</p>
+    <div class="row"><button class="${qrShown?"ghost":"pinkb"} qrT">${qrShown?"隱藏 QR code":"顯示配對 QR code"}</button><button class="ghost rePair">重新配對</button></div></div>
+    ${qrShown?`<div class="qr"><div data-qr="pad"></div>畫板（iPad）</div><div class="qr"><div data-qr="remote"></div>遙控器（主持人手機）</div>`:""}</div>`;
   box.querySelectorAll("[data-qr]").forEach(el=>{const u=joinUrl(el.dataset.qr);try{if(window.QRCode)new QRCode(el,{text:u,width:140,height:140,correctLevel:QRCode.CorrectLevel.M});else el.textContent=u}catch(e){el.textContent=u}})});
-  updChips(lastPeers)}
-let lastPeers={};
-function updChips(v){lastPeers=v||{};pub();document.querySelectorAll(".chips").forEach(el=>{el.innerHTML=["pad","remote"].map(r=>`<span class="chip ${lastPeers[r]?"on":""}">${r==="pad"?"畫板":"遙控器"} ${lastPeers[r]?"已連線":"未連線"}</span>`).join("")})}
+  renderChips()}
+const peersOf=r=>lastPeers[r]&&typeof lastPeers[r]==="object"?lastPeers[r]:{};
+function updChips(v){lastPeers=v||{};let ch=false;
+  ["pad","remote"].forEach(r=>{if(PAIR[r])return;const on=peersOf(r),ids=Object.keys(on).filter(k=>!(k in pairBase)||on[k]>pairBase[k]).sort((a,b)=>on[b]-on[a]);if(ids.length){PAIR[r]=ids[0];ch=true}});
+  if(ch)savePair();renderChips();pub()}
+function renderChips(){document.querySelectorAll(".chips").forEach(el=>{el.innerHTML=["pad","remote"].map(r=>{const on=peersOf(r),ok=PAIR[r]&&on[PAIR[r]],extra=Object.keys(on).filter(k=>k!==PAIR[r]).length;
+    return`<span class="chip ${ok?"on":""}">${r==="pad"?"畫板":"遙控器"} ${ok?"已連線":PAIR[r]?"已配對・離線":"未連線"}${extra?`（擋下 ${extra} 台）`:""}</span>`}).join("")});
+  if(qrShown&&["pad","remote"].every(r=>PAIR[r]&&peersOf(r)[PAIR[r]])){qrShown=false;connMsg="";renderConn()}}
+let rpArm=0;
+document.addEventListener("click",e=>{if(e.target.closest(".qrT")){qrShown=!qrShown;connMsg="";renderConn()}
+  else{const b=e.target.closest(".rePair");if(!b)return;if(Date.now()-rpArm>4000){rpArm=Date.now();b.textContent="再按一次確定重新配對";return}
+    rpArm=0;pairBase={};["pad","remote"].forEach(r=>Object.assign(pairBase,peersOf(r)));PAIR={};savePair();qrShown=true;
+    connMsg="已解除配對。請在要使用的 iPad 和手機上重新掃 QR code，或重新整理頁面。";renderConn();pub()}});
+const joinUrl=r=>`${location.origin}${location.pathname}?role=${r}&room=${ROOM}`+(LOCALNET?"&net=local":"");
 
 /* ---------- pad (iPad) ---------- */
 const PB=makeBoard($("pcv")),own=new Set();let padCan=false,lastEv=null;
 function padFit(){PB.fit();const b=PB.box();if(NET&&b.h)NET.set("aspect",Math.round(b.w/b.h*1000)/1000)}
 function padSend(c){if(!NET||c.sent>=c.pts.length)return;const chunk=[].concat(...c.pts.slice(c.sent));c.sent=c.pts.length;NET.set(`strokes/${c.id}/${c.n++}`,chunk)}
-attachInput(PB,()=>padCan,{key:()=>NET?NET.key():lkey(),start:c=>{own.add(c.id);c.sent=0;c.n=0;c.t=setInterval(()=>padSend(c),45)},end:c=>{clearInterval(c.t);padSend(c)}});
+attachInput(PB,()=>padCan,{key:()=>CID+"~"+(NET?NET.key():lkey()),start:c=>{own.add(c.id);c.sent=0;c.n=0;c.t=setInterval(()=>padSend(c),45)},end:c=>{clearInterval(c.t);padSend(c)}});
 $("padUndo").onclick=()=>{if(!padCan)return;const k=PB.last(x=>own.has(x));if(!k)return;PB.del(k);own.delete(k);PB.redraw();if(NET)NET.remove("strokes/"+k)};
 $("padClear").onclick=()=>{if(!padCan)return;PB.clear();own.clear();if(NET)NET.remove("strokes")};
 function padFlash(k){const m={ok:["答對！","換下一位畫",""],pass:["PASS","換下一位畫","pass"],up:["時間到！","","up"]}[k];if(!m)return;const f=$("pflash");
   f.className="flash on "+m[2];f.innerHTML=`<span class="out">${m[0]}</span><small class="out">${m[1]}</small>`;clearTimeout(padFlash.t);padFlash.t=setTimeout(()=>f.classList.remove("on"),900);if(k==="ok")coins($("padBoard"))}
 const WAIT={setup:"主控台設定中",lobby:"主持人正在選隊伍",ready:"準備開始！",turnEnd:"任務完成，請看大螢幕",final:"請看大螢幕公布結果"};
-function padState(st){st=st||{};const play=st.scr==="play";
+function padState(st){st=st||{};lastPadSt=st;const play=st.scr==="play";
   $("padTeam").textContent=play?st.team:"等待中";$("padTime").textContent=play&&st.left!=null?fmt(st.left):"";$("padScore").textContent=play&&!st.tb?String(st.score??""):"";
-  let t="",s="";if(!st.scr){t="等待主控台…";s="請確認大螢幕已開啟「大螢幕主控」"}else if(!play){t="等待下一隊上台";s=WAIT[st.scr]||""}
+  const hb=$("padHint"),hn=play&&st.len&&st.phase!=="reveal"&&st.phase!=="end";hb.classList.toggle("on",!!hn);if(hn)hb.innerHTML=hintHTML(st.len);
+  let t="",s="";if(AUTH===false){t="這個房間已經有畫板了";s="如果要改用這台 iPad，請在主控台按「重新配對」，再重新整理這頁"}
+  else if(!st.scr){t="等待主控台…";s="請確認大螢幕已開啟「大螢幕主控」"}else if(AUTH===null){t="配對中…";s="請稍等，主控台會自動配對"}
+  else if(st.scr==="ready"&&st.count){t=String(st.count);s=(st.team||"")+" 準備！"}else if(!play){t="等待下一隊上台";s=WAIT[st.scr]||""}
   else if(st.phase==="reveal"){t="看大螢幕！";s="畫圖者轉身看題目，猜題者面向台下"}else if(st.phase==="end"){t="時間到！"}
   $("pover").classList.toggle("on",!!t);$("poT").textContent=t;$("poS").textContent=s;
-  padCan=play&&st.phase==="draw";$("padUndo").disabled=$("padClear").disabled=!padCan;
+  padCan=AUTH===true&&play&&st.phase==="draw";$("padUndo").disabled=$("padClear").disabled=!padCan;
   if(st.ev){if(lastEv!==null&&st.ev.n!==lastEv)padFlash(st.ev.k);lastEv=st.ev.n}else if(lastEv===null)lastEv=0}
 
 /* ---------- remote (host phone) ---------- */
 let rmLast={},rmHold=0;
-function send(v){if(!NET)return;v.ts=Date.now();NET.push("cmd",v);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}rmHold=Date.now()+700;remoteState(rmLast);setTimeout(()=>remoteState(rmLast),720)}
-function remoteState(st){st=st||{};rmLast=st;const play=st.scr==="play",hold=Date.now()<rmHold;
-  $("rmTeam").textContent=play?st.team:(st.scr?"等待中":"等待主控台…");$("rmTime").textContent=play&&st.left!=null?fmt(st.left):"";$("rmScore").textContent=play?(st.tb?"加賽":(st.score??0)+" 題"):"";
+function send(v){if(!NET||AUTH!==true)return;v.ts=Date.now();v.cid=CID;NET.push("cmd",v);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}rmHold=Date.now()+700;remoteState(rmLast);setTimeout(()=>remoteState(rmLast),720)}
+function remoteState(st){st=st||{};rmLast=st;if(AUTH!==true){$("rmPlay").style.display="none";$("rmActs").style.display="";$("rmTeam").textContent=AUTH===false?"已有其他遙控器":"配對中…";$("rmTime").textContent=$("rmScore").textContent="";
+    $("rmActs").innerHTML=`<p>${AUTH===false?"這個房間已經有主持人遙控器了。如果要改用這支手機，請在主控台按「重新配對」，再重新整理這頁。":"請稍等，主控台會自動配對。"}</p>`;return}
+  const play=st.scr==="play",hold=Date.now()<rmHold;
+  $("rmTeam").textContent=play||st.scr==="ready"?(st.team||""):(st.scr?"等待中":"等待主控台…");$("rmTime").textContent=play&&st.left!=null?fmt(st.left):"";$("rmScore").textContent=play?(st.tb?"加賽":(st.score??0)+" 題"):"";
   $("rmPlay").style.display=play?"":"none";$("rmActs").style.display=play?"none":"";
   if(play){$("rmWord").textContent=st.word||"";const can=st.phase==="draw"&&!hold;$("rmOk").disabled=!can;$("rmPass").disabled=!can||st.tb||st.pass===0;
     $("rmPass").style.display=st.tb?"none":"";$("rmPass").textContent=st.pass>0?`PASS（剩 ${st.pass}）`:"PASS";
     $("rmHint").textContent=st.phase==="reveal"?"揭題中，題目消失後才能按":st.phase==="end"?"時間到！":""}
   else{const a=st.actions||[],hint=!st.scr?"請在筆電上開啟「大螢幕主控」":st.scr==="setup"?"請在主控台按「開始任務」":st.scr==="ready"?"倒數中…":"";
-    const html=a.length?a.map(x=>`<button class="${x.k==="gold"?"gold":x.k==="pink"?"pinkb":"ghost"}" data-act="${esc(x.id)}" ${hold?"disabled":""}>${esc(x.label)}</button>`).join(""):`<p>${esc(hint)}</p>`;
+    const html=st.scr==="ready"&&st.count?`<div class="rmCount anton out">${st.count}</div><p>準備開始！</p>`:a.length?a.map(x=>`<button class="${x.k==="gold"?"gold":x.k==="pink"?"pinkb":"ghost"}" data-act="${esc(x.id)}" ${hold?"disabled":""}>${esc(x.label)}</button>`).join(""):`<p>${esc(hint)}</p>`;
     if($("rmActs").innerHTML!==html)$("rmActs").innerHTML=html}}
 $("rmOk").onclick=()=>send({a:"ok"});$("rmPass").onclick=()=>send({a:"pass"});
 $("rmActs").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(b)send({a:"act",id:b.dataset.act})});
@@ -727,16 +760,18 @@ async function start(role){ROLE=role;document.body.dataset.role=role;
   if(role==="solo"){fillSetup();show("setup");return}
   if(role==="screen"){ROOM=ROOM||store.get("gta-room")||String(1000+Math.floor(Math.random()*9000));store.set("gta-room",ROOM);
     $("reveal").querySelector(".eyes").textContent="猜題者面向台下，不准回頭！";$("reveal").querySelector(".note").textContent="畫圖者轉身看大螢幕";
-    MB.aspect=4/3;MB.frame=true;$("intro").textContent="這台是大螢幕主控：計時、出題、音效和音樂都在這台。iPad 當畫板、主持人手機當遙控器，掃下面的 QR code 就能連進來。三人面向台下，揭題時畫圖者轉身看大螢幕；答案會一直顯示在大螢幕角落給台下看。";fillSetup();show("setup");renderConn("連線中…");
+    MB.aspect=4/3;MB.frame=true;$("intro").textContent="這台是大螢幕主控：計時、出題、音效和音樂都在這台。iPad 當畫板、主持人手機當遙控器，掃下面的 QR code 就能連進來。三人面向台下，揭題時畫圖者轉身看大螢幕；答案會一直顯示在大螢幕角落給台下看。";fillSetup();show("setup");renderConn("連線中…");$("intro").textContent=$("intro").textContent.replace("掃下面的 QR code 就能連進來","按下面的「顯示配對 QR code」掃描連線");
     loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").catch(()=>{}).then(()=>renderConn());
     NET=await getNet(ROOM);if(!NET){renderConn("無法連上同步服務。請確認這台電腦有網路，或改用單機模式。");return}
-    NET.set("meta",{at:Date.now()});NET.remove("cmd");NET.presence("peers/screen");NET.onConn(ok=>netBar(ok));
+    PAIR=store.get(pairKey())||{};if(!PAIR.pad||!PAIR.remote)qrShown=true;renderConn("");
+    NET.set("meta",{at:Date.now()});NET.set("pair",PAIR);NET.remove("cmd");NET.presence("peers/screen");NET.onConn(ok=>netBar(ok));
     NET.onValue("peers",updChips);NET.onValue("aspect",v=>{MB.aspect=+v||4/3;MB.redraw()});
-    const put=(k,v)=>{MB.put(k,unchunk(v));MB.soon()};NET.onChild("strokes",{add:put,chg:put,rem:k=>{MB.del(k);MB.soon()}});
+    const put=(k,v)=>{if(!PAIR.pad||!k.startsWith(PAIR.pad+"~"))return;MB.put(k,unchunk(v));MB.soon()};NET.onChild("strokes",{add:put,chg:put,rem:k=>{MB.del(k);MB.soon()}});
     NET.onChild("cmd",{add:(k,v)=>{NET.remove("cmd/"+k);handleCmd(v)}});pub();return}
   if(!/^\d{4}$/.test(ROOM)){show("role");return}
   show(role);NET=await getNet(ROOM);if(!NET){netBar(false,"無法連上同步服務，請確認網路");return}
-  NET.onConn(ok=>netBar(ok));NET.presence("peers/"+role);
+  NET.onConn(ok=>netBar(ok));NET.presence(`peers/${role}/${CID}`);
+  NET.onValue("pair",v=>{v=v||{};AUTH=v[role]?v[role]===CID:null;if(role==="pad")padState(lastPadSt);else remoteState(rmLast)});
   document.addEventListener("click",()=>{try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})}catch(e){}},{capture:true});
   if(role==="pad"){NET.onValue("state",padState);NET.onChild("strokes",{add:(k,v)=>{if(!own.has(k)){PB.put(k,unchunk(v));PB.soon()}},chg:(k,v)=>{if(!own.has(k)){PB.put(k,unchunk(v));PB.soon()}},rem:k=>{PB.del(k);own.delete(k);PB.soon()}});padFit()}
   else NET.onValue("state",remoteState)}
