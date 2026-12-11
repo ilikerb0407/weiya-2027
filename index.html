@@ -52,6 +52,11 @@ body.playing #sky{display:none}
 .coin{position:absolute;left:50%;top:58%;width:30px;height:30px;border-radius:50%;z-index:2;pointer-events:none;border:2px solid #000;
  background:radial-gradient(circle at 35% 30%,#fff6c2 0 18%,#EDB72A 45%,#a8770a 100%);animation:coin .95s cubic-bezier(.15,.75,.35,1) forwards}
 .confetti{position:fixed;top:0;width:12px;height:18px;z-index:30;pointer-events:none;animation:fall var(--d) linear var(--del) forwards;transform:translateY(-10vh)}
+body[data-role=pad] #mus,body[data-role=remote] #mus,body[data-role=remote] #sky{display:none}
+#netBar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:40;background:var(--red);color:#fff;font-weight:900;padding:8px 18px;border:3px solid #000;border-radius:10px;display:none}
+#netBar.on{display:block}
+.chip{display:inline-block;padding:4px 12px;border-radius:99px;border:2px solid #000;background:#4d0b18;color:#ffb3c0;font-weight:700;font-size:14px;margin:4px 6px 0 0}
+.chip.on{background:#163d27;color:#9ee6bd}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.coin,.confetti{display:none}}
 </style>
 </head>
@@ -93,14 +98,47 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 .lv{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;margin-left:6px;font-weight:700}
 .lv.e{background:#163d27;color:#9ee6bd}.lv.m{background:#4a3a08;color:#f6d77a}.lv.h{background:#4d0b18;color:#ffb3c0}
 #bStart{font-size:22px;padding:14px 36px}
+.conn{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:18px;align-items:center}
+.conn .code{font-size:64px;line-height:1;color:var(--gold);letter-spacing:.08em}
+.conn .qr{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;font-weight:700}
+.conn .qr>div{background:#fff;padding:8px;border-radius:10px;border:3px solid #000;min-width:120px;min-height:120px;display:grid;place-items:center;color:#000;font-size:12px;word-break:break-all}
+.conn .qr img,.conn .qr canvas{display:block;width:140px!important;height:140px!important}
+@media (max-width:700px){.conn{grid-template-columns:1fr 1fr}.conn>div:first-child{grid-column:1/-1}}
 .filebtn{display:inline-flex;align-items:center;min-height:50px;border:3px solid #000;border-radius:10px;padding:10px 20px;font-weight:900;background:rgba(255,255,255,.06);box-shadow:4px 4px 0 #000;cursor:pointer}
 #mus{position:fixed;left:12px;bottom:12px;z-index:20;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;font-size:24px;background:var(--pink);color:#2a0014}
 #mus.off{background:#2a2333;color:var(--mut);text-decoration:line-through}
 </style>
-<section id="setup" class="scr on">
+<div id="netBar">連線中斷，重新連線中…</div>
+<style>
+#role{flex-direction:column;padding:clamp(20px,4vw,44px) max(5vw,16px) 220px;max-width:1100px;margin:0 auto;width:100%}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-top:10px}
+.rolec{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-height:130px;padding:18px 20px;background:var(--panel);color:#fff;border-color:#000}
+.rolec b{font-size:24px;color:var(--gold)}.rolec span{font-weight:500;color:var(--mut);font-size:15px}
+.rolec.solo{opacity:.85}.rolec.solo b{color:#fff}
+#joinCode{min-height:56px;width:170px;font-size:30px;text-align:center;letter-spacing:.3em;background:#08060c;border:2px solid #3a2d47;border-radius:10px}
+</style>
+<section id="role" class="scr">
+  <div class="kicker">支線任務三 · 寶島尋寶圖</div>
+  <h1 class="out"><span class="slant anton">GTA – GUESS THE ART</span><small class="slant">這台裝置要當什麼？</small></h1>
+  <div class="roles">
+    <button class="rolec" data-role="screen"><b>大螢幕主控</b><span>接投影的筆電。計時、出題、音效和音樂都在這台</span></button>
+    <button class="rolec" data-role="pad"><b>畫板</b><span>舞台上給參賽者畫畫的 iPad</span></button>
+    <button class="rolec" data-role="remote"><b>遙控器</b><span>主持人的手機：看答案、按答對和 PASS</span></button>
+    <button class="rolec solo" data-role="solo"><b>單機模式</b><span>只用一台 iPad 投影，網路不穩時的備案</span></button>
+  </div>
+  <div class="card" id="joinBox" style="display:none;margin-top:18px">
+    <h3 id="joinT"></h3>
+    <p>輸入大螢幕上的 4 位數房間碼，或直接用相機掃大螢幕上的 QR code。</p>
+    <div class="row"><input id="joinCode" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="房間碼"><button class="gold" id="bJoin">加入</button></div>
+    <p class="note" id="joinErr"></p>
+  </div>
+</section>
+
+<section id="setup" class="scr">
   <div class="kicker">支線任務三 · 寶島尋寶圖</div>
   <h1 class="out"><span class="slant anton">GTA – GUESS THE ART</span><small class="slant">看圖說「畫」</small></h1>
-  <p class="note" style="max-width:720px">每題題目先在螢幕亮 3 秒，猜題者背對螢幕、不准看平板；題目消失後畫圖者開始畫，答對或 PASS 都直接換下一題。不能寫字、數字、說話或比手勢。</p>
+  <p class="note" id="intro" style="max-width:720px">每題題目先在螢幕亮 3 秒，猜題者背對螢幕、不准看平板；題目消失後畫圖者開始畫，答對或 PASS 都直接換下一題。不能寫字、數字、說話或比手勢。</p>
+  <div class="card connbox" style="display:none;margin-bottom:16px"></div>
   <div class="row" id="resumeRow" style="margin:6px 0 14px;display:none"><button class="pinkb" id="bResume"></button><span class="note">重新整理或不小心關掉時，分數會保留在這裡。</span></div>
   <div class="grid">
     <div class="card">
@@ -139,7 +177,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
     <textarea id="tP" style="min-height:220px;columns:auto"></textarea>
   </div>
   <p class="note" id="poolInfo"></p>
-  <div class="row"><button class="gold" id="bStart">開始任務</button><button class="ghost" id="bReset">恢復預設題庫</button></div>
+  <div class="row"><button class="gold" id="bStart">開始任務</button><button class="ghost" id="bReset">恢復預設題庫</button><button class="ghost" id="bRole">切換裝置角色</button></div>
 </section>
 
 <style>
@@ -153,6 +191,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 <section id="lobby" class="scr">
   <div class="kicker">MISSION SELECT</div>
   <h1 class="out"><span class="slant">誰要上台出任務？</span></h1>
+  <div class="card connbox" style="display:none"></div>
   <div class="teams" id="teamList"></div>
   <div class="row"><button class="gold" id="bFinal">公布結果</button><button class="ghost" id="bBack">回到設定</button></div>
 </section>
@@ -176,6 +215,9 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 #play.on{display:grid;grid-template-columns:minmax(0,1fr) 270px}
 .board{position:relative;background:#0a0810;border:3px solid #2d2238;border-radius:16px;overflow:hidden;touch-action:none}
 .board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ans{position:absolute;left:14px;top:12px;z-index:1;background:#000;border:3px solid var(--gold);border-radius:12px;padding:6px 18px;font-weight:900;font-size:clamp(24px,3.2vw,40px);color:var(--gold);display:none}
+.ans.on{display:block}
+.ans small{display:block;font-size:13px;color:var(--mut);font-weight:700}
 .flash{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:clamp(56px,9vw,110px);color:var(--gold);background:rgba(8,6,12,.8);opacity:0;pointer-events:none;transition:opacity .15s;text-align:center}
 .flash small{font-size:clamp(20px,3vw,32px);color:#fff}
 .flash.on{opacity:1}.flash.pass{color:#c9c2d1}.flash.go{color:var(--pink)}.flash.up{color:var(--red)}
@@ -207,6 +249,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 <section id="play" class="scr">
   <div class="board" id="board">
     <canvas id="cv"></canvas>
+    <div class="ans out" id="ans"></div>
     <div class="flash" id="flash"></div>
     <div class="reveal" id="reveal"><div class="eyes out">猜題者請背對！</div><div class="note" style="font-size:18px;color:#fff">畫圖者看題目，平板轉向自己</div><div class="w out" id="rvW"></div><div class="bar"><i id="rvBar"></i></div><div class="note" id="rvN"></div></div>
   </div>
@@ -217,6 +260,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
     <button class="ghost" id="bPass">PASS</button>
     <div class="tools"><button class="ghost" id="bUndo">復原一筆</button><button class="ghost" id="bClear">清除畫面</button></div>
     <div class="note" style="font-size:13px;text-align:center">鍵盤：Enter 答對 · P 跳過 · Z 復原 · C 清除</div>
+    <div class="chips" id="railConn" style="text-align:center"></div>
     <button class="ghost" id="bAbort" style="font-size:14px;min-height:44px">中止這回合</button>
   </div>
 </section>
@@ -263,6 +307,46 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
   <div class="row"><button class="ghost" id="bFinalBack">回到隊伍列表</button><button class="ghost" id="bNew">回到設定</button></div>
 </section>
 
+<style>
+#pad{height:100dvh;flex-direction:column;gap:10px;padding:10px}
+.pbar{display:flex;gap:10px;align-items:center}
+.pbar #padTeam{flex:1;font-weight:900;font-size:22px}
+.pbar #padTime{font-size:38px;line-height:1}
+.pbar #padScore{font-size:34px;line-height:1;color:var(--gold);min-width:2ch;text-align:center}
+.pbar button{min-height:50px;font-size:17px;padding:8px 16px}
+#padBoard{flex:1}
+#pover .eyes{font-size:clamp(40px,7vw,80px)}
+#remote{flex-direction:column;gap:14px;padding:16px;max-width:560px;margin:0 auto;width:100%;min-height:100dvh}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:900;font-size:20px}
+.rhead .anton{font-size:34px;line-height:1}
+#rmLabel{color:var(--mut);font-size:14px;text-align:center;margin-top:8px}
+#rmWord{font-size:clamp(46px,15vw,88px);color:var(--gold);text-align:center;font-weight:900;line-height:1.1;min-height:1.2em;word-break:break-all}
+#rmHint{text-align:center;color:var(--pink);font-weight:700;min-height:1.5em}
+#rmOk{width:100%;min-height:170px;font-size:44px}
+#rmPass{width:100%;min-height:84px;font-size:26px}
+#rmActs{display:flex;flex-direction:column;gap:12px}
+#rmActs button{min-height:72px;font-size:22px;width:100%}
+#rmActs p{text-align:center;font-size:18px;color:var(--mut);margin-top:30px}
+</style>
+<section id="pad" class="scr">
+  <div class="pbar"><span id="padTeam">等待中</span><span id="padTime" class="anton out"></span><span id="padScore" class="anton out"></span><button class="ghost" id="padUndo">復原</button><button class="ghost" id="padClear">清除</button></div>
+  <div class="board" id="padBoard">
+    <canvas id="pcv"></canvas>
+    <div class="flash" id="pflash"></div>
+    <div class="reveal on" id="pover"><div class="eyes out" id="poT">連線中…</div><div class="note" id="poS" style="font-size:20px;color:#fff"></div></div>
+  </div>
+</section>
+<section id="remote" class="scr">
+  <div class="rhead"><span id="rmTeam">連線中…</span><span id="rmTime" class="anton out"></span><span id="rmScore" class="anton out" style="color:var(--gold)"></span></div>
+  <div id="rmPlay" style="display:none">
+    <div id="rmLabel">答案（只有你看得到）</div>
+    <div id="rmWord" class="out"></div>
+    <div id="rmHint"></div>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px"><button class="ok" id="rmOk">答對 ✓</button><button class="ghost" id="rmPass">PASS</button></div>
+  </div>
+  <div id="rmActs"></div>
+</section>
+
 <script>
 {
 const DEF={
@@ -276,13 +360,15 @@ const split=s=>[...new Set(String(s||"").split(/[\s,，、]+/).map(x=>x.trim()).
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cfg=Object.assign({},DEF,store.get(CK)||{});
-let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[];
+let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[],evN=0;
+const QS=new URLSearchParams(location.search),LOCALNET=QS.get("net")==="local",BOOT=Date.now();
+let ROLE="",ROOM=(QS.get("room")||"").replace(/\D/g,"").slice(0,4),NET=null;
 const all=()=>split(cfg.p);
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 const tv=v=>v==null||v<0?Infinity:v;
 const passTxt=()=>cfg.pass<0?"PASS 不限次數":cfg.pass===0?"不能 PASS":`可 PASS ${cfg.pass} 次`;
 
-function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));document.body.classList.toggle("playing",id==="play");level();if(id==="play")fit();window.scrollTo(0,0)}
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));document.body.classList.toggle("playing",id==="play"||id==="pad");level();pub();if(id==="play")fit();window.scrollTo(0,0)}
 
 function fillSetup(){
   $("tTeams").value=cfg.teams;$("tSecs").value=cfg.secs;$("tPass").value=String(cfg.pass);
@@ -304,7 +390,7 @@ function info(){
 $("bReset").onclick=()=>{$("tP").value=split(DEF.p).join("\n");info()};
 
 let actx=null,master=null,NB=null,curBus=null,pvBus=null,seqT=[];
-function unlockAudio(){try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.8;master.connect(actx.destination);
+function unlockAudio(){if(ROLE==="pad"||ROLE==="remote")return;try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.8;master.connect(actx.destination);
   NB=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
   if(actx.resume)actx.resume()}catch(e){}bgmApply()}
 const on=()=>actx&&cfg.sound!==false;
@@ -404,7 +490,7 @@ function renderLobby(){
 $("teamList").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;tbQ=null;cur=+b.dataset.i;openReady()});
 $("bBack").onclick=()=>{fillSetup();show("setup")};
 $("bFinal").onclick=()=>{const left=teams.filter(t=>t.score===null).length;
-  if(left&&Date.now()-finalArm>4000){finalArm=Date.now();$("bFinal").textContent=`還有 ${left} 隊沒上台，再按一次公布`;return}
+  if(left&&Date.now()-finalArm>4000){finalArm=Date.now();$("bFinal").textContent=`還有 ${left} 隊沒上台，再按一次公布`;pub();return}
   showFinal()};
 
 function openReady(){
@@ -421,13 +507,14 @@ $("bGo").onclick=()=>{
   const iv=setInterval(()=>{n--;if(n>0){c.textContent=n;replay(c,"go");SFX.blip()}else{clearInterval(iv);c.classList.remove("go");startTurn()}},1000);
 };
 
-function setBtns(){const l=!G||G.lock;["bOk","bUndo","bClear"].forEach(id=>$(id).disabled=l);$("bPass").disabled=l||!G||G.tb||G.pass===0}
+function setBtns(){const l=!G||G.lock;["bOk","bUndo","bClear"].forEach(id=>$(id).disabled=l);$("bPass").disabled=l||!G||G.tb||G.pass===0;
+  const a=$("ans"),showA=ROLE==="screen"&&G&&!G.revealing&&!G.done&&!!G.word;a.classList.toggle("on",!!showA);if(showA)a.innerHTML=`<small>答案（台下看）</small>${esc(G.word)}`;pub()}
 function updPass(){if(G)$("bPass").textContent=G.pass<0?"PASS":`PASS（剩 ${G.pass}）`;setBtns()}
 const calm=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 function replay(el,cls){el.classList.remove(cls);void el.offsetWidth;el.classList.add(cls)}
-function renderTime(s){$("tm").textContent=fmt(s);const h=$("hud");h.classList.toggle("low",s<=10);
+function renderTime(s){$("tm").textContent=fmt(s);pub();const h=$("hud");h.classList.toggle("low",s<=10);
   if(s>0&&s<=10&&G&&G.last===s&&G.end){h.classList.remove("shake","shake2");void h.offsetWidth;h.classList.add(s<=3?"shake2":"shake")}}
-function coins(){if(calm())return;const b=$("board");for(let i=0;i<16;i++){const c=document.createElement("i");c.className="coin";
+function coins(b){if(calm())return;b=b||$("board");for(let i=0;i<16;i++){const c=document.createElement("i");c.className="coin";
   const a=-Math.PI/2+(Math.random()-.5)*2.2,r=160+Math.random()*180;c.style.setProperty("--dx",Math.cos(a)*r+"px");c.style.setProperty("--dy",Math.sin(a)*r+"px");
   c.style.animationDelay=Math.random()*80+"ms";b.appendChild(c);setTimeout(()=>c.remove(),1200)}}
 function confetti(){if(calm())return;const cols=["#EDB72A","#FF3E9A","#7B2CBF","#C8102E","#2EB872","#ffffff"];
@@ -440,7 +527,7 @@ function flash(big,small,kind,ms){const f=$("flash");f.className="flash on "+(ki
 
 async function startTurn(){
   const t=teams[cur],tb=!!tbQ;
-  G={tb,t,n:0,word:"",pass:tb?0:cfg.pass,score:0,log:[],end:0,last:0,lock:true,rvT:null,tm:null,t0:0,done:false};
+  G={tb,t,n:0,word:"",pass:tb?0:cfg.pass,score:0,log:[],end:0,last:0,lock:true,rvT:null,tm:null,t0:0,done:false,revealing:false,ev:null};
   $("pTeam").textContent=t.name;$("pScore").textContent=tb?"加賽":"0";$("bPass").style.display=tb?"none":"";
   $("board").classList.remove("slowmo");$("hud").classList.remove("shake","shake2");updPass();clearCv();show("play");
   if(tb)renderTime(cfg.tb);else startTimer(cfg.secs);
@@ -453,27 +540,27 @@ function startTimer(secs){const g=G;g.end=Date.now()+secs*1000;g.last=secs;rende
     if(left<=0)endTurn({timeUp:true})},100)}
 function nextPrompt(){const g=G;if(!g||g.done)return;g.word=draw(g.t);g.n++;clearCv();
   reveal(()=>{if(g.tb){g.t0=Date.now();startTimer(cfg.tb)}})}
-function reveal(cb){const g=G;g.lock=true;setBtns();
+function reveal(cb){const g=G;g.lock=true;g.revealing=true;setBtns();
   $("rvW").textContent=g.word;$("reveal").classList.add("on");
   const bar=$("rvBar");bar.style.transition="none";bar.style.width="100%";void bar.offsetWidth;bar.style.transition=`width ${cfg.rev}s linear`;bar.style.width="0%";
   let n=cfg.rev;$("rvN").textContent=`${n} 秒後開始畫`;SFX.blip();clearInterval(g.rvT);
   g.rvT=setInterval(()=>{if(G!==g||g.done){clearInterval(g.rvT);return}n--;
     if(n>0){$("rvN").textContent=`${n} 秒後開始畫`;SFX.blip()}
-    else{clearInterval(g.rvT);$("reveal").classList.remove("on");g.lock=false;setBtns();SFX.go();flash("開始畫！","猜題者可以轉回來了","go");if(cb)cb()}},1000)}
+    else{clearInterval(g.rvT);$("reveal").classList.remove("on");g.lock=false;g.revealing=false;setBtns();SFX.go();flash("開始畫！","猜題者可以轉回來了","go");if(cb)cb()}},1000)}
 function later(fn){const g=G;g.lock=true;setBtns();setTimeout(()=>{if(G===g&&!g.done)fn()},800)}
 function onOk(){const g=G;if(!g||g.lock||g.done)return;
-  if(g.tb){const s=(Date.now()-g.t0)/1000;coins();SFX.ok();endTurn({tbTime:s});return}
-  g.log.push({w:g.word,r:"ok"});g.score++;$("pScore").textContent=g.score;replay($("pScore"),"bump");coins();SFX.ok();
+  if(g.tb){const s=(Date.now()-g.t0)/1000;g.ev={k:"ok",n:++evN};coins();SFX.ok();endTurn({tbTime:s});return}
+  g.ev={k:"ok",n:++evN};g.log.push({w:g.word,r:"ok"});g.score++;$("pScore").textContent=g.score;replay($("pScore"),"bump");coins();SFX.ok();
   flash("答對！","換下一位畫","",800);later(nextPrompt)}
 function onPass(){const g=G;if(!g||g.lock||g.done||g.tb||g.pass===0)return;
-  g.log.push({w:g.word,r:"pass"});if(g.pass>0)g.pass--;updPass();SFX.pass();
+  g.ev={k:"pass",n:++evN};g.log.push({w:g.word,r:"pass"});if(g.pass>0)g.pass--;updPass();SFX.pass();
   flash("PASS","換下一位畫","pass",800);later(nextPrompt)}
 $("bOk").onclick=onOk;$("bPass").onclick=onPass;
 let abortArm=0;
 $("bAbort").onclick=()=>{const b=$("bAbort");if(Date.now()-abortArm<3000){abortArm=0;b.textContent="中止這回合";endTurn({timeUp:true,abort:true});return}
   abortArm=Date.now();b.textContent="再按一次確定中止";setTimeout(()=>{b.textContent="中止這回合"},3000)};
 
-function endTurn(o){const g=G;if(!g||g.done)return;g.done=true;g.lock=true;setBtns();clearInterval(g.tm);clearInterval(g.rvT);
+function endTurn(o){const g=G;if(!g||g.done)return;g.done=true;g.lock=true;g.revealing=false;if(!(g.ev&&g.ev.k==="ok"&&o.tbTime!=null))g.ev={k:"up",n:++evN};setBtns();clearInterval(g.tm);clearInterval(g.rvT);
   $("reveal").classList.remove("on");try{if(wake)wake.release()}catch(e){}wake=null;
   const t=g.t;
   if(g.tb){t.tbs[tbQ.round]=o.tbTime!=null?Math.round(o.tbTime*10)/10:-1;
@@ -515,29 +602,159 @@ function showFinal(){const R=resolve();if(!R){renderLobby();show("lobby");return
 $("bFinalBack").onclick=()=>{renderLobby();show("lobby")};
 $("bNew").onclick=()=>{fillSetup();show("setup")};
 
-const cv=$("cv"),ctx=cv.getContext("2d");let strokes=[],curS=null,penSeen=false;
-function fit(){const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);redraw()}
-function lw(){const r=cv.getBoundingClientRect();return Math.max(5,Math.min(r.width,r.height)/90)}
-function pen(){ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#ffffff";ctx.lineWidth=lw()}
-function drawS(s){if(!s.length)return;pen();ctx.beginPath();ctx.moveTo(s[0][0],s[0][1]);if(s.length===1)ctx.lineTo(s[0][0]+.1,s[0][1]);for(let i=1;i<s.length;i++)ctx.lineTo(s[i][0],s[i][1]);ctx.stroke()}
-function redraw(){const r=cv.getBoundingClientRect();ctx.clearRect(0,0,r.width,r.height);strokes.forEach(drawS)}
-function clearCv(){strokes=[];curS=null;redraw()}
-const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-cv.addEventListener("pointerdown",e=>{if(!G||G.lock)return;if(e.pointerType==="pen")penSeen=true;if(penSeen&&e.pointerType==="touch")return;e.preventDefault();
-  try{cv.setPointerCapture(e.pointerId)}catch(x){}curS=[pt(e)];strokes.push(curS);redraw()});
-cv.addEventListener("pointermove",e=>{if(!curS)return;if(!G||G.lock){curS=null;return}const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e];const s=curS,a=s[s.length-1];
-  evs.forEach(ev=>s.push(pt(ev)));pen();ctx.beginPath();ctx.moveTo(a[0],a[1]);for(let i=s.length-evs.length;i<s.length;i++)ctx.lineTo(s[i][0],s[i][1]);ctx.stroke()});
-["pointerup","pointercancel"].forEach(ev=>cv.addEventListener(ev,()=>{curS=null}));
-$("bUndo").onclick=()=>{if(G&&!G.lock){strokes.pop();redraw()}};
+function makeBoard(cv){const ctx=cv.getContext("2d"),B={cv,m:new Map(),aspect:0,frame:false};
+  B.box=()=>{const r=cv.getBoundingClientRect();let x=0,y=0,w=r.width,h=r.height;
+    if(B.aspect&&w&&h){if(w/h>B.aspect){const nw=h*B.aspect;x=(w-nw)/2;w=nw}else{const nh=w/B.aspect;y=(h-nh)/2;h=nh}}return{x,y,w,h,W:r.width,H:r.height,L:r.left,T:r.top}};
+  B.fit=()=>{const r=cv.getBoundingClientRect(),d=window.devicePixelRatio||1;if(!r.width)return;cv.width=Math.round(r.width*d);cv.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);B.redraw()};
+  const pen=b=>{ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#fff";ctx.lineWidth=Math.max(4,Math.min(b.w,b.h)/90)};
+  B.seg=(s,from,b)=>{b=b||B.box();if(!s||!s.length)return;pen(b);ctx.beginPath();const i0=Math.max(0,from-1),p=s[i0];ctx.moveTo(b.x+p[0]*b.w,b.y+p[1]*b.h);
+    if(s.length===1)ctx.lineTo(b.x+p[0]*b.w+.1,b.y+p[1]*b.h);for(let i=i0+1;i<s.length;i++)ctx.lineTo(b.x+s[i][0]*b.w,b.y+s[i][1]*b.h);ctx.stroke()};
+  B.keys=()=>[...B.m.keys()].sort();
+  B.redraw=()=>{const b=B.box();ctx.clearRect(0,0,b.W,b.H);
+    if(B.frame&&B.aspect){ctx.strokeStyle="rgba(255,255,255,.14)";ctx.lineWidth=2;ctx.setLineDash([8,8]);ctx.strokeRect(b.x+1,b.y+1,b.w-2,b.h-2);ctx.setLineDash([])}
+    B.keys().forEach(k=>B.seg(B.m.get(k),0,b))};
+  let raf=0;B.soon=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;B.redraw()})};
+  B.put=(k,s)=>B.m.set(k,s);B.del=k=>B.m.delete(k);B.clear=()=>{B.m.clear();B.redraw()};
+  B.last=f=>{const k=B.keys().filter(f||(()=>true));return k[k.length-1]};
+  B.norm=e=>{const b=B.box(),f=v=>Math.round(Math.min(1,Math.max(0,v))*10000)/10000;return[f((e.clientX-b.L-b.x)/b.w),f((e.clientY-b.T-b.y)/b.h)]};
+  return B}
+let lk=0;const lkey=()=>Date.now().toString(36).padStart(9,"0")+(lk++).toString(36).padStart(4,"0");
+function attachInput(B,can,h){let cur=null,penSeen=false;const cv=B.cv;
+  const end=()=>{if(cur){const c=cur;cur=null;if(h.end)h.end(c)}};
+  cv.addEventListener("pointerdown",e=>{if(!can())return;if(e.pointerType==="pen")penSeen=true;if(penSeen&&e.pointerType==="touch")return;e.preventDefault();
+    try{cv.setPointerCapture(e.pointerId)}catch(x){}cur={id:h.key(),pts:[B.norm(e)]};B.put(cur.id,cur.pts);B.seg(cur.pts,0);if(h.start)h.start(cur)});
+  cv.addEventListener("pointermove",e=>{if(!cur)return;if(!can()){end();return}const evs=e.getCoalescedEvents?e.getCoalescedEvents():[e],from=cur.pts.length;
+    evs.forEach(ev=>cur.pts.push(B.norm(ev)));B.seg(cur.pts,from);if(h.move)h.move(cur)});
+  ["pointerup","pointercancel"].forEach(ev=>cv.addEventListener(ev,end))}
+function unchunk(v){const flat=[];if(v&&typeof v==="object")Object.keys(v).sort((a,b)=>a-b).forEach(k=>{const c=v[k];
+  if(Array.isArray(c))c.forEach(n=>{if(typeof n==="number")flat.push(n)});else if(c&&typeof c==="object")Object.keys(c).sort((a,b)=>a-b).forEach(i=>{if(typeof c[i]==="number")flat.push(c[i])})});
+  const pts=[];for(let i=0;i+1<flat.length;i+=2)pts.push([flat[i],flat[i+1]]);return pts}
+
+const MB=makeBoard($("cv"));
+function fit(){MB.fit()}
+function clearCv(){MB.clear();if(ROLE==="screen"&&NET)NET.remove("strokes")}
+attachInput(MB,()=>ROLE==="solo"&&G&&!G.lock,{key:lkey});
+$("bUndo").onclick=()=>{if(!G||G.lock)return;const k=MB.last();if(!k)return;MB.del(k);MB.redraw();if(ROLE==="screen"&&NET)NET.remove("strokes/"+k)};
 $("bClear").onclick=()=>{if(G&&!G.lock)clearCv()};
-const ro=new ResizeObserver(()=>{if($("play").classList.contains("on"))fit()});ro.observe($("board"));
+
+/* ---------- sync: Firebase, or a same-browser stand-in for testing (?net=local) ---------- */
+const FB={apiKey:"AIzaSyC6m2lH9mVzX_pfJhyWUJY8aRpxsIHKSFU",authDomain:"guess-the-art-3af58.firebaseapp.com",databaseURL:"https://guess-the-art-3af58-default-rtdb.asia-southeast1.firebasedatabase.app",projectId:"guess-the-art-3af58",storageBucket:"guess-the-art-3af58.firebasestorage.app",messagingSenderId:"137229627465",appId:"1:137229627465:web:a927e1161958572b3f4f98"};
+const FBV="https://www.gstatic.com/firebasejs/10.14.1/";
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement("script");s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s);setTimeout(()=>rej(new Error("timeout")),10000)})}
+function fbNet(base){if(!firebase.apps.length)firebase.initializeApp(FB);const db=firebase.database(),R=p=>db.ref(base+p),ok=()=>{};
+  return{set:(p,v)=>R(p).set(v).catch(ok),remove:p=>R(p).remove().catch(ok),push:(p,v)=>{R(p).push(v).catch(ok)},key:()=>db.ref().push().key,
+    onValue:(p,cb)=>R(p).on("value",s=>cb(s.val())),
+    onChild:(p,h)=>{const r=R(p);if(h.add)r.on("child_added",s=>h.add(s.key,s.val()));if(h.chg)r.on("child_changed",s=>h.chg(s.key,s.val()));if(h.rem)r.on("child_removed",s=>h.rem(s.key))},
+    presence:p=>{const r=R(p);db.ref(".info/connected").on("value",s=>{if(s.val()){r.onDisconnect().remove();r.set(Date.now())}})},
+    onConn:cb=>db.ref(".info/connected").on("value",s=>cb(!!s.val()))}}
+function localNet(base){const ch=new BroadcastChannel("gta-local"),V=[],C=[];let tree={},kc=0;
+  const parts=p=>(base+p).split("/").filter(Boolean),get=ps=>ps.reduce((a,k)=>a&&typeof a==="object"?a[k]:undefined,tree);
+  function apply(path,val){const ps=path.split("/").filter(Boolean);let o=tree;for(let i=0;i<ps.length-1;i++){if(!o[ps[i]]||typeof o[ps[i]]!=="object")o[ps[i]]={};o=o[ps[i]]}
+    if(val==null)delete o[ps[ps.length-1]];else o[ps[ps.length-1]]=JSON.parse(JSON.stringify(val))}
+  function emit(){V.forEach(s=>{const j=JSON.stringify(get(s.ps)??null);if(j!==s.last){s.last=j;s.cb(JSON.parse(j))}});
+    C.forEach(s=>{const o=get(s.ps),cur={};if(o&&typeof o==="object")Object.keys(o).sort().forEach(k=>cur[k]=JSON.stringify(o[k]));
+      Object.keys(s.prev).forEach(k=>{if(!(k in cur)&&s.h.rem)s.h.rem(k)});
+      Object.keys(cur).forEach(k=>{if(!(k in s.prev)){if(s.h.add)s.h.add(k,JSON.parse(cur[k]))}else if(cur[k]!==s.prev[k]&&s.h.chg)s.h.chg(k,JSON.parse(cur[k]))});s.prev=cur})}
+  const op=(path,val)=>{apply(path,val);ch.postMessage({t:"op",path,val:val==null?null:val});emit()};
+  ch.onmessage=e=>{const m=e.data;if(m.t==="op"){apply(m.path,m.val);emit()}else if(m.t==="hello")ch.postMessage({t:"snap",tree});else if(m.t==="snap"){const mg=(x,y)=>{if(!y||typeof y!=="object")return x;const o=Object.assign({},x);Object.keys(y).forEach(k=>{o[k]=(o[k]&&typeof o[k]==="object"&&typeof y[k]==="object")?mg(o[k],y[k]):y[k]});return o};tree=mg(m.tree,tree);emit()}};
+  ch.postMessage({t:"hello"});
+  const key=()=>Date.now().toString(36).padStart(9,"0")+(kc++).toString(36).padStart(4,"0")+Math.random().toString(36).slice(2,5);
+  return{set:(p,v)=>op(base+p,v),remove:p=>op(base+p,null),push:(p,v)=>op(base+p+"/"+key(),v),key,
+    onValue:(p,cb)=>{V.push({ps:parts(p),cb,last:undefined});emit()},onChild:(p,h)=>{C.push({ps:parts(p),h,prev:{}});emit()},
+    presence:p=>{op(base+p,Date.now());addEventListener("pagehide",()=>op(base+p,null))},onConn:cb=>cb(true)}}
+async function getNet(code){const base=`rooms/${code}/`;if(LOCALNET)return localNet(base);
+  try{if(!window.firebase)await loadScript(FBV+"firebase-app-compat.js");if(!firebase.database)await loadScript(FBV+"firebase-database-compat.js");return fbNet(base)}catch(e){return null}}
+let nbT=0;function netBar(ok,msg){clearTimeout(nbT);const b=$("netBar");if(ok){b.classList.remove("on");return}
+  nbT=setTimeout(()=>{b.textContent=msg||"連線中斷，重新連線中…";b.classList.add("on")},msg?0:1500)}
+
+/* ---------- big screen (master) ---------- */
+const NOACT=new Set(["bBack","bNew","bReset","bUndo","bClear","bAbort","bOk","bPass","bRole","mus","bResume"]);
+function actionsFor(id){const sec=$(id);if(!sec||id==="play"||id==="setup")return[];
+  return[...sec.querySelectorAll("button")].filter(b=>!b.disabled&&b.offsetParent!==null&&!NOACT.has(b.id)).map(b=>({id:b.id||(b.dataset.i!=null?"team:"+b.dataset.i:""),label:(b.dataset.i!=null&&teams[+b.dataset.i]?teams[+b.dataset.i].name+"："+b.textContent.trim():b.textContent.trim()),
+    k:b.classList.contains("gold")?"gold":b.classList.contains("pinkb")?"pink":"ghost"})).filter(a=>a.id)}
+function pub(){if(ROLE!=="screen"||!NET)return;clearTimeout(pub.t);pub.t=setTimeout(()=>{const on=document.querySelector(".scr.on"),scr=on?on.id:"";
+  const st={scr,ts:Date.now(),actions:actionsFor(scr)};
+  if(G&&scr==="play"){st.team=G.t.name;st.score=G.score;st.left=G.last;st.tb=G.tb;st.pass=G.pass;st.word=G.word||"";st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
+  NET.set("state",JSON.parse(JSON.stringify(st)))},40)}
+function handleCmd(v){if(!v||typeof v!=="object"||(v.ts&&v.ts<BOOT-30000))return;
+  if(v.a==="ok")onOk();else if(v.a==="pass")onPass();
+  else if(v.a==="act"&&typeof v.id==="string"){const b=v.id.startsWith("team:")?document.querySelector(`#teamList button[data-i="${parseInt(v.id.slice(5),10)}"]`):document.getElementById(v.id);
+    const sec=b&&b.closest(".scr");if(b&&sec&&sec.classList.contains("on")&&!b.disabled&&!NOACT.has(b.id))b.click()}}
+const joinUrl=r=>`${location.origin}${location.pathname}?role=${r}&room=${ROOM}`+(LOCALNET?"&net=local":"");
+function renderConn(msg){document.querySelectorAll(".connbox").forEach(box=>{box.style.display="";
+  box.innerHTML=`<div class="conn"><div><div class="note">房間碼</div><div class="code anton out">${esc(ROOM)}</div><div class="chips"></div><p class="note connMsg">${esc(msg||"iPad 和主持人手機用相機掃右邊的 QR code，就會自動連進來。")}</p></div>
+    <div class="qr"><div data-qr="pad"></div>畫板（iPad）</div><div class="qr"><div data-qr="remote"></div>遙控器（主持人手機）</div></div>`;
+  box.querySelectorAll("[data-qr]").forEach(el=>{const u=joinUrl(el.dataset.qr);try{if(window.QRCode)new QRCode(el,{text:u,width:140,height:140,correctLevel:QRCode.CorrectLevel.M});else el.textContent=u}catch(e){el.textContent=u}})});
+  updChips(lastPeers)}
+let lastPeers={};
+function updChips(v){lastPeers=v||{};pub();document.querySelectorAll(".chips").forEach(el=>{el.innerHTML=["pad","remote"].map(r=>`<span class="chip ${lastPeers[r]?"on":""}">${r==="pad"?"畫板":"遙控器"} ${lastPeers[r]?"已連線":"未連線"}</span>`).join("")})}
+
+/* ---------- pad (iPad) ---------- */
+const PB=makeBoard($("pcv")),own=new Set();let padCan=false,lastEv=null;
+function padFit(){PB.fit();const b=PB.box();if(NET&&b.h)NET.set("aspect",Math.round(b.w/b.h*1000)/1000)}
+function padSend(c){if(!NET||c.sent>=c.pts.length)return;const chunk=[].concat(...c.pts.slice(c.sent));c.sent=c.pts.length;NET.set(`strokes/${c.id}/${c.n++}`,chunk)}
+attachInput(PB,()=>padCan,{key:()=>NET?NET.key():lkey(),start:c=>{own.add(c.id);c.sent=0;c.n=0;c.t=setInterval(()=>padSend(c),45)},end:c=>{clearInterval(c.t);padSend(c)}});
+$("padUndo").onclick=()=>{if(!padCan)return;const k=PB.last(x=>own.has(x));if(!k)return;PB.del(k);own.delete(k);PB.redraw();if(NET)NET.remove("strokes/"+k)};
+$("padClear").onclick=()=>{if(!padCan)return;PB.clear();own.clear();if(NET)NET.remove("strokes")};
+function padFlash(k){const m={ok:["答對！","換下一位畫",""],pass:["PASS","換下一位畫","pass"],up:["時間到！","","up"]}[k];if(!m)return;const f=$("pflash");
+  f.className="flash on "+m[2];f.innerHTML=`<span class="out">${m[0]}</span><small class="out">${m[1]}</small>`;clearTimeout(padFlash.t);padFlash.t=setTimeout(()=>f.classList.remove("on"),900);if(k==="ok")coins($("padBoard"))}
+const WAIT={setup:"主控台設定中",lobby:"主持人正在選隊伍",ready:"準備開始！",turnEnd:"任務完成，請看大螢幕",final:"請看大螢幕公布結果"};
+function padState(st){st=st||{};const play=st.scr==="play";
+  $("padTeam").textContent=play?st.team:"等待中";$("padTime").textContent=play&&st.left!=null?fmt(st.left):"";$("padScore").textContent=play&&!st.tb?String(st.score??""):"";
+  let t="",s="";if(!st.scr){t="等待主控台…";s="請確認大螢幕已開啟「大螢幕主控」"}else if(!play){t="等待下一隊上台";s=WAIT[st.scr]||""}
+  else if(st.phase==="reveal"){t="看大螢幕！";s="畫圖者轉身看題目，猜題者面向台下"}else if(st.phase==="end"){t="時間到！"}
+  $("pover").classList.toggle("on",!!t);$("poT").textContent=t;$("poS").textContent=s;
+  padCan=play&&st.phase==="draw";$("padUndo").disabled=$("padClear").disabled=!padCan;
+  if(st.ev){if(lastEv!==null&&st.ev.n!==lastEv)padFlash(st.ev.k);lastEv=st.ev.n}else if(lastEv===null)lastEv=0}
+
+/* ---------- remote (host phone) ---------- */
+let rmLast={},rmHold=0;
+function send(v){if(!NET)return;v.ts=Date.now();NET.push("cmd",v);if(navigator.vibrate)try{navigator.vibrate(25)}catch(e){}rmHold=Date.now()+700;remoteState(rmLast);setTimeout(()=>remoteState(rmLast),720)}
+function remoteState(st){st=st||{};rmLast=st;const play=st.scr==="play",hold=Date.now()<rmHold;
+  $("rmTeam").textContent=play?st.team:(st.scr?"等待中":"等待主控台…");$("rmTime").textContent=play&&st.left!=null?fmt(st.left):"";$("rmScore").textContent=play?(st.tb?"加賽":(st.score??0)+" 題"):"";
+  $("rmPlay").style.display=play?"":"none";$("rmActs").style.display=play?"none":"";
+  if(play){$("rmWord").textContent=st.word||"";const can=st.phase==="draw"&&!hold;$("rmOk").disabled=!can;$("rmPass").disabled=!can||st.tb||st.pass===0;
+    $("rmPass").style.display=st.tb?"none":"";$("rmPass").textContent=st.pass>0?`PASS（剩 ${st.pass}）`:"PASS";
+    $("rmHint").textContent=st.phase==="reveal"?"揭題中，題目消失後才能按":st.phase==="end"?"時間到！":""}
+  else{const a=st.actions||[],hint=!st.scr?"請在筆電上開啟「大螢幕主控」":st.scr==="setup"?"請在主控台按「開始任務」":st.scr==="ready"?"倒數中…":"";
+    const html=a.length?a.map(x=>`<button class="${x.k==="gold"?"gold":x.k==="pink"?"pinkb":"ghost"}" data-act="${esc(x.id)}" ${hold?"disabled":""}>${esc(x.label)}</button>`).join(""):`<p>${esc(hint)}</p>`;
+    if($("rmActs").innerHTML!==html)$("rmActs").innerHTML=html}}
+$("rmOk").onclick=()=>send({a:"ok"});$("rmPass").onclick=()=>send({a:"pass"});
+$("rmActs").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(b)send({a:"act",id:b.dataset.act})});
+
+/* ---------- roles ---------- */
+async function start(role){ROLE=role;document.body.dataset.role=role;
+  if(role==="solo"){fillSetup();show("setup");return}
+  if(role==="screen"){ROOM=ROOM||store.get("gta-room")||String(1000+Math.floor(Math.random()*9000));store.set("gta-room",ROOM);
+    $("reveal").querySelector(".eyes").textContent="猜題者面向台下，不准回頭！";$("reveal").querySelector(".note").textContent="畫圖者轉身看大螢幕";
+    MB.aspect=4/3;MB.frame=true;$("intro").textContent="這台是大螢幕主控：計時、出題、音效和音樂都在這台。iPad 當畫板、主持人手機當遙控器，掃下面的 QR code 就能連進來。三人面向台下，揭題時畫圖者轉身看大螢幕；答案會一直顯示在大螢幕角落給台下看。";fillSetup();show("setup");renderConn("連線中…");
+    loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").catch(()=>{}).then(()=>renderConn());
+    NET=await getNet(ROOM);if(!NET){renderConn("無法連上同步服務。請確認這台電腦有網路，或改用單機模式。");return}
+    NET.set("meta",{at:Date.now()});NET.remove("cmd");NET.presence("peers/screen");NET.onConn(ok=>netBar(ok));
+    NET.onValue("peers",updChips);NET.onValue("aspect",v=>{MB.aspect=+v||4/3;MB.redraw()});
+    const put=(k,v)=>{MB.put(k,unchunk(v));MB.soon()};NET.onChild("strokes",{add:put,chg:put,rem:k=>{MB.del(k);MB.soon()}});
+    NET.onChild("cmd",{add:(k,v)=>{NET.remove("cmd/"+k);handleCmd(v)}});pub();return}
+  if(!/^\d{4}$/.test(ROOM)){show("role");return}
+  show(role);NET=await getNet(ROOM);if(!NET){netBar(false,"無法連上同步服務，請確認網路");return}
+  NET.onConn(ok=>netBar(ok));NET.presence("peers/"+role);
+  document.addEventListener("click",()=>{try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})}catch(e){}},{capture:true});
+  if(role==="pad"){NET.onValue("state",padState);NET.onChild("strokes",{add:(k,v)=>{if(!own.has(k)){PB.put(k,unchunk(v));PB.soon()}},chg:(k,v)=>{if(!own.has(k)){PB.put(k,unchunk(v));PB.soon()}},rem:k=>{PB.del(k);own.delete(k);PB.soon()}});padFit()}
+  else NET.onValue("state",remoteState)}
+let joinRole="";
+document.querySelectorAll(".rolec").forEach(b=>b.onclick=()=>{const r=b.dataset.role;
+  if(r==="pad"||r==="remote"){joinRole=r;$("joinBox").style.display="";$("joinT").textContent=r==="pad"?"加入成為畫板":"加入成為遙控器";$("joinErr").textContent="";$("joinCode").focus()}else start(r)});
+$("bJoin").onclick=()=>{const c=$("joinCode").value.replace(/\D/g,"");if(c.length!==4){$("joinErr").textContent="請輸入 4 位數房間碼";return}ROOM=c;start(joinRole)};
+$("joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("bJoin").click()});
+$("bRole").onclick=()=>{location.href=location.pathname+(LOCALNET?"?net=local":"")};
+
+const ro=new ResizeObserver(()=>{if($("play").classList.contains("on"))fit();if($("pad").classList.contains("on"))padFit()});ro.observe($("board"));ro.observe($("padBoard"));
 document.addEventListener("gesturestart",e=>e.preventDefault());
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 document.addEventListener("keydown",e=>{if(!$("play").classList.contains("on")||e.repeat)return;const k=e.key.toLowerCase();
   if(k==="enter"||k===" "){e.preventDefault();onOk()}else if(k==="p")onPass();else if(k==="z")$("bUndo").click();else if(k==="c")$("bClear").click()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&G&&!G.done&&navigator.wakeLock){navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})}});
 
-fillSetup();
+{const r=QS.get("role");if(["solo","screen","pad","remote"].includes(r))start(r);else show("role")}
 }
 </script>
 </body>
