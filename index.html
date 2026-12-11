@@ -57,6 +57,7 @@ body[data-role=screen] #play.on{grid-template-columns:minmax(0,1fr) clamp(300px,
 body[data-role=screen] .hud .tm{font-size:clamp(96px,9.5vw,180px)}
 body[data-role=screen] .meta{font-size:clamp(20px,1.8vw,30px)}body[data-role=screen] .meta span:last-child{font-size:clamp(40px,3.6vw,64px)}
 body[data-role=screen] .ans{font-size:clamp(34px,4.2vw,72px)}
+body[data-role=screen] .hint{font-size:clamp(30px,3.6vw,60px);top:16px;padding:8px 26px}
 .hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);z-index:1;background:#000;border:3px solid var(--pink);border-radius:12px;padding:6px 18px;font-weight:900;font-size:clamp(20px,2.6vw,32px);color:#fff;display:none;white-space:nowrap}
 .hint.on{display:block}.hint b{color:var(--pink);letter-spacing:.15em}
 #netBar{position:fixed;left:50%;top:10px;transform:translateX(-50%);z-index:40;background:var(--red);color:#fff;font-weight:900;padding:8px 18px;border:3px solid #000;border-radius:10px;display:none}
@@ -159,6 +160,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
         <label for="tPass">PASS 次數</label><select id="tPass"><option value="-1">不限</option><option value="0">不能 PASS</option><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option><option value="5">5 次</option></select>
         <label for="tRev">揭題秒數</label><input id="tRev" type="number" inputmode="numeric" min="1" max="10">
         <label for="tTb">加賽秒數</label><input id="tTb" type="number" inputmode="numeric" min="5" max="60">
+        <label for="tAns">答案顯示</label><select id="tAns"><option value="pad">只在畫圖者的 iPad（猜題者看大螢幕猜）</option><option value="screen">大螢幕給台下看（猜題者看 iPad 猜）</option></select>
         <label for="tHint">字數提示</label><select id="tHint"><option value="1">顯示「提示：X 個字」</option><option value="0">不顯示</option></select>
       </div>
     </div>
@@ -231,6 +233,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 .reveal.on{display:flex}
 .reveal .eyes{color:var(--pink);font-weight:900;font-size:clamp(30px,4.6vw,52px)}
 .reveal .w{font-size:clamp(70px,12vw,150px);font-weight:900;color:var(--gold);line-height:1.1}
+.reveal .w .rvh{font-size:.5em;white-space:nowrap}.reveal .w .rvh b{color:var(--pink);letter-spacing:.12em}
 .reveal .bar{width:min(60%,520px);height:14px;background:#2a2333;border:2px solid #000;border-radius:99px;overflow:hidden}
 .reveal .bar i{display:block;height:100%;width:100%;background:var(--pink)}
 .rail{display:flex;flex-direction:column;gap:10px}
@@ -319,7 +322,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 .pbar{display:flex;gap:10px;align-items:center}
 .pbar #padTeam{flex:1;font-weight:900;font-size:22px}
 .pbar #padTime{font-size:46px;line-height:1}
-.pbar #padHint{font-weight:900;font-size:22px;color:#fff;background:#000;border:3px solid var(--pink);border-radius:10px;padding:2px 14px;display:none}.pbar #padHint.on{display:inline-block}.pbar #padHint b{color:var(--pink);letter-spacing:.15em}
+.pbar #padHint{font-weight:900;font-size:22px;color:#fff;background:#000;border:3px solid var(--pink);border-radius:10px;padding:2px 14px;display:none}.pbar #padHint.on{display:inline-block}.pbar #padHint b{color:var(--gold);letter-spacing:.05em}
 .pbar #padScore{font-size:34px;line-height:1;color:var(--gold);min-width:2ch;text-align:center}
 .pbar button{min-height:50px;font-size:17px;padding:8px 16px}
 #padBoard{flex:1}
@@ -360,7 +363,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 <script>
 {
 const DEF={
- teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,sound:true,music:"built",vol:60,
+ teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,ans:"pad",sound:true,music:"built",vol:60,
  p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗"
 };
 const CK="gta-cfg-v3",GK="gta-game-v2";
@@ -387,7 +390,7 @@ function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggl
 
 function fillSetup(){
   $("tTeams").value=cfg.teams;$("tSecs").value=cfg.secs;$("tPass").value=String(cfg.pass);
-  $("tRev").value=cfg.rev;$("tTb").value=cfg.tb;$("tHint").value=String(cfg.hint??1);$("tSnd").checked=cfg.sound!==false;
+  $("tRev").value=cfg.rev;$("tTb").value=cfg.tb;$("tHint").value=String(cfg.hint??1);$("tAns").value=cfg.ans||"pad";$("tSnd").checked=cfg.sound!==false;
   $("tP").value=split(cfg.p).join("\n");$("tMus").value=cfg.music||"built";$("tVol").value=cfg.vol??60;info();
   const sv=store.get(GK),played=sv&&Array.isArray(sv.teams)?sv.teams.filter(t=>t.score!==null).length:0;
   $("resumeRow").style.display=played?"flex":"none";if(played)$("bResume").textContent=`繼續上次的遊戲（${played}／${sv.teams.length} 隊已上台）`;
@@ -395,7 +398,7 @@ function fillSetup(){
 function readSetup(){
   const n=(id,lo,hi,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))};
   cfg.teams=$("tTeams").value;cfg.secs=n("tSecs",30,600,120);cfg.pass=parseInt($("tPass").value,10);
-  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.hint=+$("tHint").value;cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.music=$("tMus").value;cfg.vol=+$("tVol").value;store.set(CK,cfg);
+  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.hint=+$("tHint").value;cfg.ans=$("tAns").value;cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.music=$("tMus").value;cfg.vol=+$("tVol").value;store.set(CK,cfg);
 }
 function info(){
   const tn=$("tTeams").value.split("\n").map(s=>s.trim()).filter(Boolean).length,c=split($("tP").value).length,need=tn*15;
@@ -485,7 +488,11 @@ function draw(t){let w=pool.pop();
   t.seen.push(w);return w}
 const saveGame=()=>store.set(GK,{teams});
 
+let startArm=0;
 $("bStart").onclick=()=>{
+  if(teams.some(t=>t.score!==null)&&Date.now()-startArm>4000){startArm=Date.now();$("bStart").textContent="再按一次：開始新遊戲（會清除目前分數）";pub();
+    setTimeout(()=>{$("bStart").textContent="開始任務";pub()},4000);return}
+  startArm=0;$("bStart").textContent="開始任務";
   readSetup();unlockAudio();stopPreview();
   const names=cfg.teams.split("\n").map(s=>s.trim()).filter(Boolean);
   if(!names.length){$("poolInfo").textContent="請至少輸入一隊。";return}
@@ -512,7 +519,7 @@ function openReady(){
   const t=teams[cur];
   $("rTag").textContent=tbQ?`同分加賽 · 第 ${tbQ.round+1} 輪`:"下一隊出任務";$("rName").textContent=t.name;
   $("rRule").textContent=tbQ?`只有一題，揭題後限時 ${cfg.tb} 秒，答對越快越好。`:
-    `限時 ${fmt(cfg.secs)}，${passTxt()}。每題先亮 ${cfg.rev} 秒，猜題者背對螢幕。`+"答對或 PASS 都要換下一位畫。";
+    `限時 ${fmt(cfg.secs)}，${passTxt()}。`+(ansPad()?"題目只出現在畫圖者的 iPad，猜題者看大螢幕猜。":`每題先亮 ${cfg.rev} 秒，猜題者背對螢幕。`)+"答對或 PASS 都要換下一位畫。";
   $("count").style.display="none";$("rBtns").style.display="flex";show("ready");
 }
 let CD=0;
@@ -525,8 +532,9 @@ $("bGo").onclick=()=>{if(CD||G)return;
 };
 
 function setBtns(){const l=!G||G.lock;["bOk","bUndo","bClear"].forEach(id=>$(id).disabled=l);$("bPass").disabled=l||!G||G.tb||G.pass===0;
-  const a=$("ans"),showA=ROLE==="screen"&&G&&!G.revealing&&!G.done&&!!G.word;a.classList.toggle("on",!!showA);if(showA)a.innerHTML=`<small>答案（台下看）</small>${esc(G.word)}`;
-  const h=$("hint"),showH=ROLE==="solo"&&cfg.hint&&G&&!G.revealing&&!G.done&&!!G.word;h.classList.toggle("on",!!showH);if(showH)h.innerHTML=hintHTML([...G.word].length);pub()}
+  const a=$("ans"),showA=ROLE==="screen"&&!ansPad()&&G&&!G.revealing&&!G.done&&!!G.word;a.classList.toggle("on",!!showA);if(showA)a.innerHTML=`<small>答案（台下看）</small>${esc(G.word)}`;
+  const h=$("hint"),showH=(ROLE==="solo"||ansPad())&&cfg.hint&&G&&!G.revealing&&!G.done&&!!G.word;h.classList.toggle("on",!!showH);if(showH)h.innerHTML=hintHTML([...G.word].length);pub()}
+const ansPad=()=>ROLE==="screen"&&cfg.ans!=="screen";
 const hintHTML=n=>`提示：<b>${"□".repeat(Math.min(n,8))}</b> ${n} 個字`;
 function updPass(){if(G)$("bPass").textContent=G.pass<0?"PASS":`PASS（剩 ${G.pass}）`;setBtns()}
 const calm=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -559,21 +567,25 @@ function startTimer(secs){const g=G;g.end=Date.now()+secs*1000;g.last=secs;rende
     if(left<=0)endTurn({timeUp:true})},100)}
 function nextPrompt(){const g=G;if(!g||g.done)return;g.word=draw(g.t);g.n++;clearCv();
   reveal(()=>{if(g.tb){g.t0=Date.now();startTimer(cfg.tb)}})}
+function revealTexts(g){const e=$("reveal").querySelector(".eyes"),n=$("reveal").querySelector(".note"),w=$("rvW");
+  if(ansPad()){e.textContent="畫圖者看 iPad 上的題目";n.textContent="猜題者看大螢幕，準備開始猜！";w.innerHTML=cfg.hint?`<span class="rvh">${hintHTML([...g.word].length)}</span>`:"？"}
+  else if(ROLE==="screen"){e.textContent="猜題者面向台下，不准回頭！";n.textContent="畫圖者轉身看大螢幕";w.textContent=g.word}
+  else{e.textContent="猜題者請背對！";n.textContent="畫圖者看題目，平板轉向自己";w.textContent=g.word}}
 function reveal(cb){const g=G;g.lock=true;g.revealing=true;setBtns();
-  $("rvW").textContent=g.word;$("reveal").classList.add("on");
+  revealTexts(g);$("reveal").classList.add("on");
   const bar=$("rvBar");bar.style.transition="none";bar.style.width="100%";void bar.offsetWidth;bar.style.transition=`width ${cfg.rev}s linear`;bar.style.width="0%";
   let n=cfg.rev;$("rvN").textContent=`${n} 秒後開始畫`;SFX.blip();clearInterval(g.rvT);
   g.rvT=setInterval(()=>{if(G!==g||g.done){clearInterval(g.rvT);return}n--;
     if(n>0){$("rvN").textContent=`${n} 秒後開始畫`;SFX.blip()}
     else{clearInterval(g.rvT);$("reveal").classList.remove("on");g.lock=false;g.revealing=false;setBtns();SFX.go();flash("開始畫！","猜題者可以轉回來了","go");if(cb)cb()}},1000)}
-function later(fn){const g=G;g.lock=true;setBtns();setTimeout(()=>{if(G===g&&!g.done)fn()},800)}
+function later(fn){const g=G;g.lock=true;setBtns();setTimeout(()=>{if(G===g&&!g.done)fn()},ansPad()?1400:800)}
 function onOk(){const g=G;if(!g||g.lock||g.done)return;
   if(g.tb){const s=(Date.now()-g.t0)/1000;g.ev={k:"ok",n:++evN};coins();SFX.ok();endTurn({tbTime:s});return}
   g.ev={k:"ok",n:++evN};g.log.push({w:g.word,r:"ok"});g.score++;$("pScore").textContent=g.score;replay($("pScore"),"bump");coins();SFX.ok();
-  flash("答對！","換下一位畫","",800);later(nextPrompt)}
+  flash("答對！",ansPad()?`答案：${g.word} · 換下一位畫`:"換下一位畫","",ansPad()?1400:800);later(nextPrompt)}
 function onPass(){const g=G;if(!g||g.lock||g.done||g.tb||g.pass===0)return;
   g.ev={k:"pass",n:++evN};g.log.push({w:g.word,r:"pass"});if(g.pass>0)g.pass--;updPass();SFX.pass();
-  flash("PASS","換下一位畫","pass",800);later(nextPrompt)}
+  flash("PASS",ansPad()?`答案是：${g.word} · 換下一位畫`:"換下一位畫","pass",ansPad()?1400:800);later(nextPrompt)}
 $("bOk").onclick=onOk;$("bPass").onclick=onPass;
 let abortArm=0;
 $("bAbort").onclick=()=>{const b=$("bAbort");if(Date.now()-abortArm<3000){abortArm=0;b.textContent="中止這回合";endTurn({timeUp:true,abort:true});return}
@@ -583,9 +595,9 @@ function endTurn(o){const g=G;if(!g||g.done)return;g.done=true;g.lock=true;g.rev
   $("reveal").classList.remove("on");try{if(wake)wake.release()}catch(e){}wake=null;
   const t=g.t;
   if(g.tb){t.tbs[tbQ.round]=o.tbTime!=null?Math.round(o.tbTime*10)/10:-1;
-    if(o.tbTime!=null)flash("答對！",`${t.tbs[tbQ.round].toFixed(1)} 秒`,"",1400);else{SFX.timeup();$("board").classList.add("slowmo");flash("時間到！","這題沒有答對","up",1400)}}
+    if(o.tbTime!=null)flash("答對！",`${t.tbs[tbQ.round].toFixed(1)} 秒`+(ansPad()?` · ${g.word}`:""),"",1400);else{SFX.timeup();$("board").classList.add("slowmo");flash("時間到！",ansPad()?`答案是：${g.word}`:"這題沒有答對","up",1400)}}
   else{const last=g.log[g.log.length-1];if(g.word&&(!last||last.w!==g.word))g.log.push({w:g.word,r:"miss"});
-    t.score=g.score;t.log=g.log;SFX.timeup();$("board").classList.add("slowmo");flash(o.abort?"任務中止":"時間到！","","up",1400)}
+    t.score=g.score;t.log=g.log;SFX.timeup();$("board").classList.add("slowmo");flash(o.abort?"任務中止":"時間到！",ansPad()&&g.word?`最後一題：${g.word}`:"","up",1400)}
   saveGame();setTimeout(()=>{if(G!==g)return;G=null;showEnd(t,g.tb)},1500)}
 
 function showEnd(t,tb){
@@ -689,19 +701,19 @@ let nbT=0;function netBar(ok,msg){clearTimeout(nbT);const b=$("netBar");if(ok){b
   nbT=setTimeout(()=>{b.textContent=msg||"連線中斷，重新連線中…";b.classList.add("on")},msg?0:1500)}
 
 /* ---------- big screen (master) ---------- */
-const NOACT=new Set(["bBack","bNew","bReset","bUndo","bClear","bAbort","bOk","bPass","bRole","mus","bResume"]);
-function actionsFor(id){const sec=$(id);if(!sec||id==="play"||id==="setup")return[];
-  return[...sec.querySelectorAll("button")].filter(b=>!b.disabled&&b.offsetParent!==null&&!NOACT.has(b.id)).map(b=>({id:b.id||(b.dataset.i!=null?"team:"+b.dataset.i:""),label:(b.dataset.i!=null&&teams[+b.dataset.i]?teams[+b.dataset.i].name+"："+b.textContent.trim():b.textContent.trim()),
+const NOACT=new Set(["bReset","bUndo","bClear","bAbort","bOk","bPass","bRole","mus"]),SETUPACT=["bResume","bStart"];
+function actionsFor(id){const sec=$(id);if(!sec||id==="play")return[];
+  return[...sec.querySelectorAll("button")].filter(b=>!b.disabled&&b.offsetParent!==null&&!NOACT.has(b.id)&&(id!=="setup"||SETUPACT.includes(b.id))&&!b.closest(".connbox")).map(b=>({id:b.id||(b.dataset.i!=null?"team:"+b.dataset.i:""),label:(b.dataset.i!=null&&teams[+b.dataset.i]?teams[+b.dataset.i].name+"："+b.textContent.trim():b.textContent.trim()),
     k:b.classList.contains("gold")?"gold":b.classList.contains("pinkb")?"pink":"ghost"})).filter(a=>a.id)}
 function pub(){if(ROLE!=="screen"||!NET)return;clearTimeout(pub.t);pub.t=setTimeout(()=>{const on=document.querySelector(".scr.on"),scr=on?on.id:"";
   const st={scr,ts:Date.now(),actions:actionsFor(scr)};
   if(scr==="ready"){st.count=CD;st.team=teams[cur]?teams[cur].name:""}
-  if(G&&scr==="play"){st.len=cfg.hint?[...(G.word||"")].length:0;st.team=G.t.name;st.score=G.score;st.left=G.last;st.tb=G.tb;st.pass=G.pass;st.word=G.word||"";st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
+  if(G&&scr==="play"){st.ans=ansPad()?"pad":"screen";st.len=cfg.hint?[...(G.word||"")].length:0;st.team=G.t.name;st.score=G.score;st.left=G.last;st.tb=G.tb;st.pass=G.pass;st.word=G.word||"";st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
   NET.set("state",JSON.parse(JSON.stringify(st)))},40)}
 function handleCmd(v){if(!v||typeof v!=="object"||(v.ts&&v.ts<BOOT-30000)||!KH||v.h!==KH)return;
   if(v.a==="ok")onOk();else if(v.a==="pass")onPass();
   else if(v.a==="act"&&typeof v.id==="string"){const b=v.id.startsWith("team:")?document.querySelector(`#teamList button[data-i="${parseInt(v.id.slice(5),10)}"]`):document.getElementById(v.id);
-    const sec=b&&b.closest(".scr");if(b&&sec&&sec.classList.contains("on")&&!b.disabled&&b.offsetParent!==null&&!NOACT.has(b.id))b.click()}}
+    const sec=b&&b.closest(".scr");if(b&&sec&&sec.classList.contains("on")&&!b.disabled&&b.offsetParent!==null&&!NOACT.has(b.id)){if(b.id==="bStart")startArm=Date.now();b.click()}}}
 let qrShown=false,connMsg="",lastPeers={},screenBlocked=false;
 const roleUrl=r=>`${location.origin}${location.pathname}?role=${r}&room=${ROOM}&key=${KEY}`+(LOCALNET?"&net=local":"");
 const joinUrl=roleUrl;
@@ -749,12 +761,13 @@ function padFlash(k){const m={ok:["答對！","換下一位畫",""],pass:["PASS"
 const WAIT={setup:"主控台設定中",lobby:"主持人正在選隊伍",ready:"準備開始！",turnEnd:"任務完成，請看大螢幕",final:"請看大螢幕公布結果"};
 function padState(st){st=st||{};lastPadSt=st;const play=st.scr==="play";
   $("padTeam").textContent=play?st.team:"等待中";$("padTime").textContent=play&&st.left!=null?fmt(st.left):"";$("padScore").textContent=play&&!st.tb?String(st.score??""):"";
-  const hb=$("padHint"),hn=play&&st.len&&st.phase!=="reveal"&&st.phase!=="end";hb.classList.toggle("on",!!hn);if(hn)hb.innerHTML=hintHTML(st.len);
+  const ap=st.ans==="pad",hb=$("padHint"),hn=play&&AUTH===true&&st.phase!=="reveal"&&st.phase!=="end"&&(ap?!!st.word:!!st.len);hb.classList.toggle("on",!!hn);
+  if(hn)hb.innerHTML=ap?`題目：<b>${esc(st.word)}</b>`:hintHTML(st.len);
   let t="",s="";if(AUTH===false){t="配對碼不對或已更換";s="請重新掃大螢幕上的 QR code（主控台按「顯示配對 QR code」）"}
   else if(!st.scr){t="等待主控台…";s="請確認大螢幕已開啟「大螢幕主控」"}else if(AUTH===null){t="等待主控台…";s="請確認大螢幕已開啟「大螢幕主控」"}
   else if(st.scr==="ready"&&st.count){t=String(st.count);s=(st.team||"")+" 準備！"}else if(!play){t="等待下一隊上台";s=WAIT[st.scr]||""}
-  else if(st.phase==="reveal"){t="看大螢幕！";s="畫圖者轉身看題目，猜題者面向台下"}else if(st.phase==="end"){t="時間到！"}
-  $("pover").classList.toggle("on",!!t);$("poT").textContent=t;$("poS").textContent=s;
+  else if(st.phase==="reveal"){if(ap){t=st.word||"";s="題目只有你看得到，別讓猜題的人看到！"}else{t="看大螢幕！";s="畫圖者轉身看題目，猜題者面向台下"}}else if(st.phase==="end"){t="時間到！"}
+  $("pover").classList.toggle("on",!!t);$("poT").textContent=t;$("poT").style.color=play&&ap&&st.phase==="reveal"?"var(--gold)":"";$("poS").textContent=s;
   padCan=AUTH===true&&play&&st.phase==="draw";$("padUndo").disabled=$("padClear").disabled=!padCan;
   if(st.ev){if(lastEv!==null&&st.ev.n!==lastEv)padFlash(st.ev.k);lastEv=st.ev.n}else if(lastEv===null)lastEv=0}
 
@@ -771,16 +784,18 @@ function remoteState(st){st=st||{};rmLast=st;if(AUTH!==true){$("rmPlay").style.d
     $("rmHint").textContent=st.phase==="reveal"?"揭題中，題目消失後才能按":st.phase==="end"?"時間到！":""}
   else{const a=st.actions||[],hint=!st.scr?"請在筆電上開啟「大螢幕主控」":st.scr==="setup"?"請在主控台按「開始任務」":st.scr==="ready"?"倒數中…":"";
     const html=st.scr==="ready"&&st.count?`<div class="rmCount anton out">${st.count}</div><p>準備開始！</p>`:a.length?a.map(x=>`<button class="${x.k==="gold"?"gold":x.k==="pink"?"pinkb":"ghost"}" data-act="${esc(x.id)}" ${hold?"disabled":""}>${esc(x.label)}</button>`).join(""):`<p>${esc(hint)}</p>`;
-    if($("rmActs").innerHTML!==html)$("rmActs").innerHTML=html}}
+    if(!rmArm.id&&$("rmActs").innerHTML!==html)$("rmActs").innerHTML=html}}
 $("rmOk").onclick=()=>send({a:"ok"});$("rmPass").onclick=()=>send({a:"pass"});
-$("rmActs").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(b)send({a:"act",id:b.dataset.act})});
+const RMCONF={bBack:"再按一次：回到設定",bNew:"再按一次：回到設定",bStart:"再按一次：開始新遊戲（會清除分數）"};let rmArm={id:"",t:0};
+$("rmActs").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const id=b.dataset.act;
+  if(RMCONF[id]&&!(rmArm.id===id&&Date.now()-rmArm.t<4000)){rmArm={id,t:Date.now()};b.textContent=RMCONF[id];b.classList.add("pinkb");setTimeout(()=>{if(rmArm.id===id){rmArm={id:"",t:0};remoteState(rmLast)}},4000);return}
+  rmArm={id:"",t:0};send({a:"act",id})});
 
 /* ---------- roles ---------- */
 async function start(role){ROLE=role;document.body.dataset.role=role;
   if(role==="solo"){fillSetup();show("setup");return}
   if(role==="screen"){ROOM=ROOM||store.get("gta-room")||String(1000+Math.floor(Math.random()*9000));
-    $("reveal").querySelector(".eyes").textContent="猜題者面向台下，不准回頭！";$("reveal").querySelector(".note").textContent="畫圖者轉身看大螢幕";
-    MB.aspect=4/3;MB.frame=true;$("intro").textContent="這台是大螢幕主控：計時、出題、音效和音樂都在這台。iPad 當畫板、主持人手機當遙控器，掃下面的 QR code 就能連進來。三人面向台下，揭題時畫圖者轉身看大螢幕；答案會一直顯示在大螢幕角落給台下看。";fillSetup();show("setup");renderConn("連線中…");$("intro").textContent=$("intro").textContent.replace("掃下面的 QR code 就能連進來","按下面的「顯示配對 QR code」掃描連線");
+    MB.aspect=4/3;MB.frame=true;$("intro").textContent="這台是大螢幕主控：計時、出題、音效和音樂都在這台。iPad 當畫板、主持人手機當遙控器，掃下面的 QR code 就能連進來。題目只會出現在畫圖者的 iPad 和主持人手機上；大螢幕即時顯示畫作和字數提示，猜題者看大螢幕猜，每題答對或 PASS 時再揭曉答案給台下看。（設定頁的「答案顯示」可以切換玩法）";fillSetup();show("setup");renderConn("連線中…");$("intro").textContent=$("intro").textContent.replace("掃下面的 QR code 就能連進來","按下面的「顯示配對 QR code」掃描連線");
     loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").catch(()=>{}).then(()=>renderConn());
     NET=await getNet(ROOM);if(!NET){renderConn("無法連上同步服務。請確認這台電腦有網路，或改用單機模式。");return}
     KEY=KEY||store.get("gta-key-"+ROOM)||"";if(!await claimScreen())return;qrShown=true;renderConn("");
