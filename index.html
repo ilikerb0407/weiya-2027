@@ -183,6 +183,9 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
     <h3>題庫（一行一題）</h3>
     <p>所有題目放在同一個題庫，各隊隨機抽、彼此不重複。想加題目直接打在最下面。</p>
     <textarea id="tP" style="min-height:220px;columns:auto"></textarea>
+    <h3 style="margin-top:16px">加賽題庫</h3>
+    <p>同分加賽只從這裡抽，放一看就懂、不會猜成別的東西的題目，讓各隊難度差不多。各隊抽到的題目不會重複。</p>
+    <textarea id="tTP" style="min-height:90px"></textarea>
   </div>
   <p class="note" id="poolInfo"></p>
   <div class="row"><button class="gold" id="bStart">開始任務</button><button class="ghost" id="bReset">恢復預設題庫</button><button class="ghost" id="bRole">切換裝置角色</button></div>
@@ -401,6 +404,7 @@ figure.gal.ok figcaption em{background:#163d27;color:#9ee6bd}figure.gal.miss fig
 {
 const DEF={
  teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,show:"flash",sound:true,music:"built",vol:60,
+ tp:"眼鏡 氣球 星星 愛心 閃電 蠟燭 杯子 時鐘 剪刀 帽子 樹 花 船 雪花 叉子 湯匙 牙刷 鉛筆 雲 椅子",
  p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂"
 };
 const CK="gta-cfg-v3",GK="gta-game-v2";
@@ -429,21 +433,21 @@ function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggl
 function fillSetup(){
   $("tTeams").value=cfg.teams;$("tSecs").value=cfg.secs;$("tPass").value=String(cfg.pass);
   $("tRev").value=cfg.rev;$("tTb").value=cfg.tb;$("tHint").value=String(cfg.hint??1);$("tAns").value=cfg.show||"flash";$("tSnd").checked=cfg.sound!==false;
-  $("tP").value=split(cfg.p).join("\n");$("tMus").value=cfg.music||"built";$("tVol").value=cfg.vol??60;info();
+  $("tP").value=split(cfg.p).join("\n");$("tTP").value=split(cfg.tp).join("\n");$("tMus").value=cfg.music||"built";$("tVol").value=cfg.vol??60;info();
   const sv=store.get(GK),played=sv&&Array.isArray(sv.teams)?sv.teams.filter(t=>t.score!==null).length:0;
   $("resumeRow").style.display=played?"flex":"none";if(played)$("bResume").textContent=`繼續上次的遊戲（${played}／${sv.teams.length} 隊已上台）`;
 }
 function readSetup(){
   const n=(id,lo,hi,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))};
   cfg.teams=$("tTeams").value;cfg.secs=n("tSecs",30,600,120);cfg.pass=parseInt($("tPass").value,10);
-  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.hint=+$("tHint").value;cfg.show=$("tAns").value;cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.music=$("tMus").value;cfg.vol=+$("tVol").value;store.set(CK,cfg);
+  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.hint=+$("tHint").value;cfg.show=$("tAns").value;cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.tp=$("tTP").value;cfg.music=$("tMus").value;cfg.vol=+$("tVol").value;store.set(CK,cfg);
 }
 function info(){
   const tn=$("tTeams").value.split("\n").map(s=>s.trim()).filter(Boolean).length,c=split($("tP").value).length,need=tn*15;
   $("poolInfo").textContent=`題庫共 ${c} 題（重複的會自動去掉）。各隊隨機出題、彼此不重複；`+(c<need?`以 ${tn} 隊來說建議至少 ${need} 題，不然後面的隊伍可能抽到別隊出過的題目。`:"數量足夠。");
 }
 ["tTeams","tP"].forEach(id=>$(id).addEventListener("input",info));
-$("bReset").onclick=()=>{$("tP").value=split(DEF.p).join("\n");info()};
+$("bReset").onclick=()=>{$("tP").value=split(DEF.p).join("\n");$("tTP").value=split(DEF.tp).join("\n");info()};
 
 let actx=null,master=null,NB=null,curBus=null,pvBus=null,seqT=[];
 function unlockAudio(){if(ROLE==="pad"||ROLE==="remote")return;try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.8;master.connect(actx.destination);
@@ -520,6 +524,9 @@ $("mus").onclick=()=>{if(cfg.music==="off")cfg.music=cfg.lastMusic||"built";else
 document.addEventListener("click",()=>unlockAudio(),{once:true,capture:true});
 
 function initPools(){const used=new Set(teams.flatMap(t=>t.seen||[]));pool=shuf(all().filter(w=>!used.has(w)))}
+function drawTb(t){const tp=split(cfg.tp);if(!tp.length)return draw(t);const used=new Set(teams.flatMap(x=>x.seen||[]));
+  let c=tp.filter(w=>!used.has(w));if(!c.length)c=tp.filter(w=>!t.seen.includes(w));if(!c.length)c=tp;
+  const w=c[Math.floor(Math.random()*c.length)];t.seen.push(w);return w}
 function draw(t){let w=pool.pop();
   if(w===undefined){pool=shuf(all().filter(x=>!t.seen.includes(x)));w=pool.pop()}
   if(w===undefined){const a=all();w=a.length?a[Math.floor(Math.random()*a.length)]:"（題庫空了）"}
@@ -563,7 +570,7 @@ $("bFinal").onclick=()=>{const left=teams.filter(t=>t.score===null).length;
 function openReady(){
   const t=teams[cur];
   $("rTag").textContent=tbQ?`同分加賽 · 第 ${tbQ.round+1} 輪`:"下一隊出任務";$("rName").textContent=t.name;
-  $("rRule").textContent=tbQ?`只有一題，揭題後限時 ${cfg.tb} 秒，答對越快越好。`:
+  $("rRule").textContent=tbQ?`只有一題，題目從簡單的加賽題庫抽，揭題後限時 ${cfg.tb} 秒，答對越快越好。`:
     `限時 ${fmt(cfg.secs)}，${passTxt()}。`+(flashMode()?`題目在大螢幕亮 ${cfg.rev} 秒時，猜題者面向台下；題目消失後轉身看大螢幕猜。`:ansPad()?"題目只出現在畫圖者的 iPad，猜題者看大螢幕猜。":`每題先亮 ${cfg.rev} 秒，猜題者背對螢幕。`)+"答對或 PASS 都要換下一位畫。";
   $("count").style.display="none";$("rBtns").style.display="flex";show("ready");
 }
@@ -610,7 +617,7 @@ function startTimer(secs){const g=G;g.end=Date.now()+secs*1000;g.last=secs;rende
   g.tm=setInterval(()=>{if(G!==g||g.done){clearInterval(g.tm);return}const left=Math.max(0,Math.ceil((g.end-Date.now())/1000));
     if(left!==g.last){g.last=left;renderTime(left);if(left<=10&&left>3)SFX.tick(left);else if(left<=3&&left>0)SFX.beep()}
     if(left<=0)endTurn({timeUp:true})},100)}
-function nextPrompt(){const g=G;if(!g||g.done)return;g.word=draw(g.t);g.n++;clearCv();setPen(0);
+function nextPrompt(){const g=G;if(!g||g.done)return;g.word=g.tb?drawTb(g.t):draw(g.t);g.n++;clearCv();setPen(0);
   reveal(()=>{if(g.tb){g.t0=Date.now();startTimer(cfg.tb)}})}
 function revealTexts(g){const e=$("reveal").querySelector(".eyes"),n=$("reveal").querySelector(".note"),w=$("rvW");
   if(flashMode()){e.textContent="猜題者面向台下，不准回頭！";n.textContent=`題目只亮 ${cfg.rev} 秒，台下的朋友一起記住！`;w.textContent=g.word}
