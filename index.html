@@ -88,7 +88,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 .lv{display:inline-block;font-size:13px;padding:2px 10px;border-radius:99px;margin-left:6px;font-weight:700}
 .lv.e{background:#163d27;color:#9ee6bd}.lv.m{background:#4a3a08;color:#f6d77a}.lv.h{background:#4d0b18;color:#ffb3c0}
 #bStart{font-size:22px;padding:14px 36px}
-.conn{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(2,minmax(0,1fr));gap:18px;align-items:center}
+.conn{display:grid;grid-template-columns:minmax(0,1.2fr) repeat(3,minmax(0,1fr));gap:18px;align-items:center}
 .conn .code{font-size:64px;line-height:1;color:var(--gold);letter-spacing:.08em}
 .conn.mini{grid-template-columns:1fr}
 .urls{display:flex;flex-direction:column;gap:8px;margin-top:14px}
@@ -118,6 +118,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
   <div class="roles">
     <button class="rolec" data-role="screen"><b>大螢幕主控</b><span>接投影的筆電。計時、出題、音效和音樂都在這台</span></button>
     <button class="rolec" data-role="pad"><b>畫板</b><span>舞台上給參賽者畫畫的 iPad</span></button>
+    <button class="rolec" data-role="guess"><b>猜題平板</b><span>給猜題的人看畫作和倒數，看不到題目</span></button>
     <button class="rolec" data-role="remote"><b>遙控器</b><span>主持人的手機：看答案、按答對和 PASS</span></button>
     <button class="rolec solo" data-role="solo"><b>單機模式</b><span>只用一台 iPad 投影，網路不穩時的備案</span></button>
   </div>
@@ -149,7 +150,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
         <label for="tPass">PASS 次數</label><select id="tPass"><option value="-1">不限</option><option value="0">不能 PASS</option><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option><option value="5">5 次</option></select>
         <label for="tRev">揭題秒數</label><input id="tRev" type="number" inputmode="numeric" min="1" max="10">
         <label for="tTb">加賽秒數</label><input id="tTb" type="number" inputmode="numeric" min="5" max="60">
-        <label for="tAns">題目顯示</label><select id="tAns"><option value="flash">揭題時大螢幕亮 3 秒，之後只顯示提示</option><option value="pad">大螢幕只顯示提示，題目只在 iPad</option><option value="screen">大螢幕一直顯示答案（猜題者看 iPad）</option></select>
+        <label for="tAns">題目顯示</label><select id="tAns"><option value="flash">揭題時大螢幕亮 3 秒，之後只顯示提示</option><option value="pad">大螢幕只顯示提示，題目只在 iPad</option><option value="screen">大螢幕整場顯示題目給觀眾（猜題者看猜題平板）</option></select>
         <label for="tHint">字數提示</label><select id="tHint"><option value="1">顯示「提示：X 個字」</option><option value="0">不顯示</option></select>
       </div>
     </div>
@@ -169,9 +170,12 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
     </div>
   </div>
   <div class="card" style="margin-top:16px">
-    <h3>題庫（一行一題）</h3>
-    <p>所有題目放在同一個題庫，各隊隨機抽、彼此不重複。想加題目直接打在最下面。</p>
+    <h3>簡單題庫（一行一題）</h3>
+    <p>各隊答對的題目會一半簡單、一半難：每答對兩題，一定是一題簡單、一題難，順序隨機。PASS 會換一題同樣難度的題目，所以不能靠 PASS 躲掉難題。</p>
     <textarea id="tP" style="min-height:220px;columns:auto"></textarea>
+    <h3 style="margin-top:16px">難題題庫</h3>
+    <p>台灣在地、動作情境、職業人物、成語俗語。各隊之間也不會重複。</p>
+    <textarea id="tPH" style="min-height:160px"></textarea>
     <h3 style="margin-top:16px">加賽題庫</h3>
     <p>同分加賽只從這裡抽，放一看就懂、不會猜成別的東西的題目，讓各隊難度差不多。各隊抽到的題目不會重複。</p>
     <textarea id="tTP" style="min-height:90px"></textarea>
@@ -328,7 +332,12 @@ body[data-role=screen].fallback .stats b{font-size:clamp(44px,4vw,72px)}
 </section>
 
 <style>
-#pad{height:100dvh;flex-direction:column;gap:10px;padding:10px}
+#pad,#guess{height:100dvh;flex-direction:column;gap:10px;padding:10px}
+#gTeam{flex:1;font-weight:900;font-size:22px}#gTime{font-size:46px;line-height:1}#gTime.low{color:var(--red)}
+#gScore{font-size:34px;line-height:1;color:var(--gold);min-width:2ch;text-align:center}
+#gHint{font-weight:900;font-size:24px;color:#fff;background:rgba(13,10,20,.92);border:2px solid #2A2140;border-radius:10px;padding:2px 14px;display:none}#gHint.on{display:inline-block}#gHint b{color:var(--gold);font-family:Anton,sans-serif;font-weight:400;letter-spacing:.15em}
+#gBoard{flex:1}#gover .eyes{font-size:clamp(40px,7vw,80px)}
+body[data-role=guess] #mus,body[data-role=guess] #sky{display:none}
 .pbar{display:flex;gap:10px;align-items:center}
 .pbar #padTeam{flex:1;font-weight:900;font-size:22px}
 .pbar #padTime{font-size:46px;line-height:1}
@@ -376,6 +385,14 @@ figure.gal.ok figcaption em{background:#163d27;color:#9ee6bd}figure.gal.miss fig
     <div class="reveal on" id="pover"><div class="eyes out" id="poT">連線中…</div><div class="note" id="poS" style="font-size:20px;color:#fff"></div></div>
   </div>
 </section>
+<section id="guess" class="scr">
+  <div class="pbar"><span id="gTeam">等待中</span><span id="gHint"></span><span id="gTime" class="anton out"></span><span id="gScore" class="anton out"></span></div>
+  <div class="board" id="gBoard">
+    <canvas id="gcv"></canvas>
+    <div class="flash" id="gflash"></div>
+    <div class="reveal on" id="gover"><div class="eyes out" id="goT">連線中…</div><div class="note" id="goS" style="font-size:20px;color:#fff"></div></div>
+  </div>
+</section>
 <section id="remote" class="scr">
   <div class="rhead"><span id="rmTeam">連線中…</span><span id="rmTime" class="anton out"></span><span id="rmScore" class="anton out" style="color:var(--gold)"></span></div>
   <div id="rmPlay" style="display:none">
@@ -411,7 +428,7 @@ button:active{transform:scale(.97);box-shadow:none}
  linear-gradient(var(--gold),var(--gold)) left bottom/28px 4px no-repeat,linear-gradient(var(--gold),var(--gold)) left bottom/4px 28px no-repeat,
  linear-gradient(var(--gold),var(--gold)) right bottom/28px 4px no-repeat,linear-gradient(var(--gold),var(--gold)) right bottom/4px 28px no-repeat}
 .hint,.ans,.pbar #padHint{background:rgba(13,10,20,.92);border-width:2px;border-color:var(--line)}.hint b,.pbar #padHint b{color:var(--gold);font-family:Anton,sans-serif;font-weight:400}
-.ans{border-color:var(--gold)}
+.ans{border-color:var(--gold);left:50%;top:16px;transform:translateX(-50%);text-align:center;white-space:nowrap}
 .reveal .bar{border:0;background:#221a33}
 .chip,.log>span,.coin{border:0}
 .pal button{border:2px solid #000;box-shadow:none;border-radius:10px}
@@ -425,9 +442,10 @@ body[data-role=screen] .bricks i{width:clamp(26px,2.3vw,40px);height:clamp(26px,
 <script>
 {
 const DEF={
- teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,show:"flash",sound:true,music:"built",vol:60,
+ teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,show:"screen",sound:true,music:"built",vol:60,
  tp:"眼鏡 氣球 星星 愛心 閃電 蠟燭 杯子 時鐘 剪刀 帽子 樹 花 船 雪花 叉子 湯匙 牙刷 鉛筆 雲 椅子",
- p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂"
+ p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 滷肉飯 牛肉麵 小籠包 烤地瓜 台北101 摩天輪 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂",
+ ph:"臭豆腐 蚵仔煎 刈包 豆花 夜市 舞龍 春聯 便利商店 高鐵 捷運 天燈 大同電鍋 藍白拖 九份 日月潭 阿里山小火車 媽祖 八家將 鹹酥雞 紅白塑膠袋 悠遊卡 垃圾車 夾娃娃機 剉冰 鳳梨酥 放風箏 塞車 加班 自拍 排隊 開會 抽獎 打噴嚏 打瞌睡 盪鞦韆 釣魚 衝浪 迷路 消防員 魔術師 太空人 牙醫 廚師 外送員 美人魚 海盜 新娘 聖誕老人 主持人 工程師 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 一石二鳥 雞同鴨講 亡羊補牢 盲人摸象 馬到成功 三羊開泰"
 };
 const CK="gta-cfg-v3",GK="gta-game-v2";
 const $=id=>document.getElementById(id);
@@ -436,8 +454,8 @@ const split=s=>[...new Set(String(s||"").split(/[\s,，、]+/).map(x=>x.trim()).
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cfg=Object.assign({},DEF,store.get(CK)||{});
-const OLDP=["珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗"];if(OLDP.some(o=>split(o).join(" ")===split(cfg.p).join(" "))){cfg.p=DEF.p;store.set(CK,cfg)}
-let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[],evN=0;
+const OLDP=["珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂","珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗"];if(OLDP.some(o=>split(o).join(" ")===split(cfg.p).join(" "))){cfg.p=DEF.p;store.set(CK,cfg)}
+let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[],poolH=[],evN=0;
 const QS=new URLSearchParams(location.search),LOCALNET=QS.get("net")==="local",BOOT=Date.now();
 const CID=store.get("gta-cid")||Math.random().toString(36).slice(2,10);store.set("gta-cid",CID);
 let AUTH=null,lastPadSt={};
@@ -445,7 +463,7 @@ const KA="ABCDEFGHJKMNPQRSTUVWXYZ23456789",mkKey=()=>Array.from({length:4},()=>K
 const H=x=>{let h=0x811c9dc5;for(const ch of String(x)){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return "k"+h.toString(36)};
 let KEY=(QS.get("key")||"").toUpperCase().replace(/[^A-Z0-9]/g,"").slice(0,8),KH="";
 let ROLE="",ROOM=(QS.get("room")||"").replace(/\D/g,"").slice(0,4),NET=null;
-const all=()=>split(cfg.p);
+const all=()=>split(cfg.p),allH=()=>split(cfg.ph);
 const BC=["#EDB72A","#FF3E9A","#C8102E","#7B2CBF","#2EB872"];
 const brickRow=n=>Array.from({length:Math.min(n,40)},(_,i)=>`<i style="--b:${BC[Math.floor(i/3)%BC.length]}"></i>`).join("");
 (function sky(){const el=document.getElementById("sky");if(!el)return;const hs=[3,5,4,7,2,6,8,4,3,6,5,9,4,2,5,7,3,6,4,8,5,7,3,6,9,0,9,6,3,7,5,2,6,9,4,5,3,7,6,2,5,8,4,3,6,5,2,7,4,6,3];
@@ -462,24 +480,24 @@ function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggl
 function fillSetup(){
   $("tTeams").value=cfg.teams;$("tSecs").value=cfg.secs;$("tPass").value=String(cfg.pass);
   $("tRev").value=cfg.rev;$("tTb").value=cfg.tb;$("tHint").value=String(cfg.hint??1);$("tAns").value=cfg.show||"flash";$("tSnd").checked=cfg.sound!==false;
-  $("tP").value=split(cfg.p).join("\n");$("tTP").value=split(cfg.tp).join("\n");$("tMus").value=cfg.music||"built";$("tVol").value=cfg.vol??60;info();
+  $("tP").value=split(cfg.p).join("\n");$("tPH").value=split(cfg.ph).join("\n");$("tTP").value=split(cfg.tp).join("\n");$("tMus").value=cfg.music||"built";$("tVol").value=cfg.vol??60;info();
   const sv=store.get(GK),played=sv&&Array.isArray(sv.teams)?sv.teams.filter(t=>t.score!==null).length:0;
   $("resumeRow").style.display=played?"flex":"none";if(played)$("bResume").textContent=`繼續上次的遊戲（${played}／${sv.teams.length} 隊已上台）`;
 }
 function readSetup(){
   const n=(id,lo,hi,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))};
   cfg.teams=$("tTeams").value;cfg.secs=n("tSecs",30,600,120);cfg.pass=parseInt($("tPass").value,10);
-  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.hint=+$("tHint").value;cfg.show=$("tAns").value;cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.tp=$("tTP").value;cfg.music=$("tMus").value;cfg.vol=+$("tVol").value;store.set(CK,cfg);
+  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.hint=+$("tHint").value;cfg.show=$("tAns").value;cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.ph=$("tPH").value;cfg.tp=$("tTP").value;cfg.music=$("tMus").value;cfg.vol=+$("tVol").value;store.set(CK,cfg);
 }
 function info(){
-  const tn=$("tTeams").value.split("\n").map(s=>s.trim()).filter(Boolean).length,c=split($("tP").value).length,need=tn*15;
-  $("poolInfo").textContent=`題庫共 ${c} 題（重複的會自動去掉）。各隊隨機出題、彼此不重複；`+(c<need?`以 ${tn} 隊來說建議至少 ${need} 題，不然後面的隊伍可能抽到別隊出過的題目。`:"數量足夠。");
+  const tn=$("tTeams").value.split("\n").map(s=>s.trim()).filter(Boolean).length,c=split($("tP").value).length,ch=split($("tPH").value).length,need=tn*8;
+  $("poolInfo").textContent=`簡單題 ${c} 題、難題 ${ch} 題（重複的會自動去掉）。各隊隨機出題、彼此不重複；`+(Math.min(c,ch)<need?`以 ${tn} 隊來說，兩個題庫建議各至少 ${need} 題，不然後面的隊伍可能抽到別隊出過的題目。`:"數量足夠。");
 }
 ["tTeams","tP"].forEach(id=>$(id).addEventListener("input",info));
-$("bReset").onclick=()=>{$("tP").value=split(DEF.p).join("\n");$("tTP").value=split(DEF.tp).join("\n");info()};
+$("bReset").onclick=()=>{$("tP").value=split(DEF.p).join("\n");$("tPH").value=split(DEF.ph).join("\n");$("tTP").value=split(DEF.tp).join("\n");info()};
 
 let actx=null,master=null,NB=null,curBus=null,pvBus=null,seqT=[];
-function unlockAudio(){if(ROLE==="pad"||ROLE==="remote")return;try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.8;master.connect(actx.destination);
+function unlockAudio(){if(ROLE==="pad"||ROLE==="remote"||ROLE==="guess")return;try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.8;master.connect(actx.destination);
   NB=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
   if(actx.resume)actx.resume()}catch(e){}bgmApply()}
 const on=()=>actx&&cfg.sound!==false;
@@ -552,14 +570,17 @@ $("tVol").oninput=()=>{cfg.vol=+$("tVol").value;store.set(CK,cfg);level()};
 $("mus").onclick=()=>{if(cfg.music==="off")cfg.music=cfg.lastMusic||"built";else{cfg.lastMusic=cfg.music;cfg.music="off"}$("tMus").value=cfg.music;store.set(CK,cfg);unlockAudio()};
 document.addEventListener("click",()=>unlockAudio(),{once:true,capture:true});
 
-function initPools(){const used=new Set(teams.flatMap(t=>t.seen||[]));pool=shuf(all().filter(w=>!used.has(w)))}
+function initPools(){const used=new Set(teams.flatMap(t=>t.seen||[]));pool=shuf(all().filter(w=>!used.has(w)));poolH=shuf(allH().filter(w=>!used.has(w)))}
 function drawTb(t){const tp=split(cfg.tp);if(!tp.length)return draw(t);const used=new Set(teams.flatMap(x=>x.seen||[]));
   let c=tp.filter(w=>!used.has(w));if(!c.length)c=tp.filter(w=>!t.seen.includes(w));if(!c.length)c=tp;
   const w=c[Math.floor(Math.random()*c.length)];t.seen.push(w);return w}
-function draw(t){let w=pool.pop();
-  if(w===undefined){pool=shuf(all().filter(x=>!t.seen.includes(x)));w=pool.pop()}
-  if(w===undefined){const a=all();w=a.length?a[Math.floor(Math.random()*a.length)]:"（題庫空了）"}
-  t.seen.push(w);return w}
+function popFrom(t,h){const src=h?allH:all;let w=h?poolH.pop():pool.pop();
+  if(w===undefined){const p=shuf(src().filter(x=>!t.seen.includes(x)));if(h)poolH=p;else pool=p;w=p.pop()}
+  if(w===undefined){const a=src();w=a.length?a[Math.floor(Math.random()*a.length)]:undefined}return w}
+/* difficulty: every two CORRECT answers hold one easy and one hard, in random order; PASS / time-up keeps the same difficulty */
+function draw(t){if(!t.lv){if(!t.bag||!t.bag.length)t.bag=Math.random()<.5?["e","h"]:["h","e"];t.lv=t.bag.shift()}
+  let h=t.lv==="h"&&allH().length>0,w=popFrom(t,h);if(w===undefined&&h){h=false;w=popFrom(t,false)}if(w===undefined)w="（題庫空了）";
+  if(G)G.lv=h?"h":"e";t.seen.push(w);return w}
 const saveGame=()=>{try{localStorage.setItem(GK,JSON.stringify({teams}))}catch(e){try{localStorage.setItem(GK,JSON.stringify({teams:teams.map(t=>Object.assign({},t,{log:(t.log||[]).map(l=>({w:l.w,r:l.r}))}))}))}catch(x){}}};
 function snap(){if(!MB.m.size)return null;try{const r=MB.cv.getBoundingClientRect(),a=MB.aspect||(r.height?r.width/r.height:4/3),W=320,H=Math.max(120,Math.min(400,Math.round(W/a)));
   const c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");x.fillStyle="#0a0810";x.fillRect(0,0,W,H);x.lineCap="round";x.lineJoin="round";x.lineWidth=Math.max(2.5,Math.min(W,H)/80);
@@ -635,7 +656,8 @@ function flash(big,small,kind,ms){const f=$("flash");f.className="flash on "+(ki
 
 async function startTurn(){
   const t=teams[cur],tb=!!tbQ;
-  G={tb,t,n:0,word:"",pass:tb?0:cfg.pass,score:0,log:[],end:0,last:0,lock:true,rvT:null,tm:null,t0:0,done:false,revealing:false,ev:null};
+  if(!tb){t.lv=null;t.bag=[]}
+  G={tb,t,n:0,lv:"",word:"",pass:tb?0:cfg.pass,score:0,log:[],end:0,last:0,lock:true,rvT:null,tm:null,t0:0,done:false,revealing:false,ev:null};
   $("pTeam").textContent=t.name+(tb?"（加賽）":"");$("pScore").textContent=tb?"—":"0";$("pPass").textContent=tb?"—":"0";$("bPass").style.display=tb?"none":"";
   $("board").classList.remove("slowmo");$("hud").classList.remove("shake","shake2");updPass();clearCv();show("play");
   if(tb)renderTime(cfg.tb);else startTimer(cfg.secs);
@@ -651,7 +673,7 @@ function nextPrompt(){const g=G;if(!g||g.done)return;g.word=g.tb?drawTb(g.t):dra
 function revealTexts(g){const e=$("reveal").querySelector(".eyes"),n=$("reveal").querySelector(".note"),w=$("rvW");
   if(flashMode()){e.textContent="猜題者面向台下，不准回頭！";n.textContent=`題目只亮 ${cfg.rev} 秒，台下的朋友一起記住！`;w.textContent=g.word}
   else if(ansPad()){e.textContent="畫圖者看 iPad 上的題目";n.textContent="猜題者看大螢幕，準備開始猜！";w.innerHTML=cfg.hint?`<span class="rvh">${hintHTML([...g.word].length)}</span>`:"？"}
-  else if(ROLE==="screen"){e.textContent="猜題者面向台下，不准回頭！";n.textContent="畫圖者轉身看大螢幕";w.textContent=g.word}
+  else if(ROLE==="screen"){e.textContent="猜題者背對大螢幕，看猜題平板！";n.textContent="畫圖者看 iPad 上的題目，台下的朋友一起看答案";w.textContent=g.word}
   else{e.textContent="猜題者請背對！";n.textContent="畫圖者看題目，平板轉向自己";w.textContent=g.word}}
 function reveal(cb){const g=G;g.lock=true;g.revealing=true;setBtns();
   revealTexts(g);$("reveal").classList.add("on");
@@ -659,11 +681,11 @@ function reveal(cb){const g=G;g.lock=true;g.revealing=true;setBtns();
   let n=cfg.rev;$("rvN").textContent=`${n} 秒後開始畫`;SFX.blip();clearInterval(g.rvT);
   g.rvT=setInterval(()=>{if(G!==g||g.done){clearInterval(g.rvT);return}n--;
     if(n>0){$("rvN").textContent=`${n} 秒後開始畫`;SFX.blip()}
-    else{clearInterval(g.rvT);$("reveal").classList.remove("on");g.lock=false;g.revealing=false;setBtns();SFX.go();flash("開始畫！",flashMode()?"猜題者轉身，看大螢幕猜！":ansPad()?"猜題者看大螢幕，開始猜！":"猜題者可以轉回來了","go");if(cb)cb()}},1000)}
+    else{clearInterval(g.rvT);$("reveal").classList.remove("on");g.lock=false;g.revealing=false;setBtns();SFX.go();flash("開始畫！",flashMode()?"猜題者轉身，看大螢幕猜！":ansPad()?"猜題者看大螢幕，開始猜！":ROLE==="screen"?"猜題者看猜題平板，開始猜！":"猜題者可以轉回來了","go");if(cb)cb()}},1000)}
 function later(fn){const g=G;g.lock=true;setBtns();setTimeout(()=>{if(G===g&&!g.done)fn()},ansPad()?1400:800)}
 function onOk(){const g=G;if(!g||g.lock||g.done)return;
   if(g.tb){const s=(Date.now()-g.t0)/1000;g.ev={k:"ok",n:++evN};coins();SFX.ok();endTurn({tbTime:s});return}
-  g.ev={k:"ok",n:++evN};g.log.push({w:g.word,r:"ok",img:snap()});g.score++;$("pScore").textContent=g.score;replay($("pScore"),"bump");coins();SFX.ok();
+  g.ev={k:"ok",n:++evN};g.log.push({w:g.word,r:"ok",img:snap()});g.score++;g.t.lv=null;$("pScore").textContent=g.score;replay($("pScore"),"bump");coins();SFX.ok();
   flash("答對！",flashMode()?`答案：${g.word} · 下一題，猜題者轉身！`:ansPad()?`答案：${g.word} · 換下一題`:"換下一題","",ansPad()?1400:800);later(nextPrompt)}
 function onPass(){const g=G;if(!g||g.lock||g.done||g.tb||g.pass===0)return;
   g.ev={k:"pass",n:++evN};g.log.push({w:g.word,r:"pass",img:snap()});if(g.pass>0)g.pass--;updPass();SFX.pass();
@@ -800,7 +822,7 @@ function actionsFor(id){const sec=$(id);if(!sec||id==="play")return[];
 function pub(){if(ROLE!=="screen"||!NET)return;clearTimeout(pub.t);pub.t=setTimeout(()=>{const on=document.querySelector(".scr.on"),scr=on?on.id:"";
   const st={scr,ts:Date.now(),actions:actionsFor(scr),board:teams.map(t=>({n:t.name,s:t.score})),cfg:{secs:cfg.secs,pass:cfg.pass,rev:cfg.rev,tb:cfg.tb,hint:cfg.hint?1:0,show:cfg.show||"flash",music:cfg.music==="off"?"off":"on",vol:cfg.vol??60}};
   if(scr==="ready"){st.count=CD;st.team=teams[cur]?teams[cur].name:""}
-  if(G&&scr==="play"){st.ans=ansPad()?"pad":"screen";st.len=cfg.hint?[...(G.word||"")].length:0;st.team=G.t.name;st.score=G.score;st.left=G.last;st.tb=G.tb;st.pass=G.pass;st.word=G.word||"";st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
+  if(G&&scr==="play"){st.ans=ansPad()?"pad":"screen";st.len=cfg.hint?[...(G.word||"")].length:0;st.team=G.t.name;st.score=G.score;st.left=G.last;st.tb=G.tb;st.pass=G.pass;st.word=G.word||"";st.lv=G.tb?"":G.lv;st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
   NET.set("state",JSON.parse(JSON.stringify(st)))},40)}
 function applyCfg(k,v){const n=(lo,hi)=>{const x=parseInt(v,10);return isNaN(x)?null:Math.max(lo,Math.min(hi,x))};let x;
   if(k==="secs"&&(x=n(30,600))!==null){cfg.secs=x;$("tSecs").value=x}else if(k==="rev"&&(x=n(1,10))!==null){cfg.rev=x;$("tRev").value=x}
@@ -821,18 +843,18 @@ const joinUrl=roleUrl;
 function renderConn(msg){if(msg!==undefined)connMsg=msg;document.querySelectorAll(".connbox").forEach(box=>{box.style.display="";
   if(screenBlocked){box.innerHTML=`<div class="conn mini"><div><div class="note">房間碼</div><div class="code anton out">${esc(ROOM)}</div><p class="note" style="color:#ffb3c0;font-size:16px">${esc(connMsg)}</p>
     <div class="row"><button class="pinkb newRoom">改用新房間</button></div></div></div>`;return}
-  const tip=connMsg||(qrShown?"用 iPad 和主持人手機的相機掃 QR code，或把下面的網址存成書籤／加入主畫面。兩台都連上後，這裡會自動收起來。":"配對碼已隱藏，台下看不到。沒有配對碼的人就算知道房間碼也連不進來。");
-  const urls=qrShown?`<div class="urls">${[["screen","主控台（筆電）"],["pad","畫板（iPad）"],["remote","遙控器（主持人手機）"]].map(([r,n])=>`<div class="url"><b>${n}</b><code>${esc(roleUrl(r))}</code><button class="ghost cpy" data-u="${esc(roleUrl(r))}">複製</button></div>`).join("")}</div>`:"";
+  const tip=connMsg||(qrShown?"用相機掃 QR code，或把下面的網址存成書籤／加入主畫面。建議先連猜題平板，畫板和遙控器都連上後，這裡會自動收起來。":"配對碼已隱藏，台下看不到。沒有配對碼的人就算知道房間碼也連不進來。");
+  const urls=qrShown?`<div class="urls">${[["screen","主控台（筆電）"],["pad","畫板（iPad）"],["guess","猜題平板"],["remote","遙控器（主持人手機）"]].map(([r,n])=>`<div class="url"><b>${n}</b><code>${esc(roleUrl(r))}</code><button class="ghost cpy" data-u="${esc(roleUrl(r))}">複製</button></div>`).join("")}</div>`:"";
   box.innerHTML=`<div class="conn ${qrShown?"":"mini"}"><div><div class="note">房間碼${qrShown?` · 配對碼 <b style="color:#fff;font-size:18px">${esc(ROOM)}-${esc(KEY)}</b>`:""}</div><div class="code anton out">${esc(ROOM)}</div><div class="chips"></div><p class="note">${esc(tip)}</p>
     <div class="row"><button class="${qrShown?"ghost":"pinkb"} qrT">${qrShown?"隱藏配對資訊":"顯示配對 QR code"}</button><button class="ghost rePair">更換配對碼</button></div></div>
-    ${qrShown?`<div class="qr"><div data-qr="pad"></div>畫板（iPad）</div><div class="qr"><div data-qr="remote"></div>遙控器（主持人手機）</div>`:""}</div>${urls}`;
+    ${qrShown?`<div class="qr"><div data-qr="pad"></div>畫板（iPad）</div><div class="qr"><div data-qr="guess"></div>猜題平板</div><div class="qr"><div data-qr="remote"></div>遙控器（主持人手機）</div>`:""}</div>${urls}`;
   box.querySelectorAll("[data-qr]").forEach(el=>{const u=roleUrl(el.dataset.qr);try{if(window.QRCode)new QRCode(el,{text:u,width:140,height:140,correctLevel:QRCode.CorrectLevel.M});else el.textContent=u}catch(e){el.textContent=u}})});
   renderChips()}
 const peersOf=r=>lastPeers[r]&&typeof lastPeers[r]==="object"?lastPeers[r]:{};
 const okN=r=>Object.values(peersOf(r)).filter(x=>x&&x.h===KH).length,badN=r=>Object.values(peersOf(r)).filter(x=>!(x&&x.h===KH)).length;
 function updChips(v){lastPeers=v||{};renderChips();pub()}
-function renderChips(){document.querySelectorAll(".chips").forEach(el=>{el.innerHTML=["pad","remote"].map(r=>{const n=okN(r),b=badN(r);
-    return`<span class="chip ${n?"on":""}">${r==="pad"?"畫板":"遙控器"} ${n?"已連線"+(n>1?` ×${n}`:""):"未連線"}${b?`（擋下 ${b} 台）`:""}</span>`}).join("")});
+function renderChips(){document.querySelectorAll(".chips").forEach(el=>{el.innerHTML=["pad","guess","remote"].map(r=>{const n=okN(r),b=badN(r);
+    return`<span class="chip ${n?"on":""}">${{pad:"畫板",guess:"猜題平板",remote:"遙控器"}[r]} ${n?"已連線"+(n>1?` ×${n}`:""):"未連線"}${b?`（擋下 ${b} 台）`:""}</span>`}).join("")});
   document.body.classList.toggle("fallback",ROLE==="screen"&&!!NET&&!okN("remote"));
   const lw=$("lobWarn");if(lw)lw.innerHTML=ROLE==="screen"&&NET?["pad","remote"].filter(r=>!okN(r)).map(r=>`<span class="chip">${r==="pad"?"畫板":"遙控器"} 未連線</span>`).join(""):"";
   if(qrShown&&okN("pad")&&okN("remote")){qrShown=false;connMsg="";renderConn()}}
@@ -864,7 +886,7 @@ function padFlash(k){const m={ok:["答對！","換下一題",""],pass:["PASS","�
 const WAIT={setup:"主控台設定中",lobby:"主持人正在選隊伍",ready:"準備開始！",turnEnd:"任務完成，請看大螢幕",final:"請看大螢幕公布結果"};
 function padState(st){st=st||{};if(st.word!==lastPadSt.word)setPen(0);lastPadSt=st;const play=st.scr==="play";
   $("padTeam").textContent=play?st.team:"等待中";$("padTime").textContent=play&&st.left!=null?fmt(st.left):"";$("padScore").textContent=play&&!st.tb?String(st.score??""):"";
-  const ap=st.ans==="pad",hb=$("padHint"),hn=play&&AUTH===true&&st.phase!=="reveal"&&st.phase!=="end"&&(ap?!!st.word:!!st.len);hb.classList.toggle("on",!!hn);
+  const ap=st.ans==="pad"||st.ans==="screen",hb=$("padHint"),hn=play&&AUTH===true&&st.phase!=="reveal"&&st.phase!=="end"&&(ap?!!st.word:!!st.len);hb.classList.toggle("on",!!hn);
   if(hn)hb.innerHTML=ap?`題目：<b>${esc(st.word)}</b>`:hintHTML(st.len);
   let t="",s="";if(AUTH===false){t="配對碼不對或已更換";s="請重新掃大螢幕上的 QR code（主控台按「顯示配對 QR code」）"}
   else if(!st.scr){t="等待主控台…";s="請確認大螢幕已開啟「大螢幕主控」"}else if(AUTH===null){t="等待主控台…";s="請確認大螢幕已開啟「大螢幕主控」"}
@@ -874,13 +896,28 @@ function padState(st){st=st||{};if(st.word!==lastPadSt.word)setPen(0);lastPadSt=
   padCan=AUTH===true&&play&&st.phase==="draw";$("padUndo").disabled=$("padClear").disabled=!padCan;
   if(st.ev){if(lastEv!==null&&st.ev.n!==lastEv)padFlash(st.ev.k);lastEv=st.ev.n}else if(lastEv===null)lastEv=0}
 
+/* ---------- guess tablet: the guessers see the drawing, clock and letter count, never the prompt ---------- */
+const GB=makeBoard($("gcv"));GB.aspect=4/3;GB.frame=true;let gLast={},gEv=null;
+function gFlash(k){const m={ok:["答對！","下一題來了"],pass:["PASS","換下一題"],up:["時間到！",""]}[k];if(!m)return;const f=$("gflash");
+  f.className="flash on "+(k==="ok"?"":k);f.innerHTML=`<span class="out">${m[0]}</span><small class="out">${m[1]}</small>`;clearTimeout(gFlash.t);gFlash.t=setTimeout(()=>f.classList.remove("on"),900);if(k==="ok")coins($("gBoard"))}
+function guessState(st){st=st||{};gLast=st;const play=st.scr==="play";
+  $("gTeam").textContent=play?(st.team||"")+(st.tb?"（加賽）":""):"等待中";$("gTime").textContent=play&&st.left!=null?fmt(st.left):"";$("gTime").classList.toggle("low",play&&st.left!=null&&st.left<=10);
+  $("gScore").textContent=play&&!st.tb?String(st.score??""):"";
+  const hn=play&&AUTH===true&&st.phase==="draw"&&!!st.len;$("gHint").classList.toggle("on",hn);if(hn)$("gHint").innerHTML=hintHTML(st.len);
+  let t="",s="";if(AUTH===false){t="配對碼不對或已更換";s="請重新掃大螢幕上的 QR code（主控台按「顯示配對 QR code」）"}
+  else if(!st.scr||AUTH===null){t="等待主控台…";s="請確認大螢幕已開啟「大螢幕主控」"}
+  else if(st.scr==="ready"&&st.count){t=String(st.count);s=(st.team||"")+" 準備！"}else if(!play){t="等待下一隊上台";s=WAIT[st.scr]||""}
+  else if(st.phase==="reveal"){t="畫畫的人正在看題目";s="題目出來就開始猜！不要回頭看大螢幕喔"}else if(st.phase==="end"){t="時間到！"}
+  $("gover").classList.toggle("on",!!t);$("goT").textContent=t;$("goS").textContent=s;
+  if(st.ev){if(gEv!==null&&st.ev.n!==gEv)gFlash(st.ev.k);gEv=st.ev.n}else if(gEv===null)gEv=0}
+
 /* ---------- remote (host phone) ---------- */
 let rmLast={},rmHold=0;
 let rmCfgOpen=false,rmCfgSig="";
 function sendCfg(k,v){if(!NET||AUTH!==true)return;NET.push("cmd",{a:"cfg",k,v,ts:Date.now(),h:KH})}
 const CFGS=[["secs","每隊秒數","stp",30,600,10,v=>fmt(v)],["pass","PASS 次數","sel",[["-1","不限"],["0","不能 PASS"],["1","1 次"],["2","2 次"],["3","3 次"],["5","5 次"]]],
   ["rev","揭題秒數","stp",1,10,1,v=>v+" 秒"],["tb","加賽秒數","stp",5,60,5,v=>v+" 秒"],["hint","字數提示","sel",[["1","顯示"],["0","不顯示"]]],
-  ["show","題目顯示","sel",[["flash","揭題亮 3 秒"],["pad","只在 iPad"],["screen","大螢幕一直顯示"]]],["music","背景音樂","sel",[["on","開"],["off","關"]]],["vol","音樂音量","stp",0,100,10,v=>v+"%"]];
+  ["show","題目顯示","sel",[["flash","揭題亮 3 秒"],["pad","只在 iPad"],["screen","大螢幕整場顯示"]]],["music","背景音樂","sel",[["on","開"],["off","關"]]],["vol","音樂音量","stp",0,100,10,v=>v+"%"]];
 function renderRmCfg(){const c=(rmLast&&rmLast.cfg)||null,box=$("rmCfg");box.style.display=rmCfgOpen?"":"none";$("rmGear").textContent=rmCfgOpen?"收起設定":"⚙ 遊戲設定與音量";
   if(!rmCfgOpen)return;if(!c){box.innerHTML="<p class='note'>等待主控台…</p>";rmCfgSig="";return}const sig=JSON.stringify(c);if(sig===rmCfgSig)return;rmCfgSig=sig;
   box.innerHTML=`<p class="note" style="margin:0">改了會馬上同步到主控台；秒數類的設定從下一隊開始生效。</p>`+CFGS.map(([k,n,t,a,b,st,f])=>{const v=c[k];
@@ -895,7 +932,7 @@ function remoteState(st){st=st||{};rmLast=st;if(AUTH!==true){$("rmPlay").style.d
   const play=st.scr==="play",hold=Date.now()<rmHold;
   $("rmTeam").textContent=play||st.scr==="ready"?(st.team||""):(st.scr?"等待中":"等待主控台…");$("rmTime").textContent=play&&st.left!=null?fmt(st.left):"";$("rmScore").textContent=play?(st.tb?"加賽":(st.score??0)+" 題"):"";
   $("rmPlay").style.display=play?"":"none";$("rmActs").style.display=play?"none":"";
-  if(play){$("rmWord").textContent=st.word||"";const can=st.phase==="draw"&&!hold;$("rmOk").disabled=!can;$("rmPass").disabled=!can||st.tb||st.pass===0;
+  if(play){$("rmWord").textContent=st.word||"";$("rmLabel").textContent="答案（只有你看得到）"+(st.lv==="h"?" · 難題":st.lv==="e"?" · 簡單題":"");const can=st.phase==="draw"&&!hold;$("rmOk").disabled=!can;$("rmPass").disabled=!can||st.tb||st.pass===0;
     $("rmPass").style.display=st.tb?"none":"";$("rmPass").textContent=st.pass>0?`PASS（剩 ${st.pass}）`:"PASS";
     $("rmHint").textContent=st.phase==="reveal"?"揭題中，題目消失後才能按":st.phase==="end"?"時間到！":""}
   else{const a=st.actions||[],hint=!st.scr?"請在筆電上開啟「大螢幕主控」":st.scr==="setup"?"請在主控台按「開始任務」":st.scr==="ready"?"倒數中…":"";
@@ -927,26 +964,28 @@ async function start(role){ROLE=role;document.body.dataset.role=role;
   if(!/^\d{4}$/.test(ROOM)){show("role");return}
   show(role);NET=await getNet(ROOM);if(!NET){netBar(false,"無法連上同步服務，請確認網路");return}
   KH=KEY?H(KEY):"";NET.onConn(ok=>netBar(ok));NET.presence(`peers/${role}/${CID}`,{h:KH||"none"});
-  NET.onValue("meta",m=>{AUTH=!KH?false:m&&m.kh?m.kh===KH:null;if(role==="pad")padState(lastPadSt);else remoteState(rmLast)});
+  NET.onValue("meta",m=>{AUTH=!KH?false:m&&m.kh?m.kh===KH:null;if(role==="pad")padState(lastPadSt);else if(role==="guess")guessState(gLast);else remoteState(rmLast)});
   document.addEventListener("click",()=>{try{if(navigator.wakeLock&&!wake)navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})}catch(e){}},{capture:true});
   if(role==="pad"){NET.onValue("state",padState);NET.onChild("strokes",{add:(k,v)=>{if(!own.has(k)){PB.put(k,withCol(k,unchunk(v)));PB.soon()}},chg:(k,v)=>{if(!own.has(k)){PB.put(k,withCol(k,unchunk(v)));PB.soon()}},rem:k=>{PB.del(k);own.delete(k);PB.soon()}});padFit()}
+  else if(role==="guess"){NET.onValue("state",guessState);NET.onValue("aspect",v=>{GB.aspect=+v||4/3;GB.redraw()});
+    const put=(k,v)=>{if(!KH||!k.startsWith(KH+"~"))return;GB.put(k,withCol(k,unchunk(v)));GB.soon()};NET.onChild("strokes",{add:put,chg:put,rem:k=>{GB.del(k);GB.soon()}});GB.fit()}
   else NET.onValue("state",remoteState)}
 let joinRole="";
 document.querySelectorAll(".rolec").forEach(b=>b.onclick=()=>{const r=b.dataset.role;
-  if(r==="pad"||r==="remote"){joinRole=r;$("joinBox").style.display="";$("joinT").textContent=r==="pad"?"加入成為畫板":"加入成為遙控器";$("joinErr").textContent="";$("joinCode").focus()}else start(r)});
+  if(r==="pad"||r==="remote"||r==="guess"){joinRole=r;$("joinBox").style.display="";$("joinT").textContent={pad:"加入成為畫板",remote:"加入成為遙控器",guess:"加入成為猜題平板"}[r];$("joinErr").textContent="";$("joinCode").focus()}else start(r)});
 $("bJoin").onclick=()=>{const m=$("joinCode").value.toUpperCase().replace(/\s/g,"").match(/^(\d{4})-?([A-Z0-9]{4,8})$/);if(!m){$("joinErr").textContent="請輸入配對碼，例如 7675-GT8K";return}
   ROOM=m[1];KEY=m[2];try{history.replaceState(null,"",location.pathname+`?role=${joinRole}&room=${ROOM}&key=${KEY}`+(LOCALNET?"&net=local":""))}catch(e){}start(joinRole)};
 $("joinCode").addEventListener("keydown",e=>{if(e.key==="Enter")$("bJoin").click()});
 $("bRole").onclick=()=>{location.href=location.pathname+(LOCALNET?"?net=local":"")};
 
-const ro=new ResizeObserver(()=>{if($("play").classList.contains("on"))fit();if($("pad").classList.contains("on"))padFit()});ro.observe($("board"));ro.observe($("padBoard"));
+const ro=new ResizeObserver(()=>{if($("play").classList.contains("on"))fit();if($("pad").classList.contains("on"))padFit();if($("guess").classList.contains("on"))GB.fit()});ro.observe($("board"));ro.observe($("padBoard"));ro.observe($("gBoard"));
 document.addEventListener("gesturestart",e=>e.preventDefault());
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 document.addEventListener("keydown",e=>{if(!$("play").classList.contains("on")||e.repeat)return;const k=e.key.toLowerCase();
   if(k==="enter"||k===" "){e.preventDefault();onOk()}else if(k==="p")onPass();else if(k==="z")$("bUndo").click();else if(k==="c")$("bClear").click()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&G&&!G.done&&navigator.wakeLock){navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})}});
 
-{const r=QS.get("role");if(["solo","screen","pad","remote"].includes(r))start(r);else show("role")}
+{const r=QS.get("role");if(["solo","screen","pad","remote","guess"].includes(r))start(r);else show("role")}
 }
 </script>
 </body>
