@@ -261,6 +261,9 @@ body[data-role=screen].fallback #bOk{display:block}body[data-role=screen].fallba
 body[data-role=screen].fallback .stats b{font-size:clamp(44px,4vw,72px)}
 .rail{overflow-y:auto;min-height:0}
 #bOk{min-height:120px;font-size:34px}
+.tbBtns{display:none;flex-direction:column;gap:10px}.tbBtns button{min-height:64px;font-size:22px}
+#play.tbm #bOk{display:none!important}
+body:not([data-role=screen]) #tbBtns.on,body[data-role=screen].fallback #tbBtns.on,#rmTb.on{display:flex}
 #bPass{min-height:64px;font-size:20px}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 @media (max-width:760px),(orientation:portrait){#play.on{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto}.rail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.hud .tm{font-size:44px}#bOk{min-height:70px;font-size:24px}.rail .note{display:none}}
@@ -280,6 +283,7 @@ body[data-role=screen].fallback .stats b{font-size:clamp(44px,4vw,72px)}
     <div class="qno" id="pNo"></div>
     <p class="note fbNote">遙控器未連線，可以直接在這台筆電操作</p>
     <button class="ok" id="bOk">答對 ✓</button>
+    <div id="tbBtns" class="tbBtns"></div>
     <button class="ghost" id="bPass">PASS</button>
     <div class="pal soloPal" aria-label="畫筆顏色"></div>
     <div class="tools"><button class="ghost" id="bUndo">復原一筆</button><button class="ghost" id="bClear">清除畫面</button></div>
@@ -399,7 +403,7 @@ figure.gal.ok figcaption em{background:#163d27;color:#9ee6bd}figure.gal.miss fig
     <div id="rmLabel">答案（只有你看得到）</div>
     <div id="rmWord" class="out"></div>
     <div id="rmHint"></div>
-    <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px"><button class="ok" id="rmOk">答對 ✓</button><button class="ghost" id="rmPass">PASS</button><button class="ghost" id="rmAbort" style="min-height:52px;font-size:16px;margin-top:10px">中止這回合</button></div>
+    <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px"><div id="rmTb" class="tbBtns"></div><button class="ok" id="rmOk">答對 ✓</button><button class="ghost" id="rmPass">PASS</button><button class="ghost" id="rmAbort" style="min-height:52px;font-size:16px;margin-top:10px">中止這回合</button></div>
   </div>
   <div id="rmActs"></div>
   <button class="ghost" id="rmGear" style="margin-top:auto">⚙ 遊戲設定與音量</button>
@@ -612,6 +616,7 @@ function renderLobby(){
    <button class="${t.score===null?"gold":"ghost"}" data-i="${i}">${t.score===null?"上台出任務":"重玩這隊"}</button></div>`).join("");
   $("bFinal").disabled=!teams.some(t=>t.score!==null);$("bFinal").textContent="公布結果";finalArm=0;
 }
+$("tbBtns").addEventListener("click",e=>{const b=e.target.closest("button[data-tbi]");if(b&&!b.disabled)onTbWin(+b.dataset.tbi)});
 $("teamList").addEventListener("click",e=>{const b=e.target.closest("button[data-i]");if(!b)return;tbQ=null;cur=+b.dataset.i;openReady()});
 $("bBack").onclick=()=>{fillSetup();show("setup")};
 $("bFinal").onclick=()=>{const left=teams.filter(t=>t.score===null).length;
@@ -620,8 +625,8 @@ $("bFinal").onclick=()=>{const left=teams.filter(t=>t.score===null).length;
 
 function openReady(){
   const t=teams[cur];
-  $("rTag").textContent=tbQ?`同分加賽 · 第 ${tbQ.round+1} 輪`:"下一隊出任務";$("rName").textContent=t.name;
-  $("rRule").textContent=tbQ?`只有一題，題目從簡單的加賽題庫抽，揭題後限時 ${cfg.tb} 秒，答對越快越好。`:
+  $("rTag").textContent=tbQ?`同分加賽 · 第 ${tbQ.round+1} 輪`:"下一隊出任務";$("rName").textContent=tbQ?tbQ.list.map(i=>teams[i].name).join(" vs "):t.name;
+  $("rRule").textContent=tbQ?`主持人當畫家，只畫一題（從簡單的加賽題庫抽），限時 ${cfg.tb} 秒，各隊同時搶答，最先答對的隊伍獲勝；沒人答對就再抽一題。`:
     `限時 ${fmt(cfg.secs)}，${passTxt()}。`+(flashMode()?`題目在大螢幕亮 ${cfg.rev} 秒時，猜題者面向台下；題目消失後轉身看大螢幕猜。`:ansPad()?"題目只出現在畫圖者的 iPad，猜題者和台下一起看大螢幕猜，不用轉身。":"大螢幕整場顯示題目給台下，猜題者背對大螢幕、看猜題平板猜。")+"答對或 PASS 都要換下一位畫。";
   $("count").style.display="none";$("rBtns").style.display="flex";show("ready");
 }
@@ -634,7 +639,9 @@ $("bGo").onclick=()=>{if(CD||G)return;
     if(CD>0){c.textContent=CD;replay(c,"go");SFX.blip();pub()}else{clearInterval(iv);c.classList.remove("go");startTurn()}},1000);
 };
 
-function setBtns(){const l=!G||G.lock;if(G&&!G.tb){$("pPass").textContent=G.log.filter(x=>x.r==="pass").length;$("pNo").textContent=G.n?`第 ${G.n} 題`:""}else $("pNo").textContent=G&&G.tb?"同分加賽":"";["bOk","bUndo","bClear"].forEach(id=>$(id).disabled=l);$("bPass").disabled=l||!G||G.tb||G.pass===0;
+function setBtns(){const l=!G||G.lock;
+  {const tbm=!!(G&&G.tb&&tbQ);$("play").classList.toggle("tbm",tbm);const tbb=$("tbBtns");tbb.classList.toggle("on",tbm);
+   const html=tbm?tbQ.list.map((i,k)=>`<button class="ok" data-tbi="${i}" ${l?"disabled":""}>${esc(teams[i].name)} 搶答成功 ✓<small style="display:block;font-size:13px;opacity:.7">鍵盤 ${k+1}</small></button>`).join(""):"";if(tbb.innerHTML!==html)tbb.innerHTML=html}if(G&&!G.tb){$("pPass").textContent=G.log.filter(x=>x.r==="pass").length;$("pNo").textContent=G.n?`第 ${G.n} 題`:""}else $("pNo").textContent=G&&G.tb?"同分加賽":"";["bOk","bUndo","bClear"].forEach(id=>$(id).disabled=l);$("bPass").disabled=l||!G||G.tb||G.pass===0;
   const a=$("ans"),showA=ROLE==="screen"&&!ansPad()&&G&&!G.revealing&&!G.done&&!!G.word;a.classList.toggle("on",!!showA);if(showA)a.innerHTML=`<small>答案（台下看）</small>${esc(G.word)}`;
   const h=$("hint"),showH=(ROLE==="solo"||ansPad())&&cfg.hint&&G&&!G.revealing&&!G.done&&!!G.word;h.classList.toggle("on",!!showH);if(showH)h.innerHTML=hintHTML([...G.word].length);pub()}
 const ansPad=()=>ROLE==="screen"&&cfg.show!=="screen",flashMode=()=>ROLE==="screen"&&(cfg.show||"flash")==="flash";
@@ -658,8 +665,8 @@ function flash(big,small,kind,ms){const f=$("flash");f.className="flash on "+(ki
 async function startTurn(){
   const t=teams[cur],tb=!!tbQ;
   if(!tb){t.lv=null;t.bag=[]}
-  G={tb,t,n:0,lv:"",word:"",pass:tb?0:cfg.pass,score:0,log:[],end:0,last:0,lock:true,rvT:null,tm:null,t0:0,done:false,revealing:false,ev:null};
-  $("pTeam").textContent=t.name+(tb?"（加賽）":"");$("pScore").textContent=tb?"—":"0";$("pPass").textContent=tb?"—":"0";$("bPass").style.display=tb?"none":"";
+  G={tb,t,label:tb?tbQ.list.map(i=>teams[i].name).join(" vs "):t.name,n:0,lv:"",word:"",pass:tb?0:cfg.pass,score:0,log:[],end:0,last:0,lock:true,rvT:null,tm:null,t0:0,done:false,revealing:false,ev:null};
+  $("pTeam").textContent=tb?G.label+"（搶答）":t.name;$("pScore").textContent=tb?"—":"0";$("pPass").textContent=tb?"—":"0";$("bPass").style.display=tb?"none":"";
   $("board").classList.remove("slowmo");$("hud").classList.remove("shake","shake2");updPass();clearCv();show("play");
   if(tb)renderTime(cfg.tb);else startTimer(cfg.secs);
   nextPrompt();
@@ -685,9 +692,11 @@ function reveal(cb){const g=G;g.lock=true;g.revealing=true;setBtns();
     else{clearInterval(g.rvT);$("reveal").classList.remove("on");g.lock=false;g.revealing=false;setBtns();SFX.go();flash("開始畫！",flashMode()?"猜題者轉身，看大螢幕猜！":ansPad()?"猜題者看大螢幕，開始猜！":ROLE==="screen"?"猜題者看猜題平板，開始猜！":"猜題者可以轉回來了","go");if(cb)cb()}},1000)}
 function later(fn){const g=G;g.lock=true;setBtns();setTimeout(()=>{if(G===g&&!g.done)fn()},ansPad()?1400:800)}
 function onOk(){const g=G;if(!g||g.lock||g.done)return;
-  if(g.tb){const s=(Date.now()-g.t0)/1000;g.ev={k:"ok",n:++evN};coins();SFX.ok();endTurn({tbTime:s});return}
+  if(g.tb){if(tbQ&&tbQ.list.length===1)onTbWin(tbQ.list[0]);return}
   g.ev={k:"ok",n:++evN};g.log.push({w:g.word,r:"ok",img:snap()});g.score++;g.t.lv=null;$("pScore").textContent=g.score;replay($("pScore"),"bump");coins();SFX.ok();
   flash("答對！",flashMode()?`答案：${g.word} · 下一題，猜題者轉身！`:ansPad()?`答案：${g.word} · 換下一題`:"換下一題","",ansPad()?1400:800);later(nextPrompt)}
+function onTbWin(i){const g=G;if(!g||!g.tb||g.lock||g.done||!tbQ||!tbQ.list.includes(i))return;
+  const s=(Date.now()-g.t0)/1000;g.ev={k:"ok",n:++evN};coins();SFX.ok();endTurn({tbWin:i,tbTime:s})}
 function onPass(){const g=G;if(!g||g.lock||g.done||g.tb||g.pass===0)return;
   g.ev={k:"pass",n:++evN};g.log.push({w:g.word,r:"pass",img:snap()});if(g.pass>0)g.pass--;updPass();SFX.pass();
   flash("PASS",flashMode()?`答案是：${g.word} · 下一題，猜題者轉身！`:ansPad()?`答案是：${g.word} · 換下一題`:"換下一題","pass",ansPad()?1400:800);later(nextPrompt)}
@@ -699,17 +708,20 @@ $("bAbort").onclick=()=>{const b=$("bAbort");if(Date.now()-abortArm<3000){abortA
 function endTurn(o){const g=G;if(!g||g.done)return;g.done=true;g.lock=true;g.revealing=false;if(!(g.ev&&g.ev.k==="ok"&&o.tbTime!=null))g.ev={k:"up",n:++evN};setBtns();clearInterval(g.tm);clearInterval(g.rvT);
   $("reveal").classList.remove("on");try{if(wake)wake.release()}catch(e){}wake=null;
   const t=g.t;
-  if(g.tb){t.tbs[tbQ.round]=o.tbTime!=null?Math.round(o.tbTime*10)/10:-1;
-    if(o.tbTime!=null)flash("答對！",`${t.tbs[tbQ.round].toFixed(1)} 秒`+(ansPad()?` · ${g.word}`:""),"",1400);else{SFX.timeup();$("board").classList.add("slowmo");flash("時間到！",ansPad()?`答案是：${g.word}`:"這題沒有答對","up",1400)}}
+  if(g.tb){const r=tbQ.round,s=o.tbWin!=null&&o.tbTime!=null?Math.max(0.1,Math.round(o.tbTime*10)/10):-1;
+    tbQ.list.forEach(i=>{teams[i].tbs[r]=i===o.tbWin&&s>0?s:-1});
+    if(s>0)flash(`${teams[o.tbWin].name} 搶答成功！`,`${s.toFixed(1)} 秒`+(ansPad()?` · 答案：${g.word}`:""),"",1600);
+    else{SFX.timeup();$("board").classList.add("slowmo");flash("時間到！沒人答對",ansPad()?`答案是：${g.word}`:"","up",1600)}}
   else{const last=g.log[g.log.length-1];if(g.word&&(!last||last.w!==g.word))g.log.push({w:g.word,r:"miss",img:snap()});
     t.score=g.score;t.log=g.log;SFX.timeup();$("board").classList.add("slowmo");flash(o.abort?"任務中止":"時間到！",ansPad()&&g.word?`最後一題：${g.word}`:"","up",1400)}
   saveGame();setTimeout(()=>{if(G!==g)return;G=null;showEnd(t,g.tb)},1500)}
 
 function showEnd(t,tb){
   $("eName").textContent=t.name;
-  if(tb){const v=t.tbs[tbQ.round];$("eHead").textContent=v<0?"TIME'S UP":"MISSION PASSED";$("eScore").textContent=v<0?"✗":v.toFixed(1)+"s";
-    $("eLabel").textContent=v<0?"加賽沒有答對":"加賽答對花費的秒數";$("eLog").innerHTML="";
-    tbQ.i++;$("bEnd").textContent=tbQ.i<tbQ.list.length?`下一隊加賽：${teams[tbQ.list[tbQ.i]].name}`:"看加賽結果";if(v>=0)SFX.passed()}
+  if(tb){const r=tbQ.round,w=tbQ.list.find(i=>teams[i].tbs[r]>0);$("eName").textContent=tbQ.list.map(i=>teams[i].name).join(" vs ");$("eLog").innerHTML="";
+    if(w!=null){$("eHead").textContent="MISSION PASSED";$("eScore").textContent=teams[w].tbs[r].toFixed(1)+"s";$("eLabel").textContent=`${teams[w].name} 搶答成功`;SFX.passed()}
+    else{$("eHead").textContent="TIME'S UP";$("eScore").textContent="✗";$("eLabel").textContent="沒人答對，要再抽一題"}
+    tbQ.i=tbQ.list.length;$("bEnd").textContent="看加賽結果"}
   else{$("eHead").textContent="MISSION PASSED";$("eScore").textContent="0";$("eLabel").textContent=`答對 ${t.score} 題`;
     const drawn=t.log.filter(l=>l.img);
     const rest=t.log.filter(l=>!l.img);
@@ -730,11 +742,11 @@ function showFinal(){const R=resolve();if(!R){renderLobby();show("lobby");return
   if(R.winner){$("fTitle").innerHTML=`<span class="slant anton">MISSION PASSED</span><small class="slant">${esc(R.winner.name)} 獲勝！</small>`;
     $("fSub").textContent=`答對 ${R.top} 題，獎金 NT$3,000 由隊員平分。`;$("bTb").style.display="none";SFX.fanfare()}
   else{$("fTitle").innerHTML=`<span class="slant">同分！進入加賽</span>`;
-    $("fSub").textContent=`${R.c.map(t=>t.name).join("、")} 同為 ${R.top} 題。`+(R.failed?"上一輪沒有分出勝負，再加賽一輪。":"")+`每隊一題、限時 ${cfg.tb} 秒，最快答對的隊伍獲勝。`;
+    $("fSub").textContent=`${R.c.map(t=>t.name).join("、")} 同為 ${R.top} 題。`+(R.failed?"上一輪沒有分出勝負，再加賽一輪。":"")+`主持人作畫、各隊同時搶答，限時 ${cfg.tb} 秒，最先答對的隊伍獲勝。`;
     $("bTb").style.display="";$("bTb").onclick=()=>{tbQ={round:R.k,list:R.c.map(t=>teams.indexOf(t)),i:0};cur=tbQ.list[0];openReady()}}
   const r=teams.filter(t=>t.score!==null).slice().sort(cmp);let rk=0;
   $("rank").innerHTML=r.map((t,i)=>{if(i===0||cmp(r[i-1],t)!==0)rk=i+1;const first=R.winner===t;
-    const tbt=t.tbs.length?`<small>加賽：${t.tbs.map(v=>v<0?"未答對":v.toFixed(1)+" 秒").join(" → ")}</small>`:"";
+    const tbt=t.tbs.length?`<small>加賽：${t.tbs.map(v=>v<0?"沒搶到":v.toFixed(1)+" 秒搶答成功").join(" → ")}</small>`:"";
     return`<div class="rk ${first?"first":""}" style="--i:${i}"><div class="n anton">${rk}</div><div><b>${esc(t.name)}</b>${tbt}</div><div class="s anton">${t.score}</div></div>`}).join("");
   const all=[];teams.forEach(t=>(t.log||[]).forEach(l=>{if(l.img)all.push([l,t.name])}));
   $("fGal").innerHTML=all.length?`<h2 class="out">今晚名畫</h2><div class="galGrid">${all.map(([l,n],i)=>galCard(l,i,n)).join("")}</div>`:"";
@@ -823,7 +835,7 @@ function actionsFor(id){const sec=$(id);if(!sec||id==="play")return[];
 function pub(){if(ROLE!=="screen"||!NET)return;clearTimeout(pub.t);pub.t=setTimeout(()=>{const on=document.querySelector(".scr.on"),scr=on?on.id:"";
   const st={scr,ts:Date.now(),actions:actionsFor(scr),board:teams.map(t=>({n:t.name,s:t.score})),cfg:{secs:cfg.secs,pass:cfg.pass,rev:cfg.rev,tb:cfg.tb,hint:cfg.hint?1:0,show:cfg.show||"flash",music:cfg.music==="off"?"off":"on",vol:cfg.vol??60}};
   if(scr==="ready"){st.count=CD;st.team=teams[cur]?teams[cur].name:""}
-  if(G&&scr==="play"){st.ans=ansPad()?"pad":"screen";st.len=cfg.hint?[...(G.word||"")].length:0;st.team=G.t.name;st.score=G.score;st.left=G.last;st.tb=G.tb;st.pass=G.pass;st.word=G.word||"";st.lv=G.tb?"":G.lv;st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
+  if(G&&scr==="play"){st.ans=ansPad()?"pad":"screen";st.len=cfg.hint?[...(G.word||"")].length:0;st.team=G.label||G.t.name;if(G.tb&&tbQ)st.tbt=tbQ.list.map(i=>({i,n:teams[i].name}));st.score=G.score;st.left=G.last;st.tb=G.tb;st.pass=G.pass;st.word=G.word||"";st.lv=G.tb?"":G.lv;st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
   NET.set("state",JSON.parse(JSON.stringify(st)))},40)}
 function applyCfg(k,v){const n=(lo,hi)=>{const x=parseInt(v,10);return isNaN(x)?null:Math.max(lo,Math.min(hi,x))};let x;
   if(k==="secs"&&(x=n(30,600))!==null){cfg.secs=x;$("tSecs").value=x}else if(k==="rev"&&(x=n(1,10))!==null){cfg.rev=x;$("tRev").value=x}
@@ -835,7 +847,7 @@ function applyCfg(k,v){const n=(lo,hi)=>{const x=parseInt(v,10);return isNaN(x)?
 function handleCmd(v){if(!v||typeof v!=="object"||(v.ts&&v.ts<BOOT-30000)||!KH||v.h!==KH)return;
   if(v.a==="cfg"){applyCfg(v.k,v.v);return}
   if(v.a==="abort"){if(G&&!G.done)endTurn({timeUp:true,abort:true});return}
-  if(v.a==="ok")onOk();else if(v.a==="pass")onPass();
+  if(v.a==="ok")onOk();else if(v.a==="pass")onPass();else if(v.a==="tbwin")onTbWin(parseInt(v.i,10));
   else if(v.a==="act"&&typeof v.id==="string"){const b=v.id.startsWith("team:")?document.querySelector(`#teamList button[data-i="${parseInt(v.id.slice(5),10)}"]`):document.getElementById(v.id);
     const sec=b&&b.closest(".scr");if(b&&sec&&sec.classList.contains("on")&&!b.disabled&&b.offsetParent!==null&&!NOACT.has(b.id)){if(b.id==="bStart")startArm=Date.now();b.click()}}}
 let qrShown=false,connMsg="",lastPeers={},screenBlocked=false;
@@ -933,7 +945,9 @@ function remoteState(st){st=st||{};rmLast=st;if(AUTH!==true){$("rmPlay").style.d
   const play=st.scr==="play",hold=Date.now()<rmHold;
   $("rmTeam").textContent=play||st.scr==="ready"?(st.team||""):(st.scr?"等待中":"等待主控台…");$("rmTime").textContent=play&&st.left!=null?fmt(st.left):"";$("rmScore").textContent=play?(st.tb?"加賽":(st.score??0)+" 題"):"";
   $("rmPlay").style.display=play?"":"none";$("rmActs").style.display=play?"none":"";
-  if(play){$("rmWord").textContent=st.word||"";$("rmLabel").textContent="答案（只有你看得到）"+(st.lv==="h"?" · 難題":st.lv==="e"?" · 簡單題":"");const can=st.phase==="draw"&&!hold;$("rmOk").disabled=!can;$("rmPass").disabled=!can||st.tb||st.pass===0;
+  if(play){$("rmWord").textContent=st.word||"";$("rmLabel").textContent="答案（只有你看得到）"+(st.lv==="h"?" · 難題":st.lv==="e"?" · 簡單題":"");const can=st.phase==="draw"&&!hold;$("rmOk").disabled=!can;
+    {const tbm=!!st.tb&&Array.isArray(st.tbt)&&st.tbt.length>0,rt=$("rmTb");rt.classList.toggle("on",tbm);$("rmOk").style.display=tbm?"none":"";
+     const html=tbm?st.tbt.map(x=>`<button class="ok" data-tbi="${+x.i}" ${can?"":"disabled"}>${esc(x.n)} 搶答成功 ✓</button>`).join(""):"";if(rt.innerHTML!==html)rt.innerHTML=html}$("rmPass").disabled=!can||st.tb||st.pass===0;
     $("rmPass").style.display=st.tb?"none":"";$("rmPass").textContent=st.pass>0?`PASS（剩 ${st.pass}）`:"PASS";
     $("rmHint").textContent=st.phase==="reveal"?"揭題中，題目消失後才能按":st.phase==="end"?"時間到！":""}
   else{const a=st.actions||[],hint=!st.scr?"請在筆電上開啟「大螢幕主控」":st.scr==="setup"?"請在主控台按「開始任務」":st.scr==="ready"?"倒數中…":"";
@@ -944,7 +958,7 @@ function remoteState(st){st=st||{};rmLast=st;if(AUTH!==true){$("rmPlay").style.d
   renderRmCfg()}
 let abArm=0;$("rmAbort").onclick=()=>{const b=$("rmAbort");if(Date.now()-abArm>4000){abArm=Date.now();b.textContent="再按一次確定中止（這隊分數照目前計算）";b.classList.add("pinkb");
   setTimeout(()=>{b.textContent="中止這回合";b.classList.remove("pinkb")},4000);return}abArm=0;b.textContent="中止這回合";b.classList.remove("pinkb");send({a:"abort"})};
-$("rmOk").onclick=()=>send({a:"ok"});$("rmPass").onclick=()=>send({a:"pass"});
+$("rmOk").onclick=()=>send({a:"ok"});$("rmTb").addEventListener("click",e=>{const b=e.target.closest("button[data-tbi]");if(b&&!b.disabled)send({a:"tbwin",i:+b.dataset.tbi})});$("rmPass").onclick=()=>send({a:"pass"});
 const RMCONF={bBack:"再按一次：回到設定",bNew:"再按一次：回到設定",bStart:"再按一次：開始新遊戲（會清除分數）"};let rmArm={id:"",t:0};
 $("rmActs").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const id=b.dataset.act;
   if(RMCONF[id]&&!(rmArm.id===id&&Date.now()-rmArm.t<4000)){rmArm={id,t:Date.now()};b.textContent=RMCONF[id];b.classList.add("pinkb");setTimeout(()=>{if(rmArm.id===id){rmArm={id:"",t:0};remoteState(rmLast)}},4000);return}
@@ -983,6 +997,7 @@ const ro=new ResizeObserver(()=>{if($("play").classList.contains("on"))fit();if(
 document.addEventListener("gesturestart",e=>e.preventDefault());
 document.addEventListener("dblclick",e=>e.preventDefault(),{passive:false});
 document.addEventListener("keydown",e=>{if(!$("play").classList.contains("on")||e.repeat)return;const k=e.key.toLowerCase();
+  if(G&&G.tb&&tbQ&&/^[1-9]$/.test(k)){const i=tbQ.list[+k-1];if(i!=null)onTbWin(i);return}
   if(k==="enter"||k===" "){e.preventDefault();onOk()}else if(k==="p")onPass();else if(k==="z")$("bUndo").click();else if(k==="c")$("bClear").click()});
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"&&G&&!G.done&&navigator.wakeLock){navigator.wakeLock.request("screen").then(w=>{wake=w}).catch(()=>{})}});
 
