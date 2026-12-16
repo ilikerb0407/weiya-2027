@@ -181,7 +181,8 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
     <textarea id="tTP" style="min-height:90px"></textarea>
   </div>
   <p class="note" id="poolInfo"></p>
-  <div class="row"><button class="gold" id="bStart">開始任務</button><button class="ghost" id="bReset">恢復預設題庫</button><button class="ghost" id="bRole">切換裝置角色</button></div>
+  <div class="row"><button class="gold" id="bStart">開始任務</button><button class="ghost" id="bReset">恢復預設題庫</button><button class="ghost" id="bRecent">清除出題紀錄</button><button class="ghost" id="bRole">切換裝置角色</button></div>
+  <p class="note" id="verNote"></p>
 </section>
 
 <style>
@@ -411,6 +412,7 @@ figure.gal.ok figcaption em{background:#163d27;color:#9ee6bd}figure.gal.miss fig
   <div id="rmActs"></div>
   <button class="ghost" id="rmGear" style="margin-top:auto">⚙ 遊戲設定與音量</button>
   <div id="rmCfg" class="card" style="display:none"></div>
+  <p class="note" style="text-align:center;opacity:.6">遊戲版本 12/16-4</p>
 </section>
 
 <style>
@@ -504,6 +506,8 @@ function info(){
   $("poolInfo").textContent=`簡單題 ${c} 題、難題 ${ch} 題（重複的會自動去掉）。各隊隨機出題、彼此不重複；`+(Math.min(c,ch)<need?`以 ${tn} 隊來說，兩個題庫建議各至少 ${need} 題，不然後面的隊伍可能抽到別隊出過的題目。`:"數量足夠。");
 }
 ["tTeams","tP"].forEach(id=>$(id).addEventListener("input",info));
+$("verNote").textContent="遊戲版本 12/16-4。最近幾場出過的題目會排到最後才出，避免和上一場（例如試玩）重複；想完全重新洗牌再按「清除出題紀錄」。";
+$("bRecent").onclick=()=>{recent=[];try{localStorage.removeItem(RK)}catch(e){}const b=$("bRecent");b.textContent="已清除 ✓";setTimeout(()=>{b.textContent="清除出題紀錄"},1500)};
 $("bReset").onclick=()=>{$("tP").value=split(DEF.p).join("\n");$("tPH").value=split(DEF.ph).join("\n");$("tTP").value=split(DEF.tp).join("\n");info()};
 
 let actx=null,master=null,NB=null,curBus=null,pvBus=null,seqT=[];
@@ -580,16 +584,24 @@ $("tVol").oninput=()=>{cfg.vol=+$("tVol").value;store.set(CK,cfg);level()};
 $("mus").onclick=()=>{if(cfg.music==="off")cfg.music=cfg.lastMusic||"built";else{cfg.lastMusic=cfg.music;cfg.music="off"}$("tMus").value=cfg.music;store.set(CK,cfg);unlockAudio()};
 document.addEventListener("click",()=>unlockAudio(),{once:true,capture:true});
 
-function initPools(){const used=new Set(teams.flatMap(t=>t.seen||[]));pool=shuf(all().filter(w=>!used.has(w)));poolH=shuf(allH().filter(w=>!used.has(w)))}
+const RK="gta-recent-v1";let recent=[];try{const r=JSON.parse(localStorage.getItem(RK)||"[]");if(Array.isArray(r))recent=r.filter(x=>typeof x==="string").slice(-400)}catch(e){}
+function noteRecent(w){recent=recent.filter(x=>x!==w);recent.push(w);if(recent.length>400)recent=recent.slice(-400);try{localStorage.setItem(RK,JSON.stringify(recent))}catch(e){}}
+/* fresh prompts come out first (random); prompts seen in earlier games come last, oldest first */
+function orderPool(words,used){const ws=words.filter(w=>!used.has(w)),rs=new Set(recent),fresh=shuf(ws.filter(w=>!rs.has(w)));
+  const old=recent.filter(w=>ws.includes(w)).reverse();return old.concat(fresh)}
+function initPools(){const used=new Set(teams.flatMap(t=>t.seen||[]));pool=orderPool(all(),used);poolH=orderPool(allH(),used)}
 function drawTb(t){const tp=split(cfg.tp);if(!tp.length)return draw(t);const used=new Set(teams.flatMap(x=>x.seen||[]));
   let c=tp.filter(w=>!used.has(w));if(!c.length)c=tp.filter(w=>!t.seen.includes(w));if(!c.length)c=tp;
-  const w=c[Math.floor(Math.random()*c.length)];t.seen.push(w);return w}
-function popFrom(t,h){const src=h?allH:all;let w=h?poolH.pop():pool.pop();
-  if(w===undefined){const p=shuf(src().filter(x=>!t.seen.includes(x)));if(h)poolH=p;else pool=p;w=p.pop()}
-  if(w===undefined){const a=src();w=a.length?a[Math.floor(Math.random()*a.length)]:undefined}return w}
+  const w=c[Math.floor(Math.random()*c.length)];t.seen.push(w);noteRecent(w);return w}
+function freshFrom(h){const used=new Set(teams.flatMap(x=>x.seen||[])),src=new Set(h?allH():all()),P=h?poolH:pool;
+  while(P.length){const w=P.pop();if(!used.has(w)&&src.has(w))return w}return undefined}
+function repeatFrom(t,h){const a=shuf((h?allH():all()).filter(x=>!t.seen.includes(x)));return a.length?a[0]:undefined}
 /* difficulty: every two CORRECT answers hold one easy and one hard, in random order; PASS / time-up keeps the same difficulty */
 function draw(t){if(!t.lv){if(!t.bag||!t.bag.length)t.bag=Math.random()<.5?["e","h"]:["h","e"];t.lv=t.bag.shift()}
-  let h=t.lv==="h"&&allH().length>0,w=popFrom(t,h);if(w===undefined&&h){h=false;w=popFrom(t,false)}if(w===undefined)w="（題庫空了）";
+  let h=t.lv==="h"&&allH().length>0,w=freshFrom(h);
+  if(w===undefined){w=freshFrom(!h);if(w!==undefined)h=!h}            /* one list used up: borrow an unused prompt from the other list */
+  if(w===undefined){w=repeatFrom(t,h);if(w===undefined){w=repeatFrom(t,!h);if(w!==undefined)h=!h}}  /* both used up: only now repeat another team's prompt */
+  if(w===undefined)w="（題庫空了）";else noteRecent(w);
   if(G)G.lv=h?"h":"e";t.seen.push(w);return w}
 const saveGame=()=>{try{localStorage.setItem(GK,JSON.stringify({teams}))}catch(e){try{localStorage.setItem(GK,JSON.stringify({teams:teams.map(t=>Object.assign({},t,{log:(t.log||[]).map(l=>({w:l.w,r:l.r}))}))}))}catch(x){}}};
 function snap(){if(!MB.m.size)return null;try{const r=MB.cv.getBoundingClientRect(),a=MB.aspect||(r.height?r.width/r.height:4/3),W=320,H=Math.max(120,Math.min(400,Math.round(W/a)));
@@ -631,7 +643,7 @@ $("bFinal").onclick=()=>{const left=teams.filter(t=>t.score===null).length;
 function openReady(){
   const t=teams[cur];
   $("rTag").textContent=tbQ?`同分加賽 · 第 ${tbQ.round+1} 輪`:"下一隊出任務";$("rName").textContent=tbQ?tbQ.list.map(i=>teams[i].name).join(" vs "):t.name;
-  $("rRule").textContent=tbQ?`主持人當畫家，只畫一題（從簡單的加賽題庫抽），限時 ${cfg.tb} 秒，各隊同時搶答，最先答對的隊伍獲勝；沒人答對就再抽一題。`:
+  $("rRule").textContent=tbQ?`主持人當畫家，題目從簡單的加賽題庫抽。各隊同時搶答，最先答對的隊伍獲勝；每題 ${cfg.tb} 秒，沒人答對就自動換下一題，直到有人答對。`:
     `限時 ${fmt(cfg.secs)}，${passTxt()}。`+(flashMode()?`題目在大螢幕亮 ${cfg.rev} 秒時，猜題者面向台下；題目消失後轉身看大螢幕猜。`:ansPad()?"題目只出現在畫圖者的 iPad，猜題者和台下一起看大螢幕猜，不用轉身。":"大螢幕整場顯示題目給台下，猜題者背對大螢幕、看猜題平板猜。")+"答對或 PASS 都要換下一位畫。";
   $("count").style.display="none";$("rBtns").style.display="flex";show("ready");
 }
@@ -680,8 +692,10 @@ async function startTurn(){
 function startTimer(secs){const g=G;g.end=Date.now()+secs*1000;g.last=secs;renderTime(secs);clearInterval(g.tm);
   g.tm=setInterval(()=>{if(G!==g||g.done){clearInterval(g.tm);return}const left=Math.max(0,Math.ceil((g.end-Date.now())/1000));
     if(left!==g.last){g.last=left;renderTime(left);if(left<=10&&left>3)SFX.tick(left);else if(left<=3&&left>0)SFX.beep()}
-    if(left<=0)endTurn({timeUp:true})},100)}
-function nextPrompt(){const g=G;if(!g||g.done)return;g.word=g.tb?drawTb(g.t):draw(g.t);g.n++;clearCv();setPen(0);
+    if(left<=0){if(g.tb){clearInterval(g.tm);tbTimeUp()}else endTurn({timeUp:true})}},100)}
+function tbTimeUp(){const g=G;if(!g||!g.tb||g.done)return;g.lock=true;setBtns();g.ev={k:"up",n:++evN};SFX.timeup();
+  flash("時間到！沒人答對",ansPad()?`答案：${g.word} · 再來一題`:"再來一題","up",1700);setTimeout(()=>{if(G===g&&!g.done)nextPrompt()},1800)}
+function nextPrompt(){const g=G;if(!g||g.done)return;g.word=g.tb?drawTb(g.t):draw(g.t);g.n++;clearCv();setPen(0);if(g.tb)renderTime(cfg.tb);
   reveal(()=>{if(g.tb){g.t0=Date.now();startTimer(cfg.tb)}})}
 function revealTexts(g){const e=$("reveal").querySelector(".eyes"),n=$("reveal").querySelector(".note"),w=$("rvW");$("reveal").classList.toggle("noE",ansPad());
   if(flashMode()){e.textContent="猜題者面向台下，不准回頭！";n.textContent=`題目只亮 ${cfg.rev} 秒，台下的朋友一起記住！`;w.textContent=g.word}
@@ -713,10 +727,10 @@ $("bAbort").onclick=()=>{const b=$("bAbort");if(Date.now()-abortArm<3000){abortA
 function endTurn(o){const g=G;if(!g||g.done)return;g.done=true;g.lock=true;g.revealing=false;if(!(g.ev&&g.ev.k==="ok"&&o.tbTime!=null))g.ev={k:"up",n:++evN};setBtns();clearInterval(g.tm);clearInterval(g.rvT);
   $("reveal").classList.remove("on");try{if(wake)wake.release()}catch(e){}wake=null;
   const t=g.t;
-  if(g.tb){const r=tbQ.round,s=o.tbWin!=null&&o.tbTime!=null?Math.max(0.1,Math.round(o.tbTime*10)/10):-1;
-    tbQ.list.forEach(i=>{teams[i].tbs[r]=i===o.tbWin&&s>0?s:-1});
-    if(s>0)flash(`${teams[o.tbWin].name} 搶答成功！`,`${s.toFixed(1)} 秒`+(ansPad()?` · 答案：${g.word}`:""),"",1600);
-    else{SFX.timeup();$("board").classList.add("slowmo");flash("時間到！沒人答對",ansPad()?`答案是：${g.word}`:"","up",1600)}}
+  if(g.tb){const r=tbQ.round,won=o.tbWin!=null&&tbQ.list.includes(o.tbWin);
+    tbQ.list.forEach(i=>{teams[i].tbs[r]=won&&i===o.tbWin?1:-1});
+    if(won)flash(`${teams[o.tbWin].name} 搶答成功！`,ansPad()?`答案：${g.word}`:"","",1600);
+    else{SFX.timeup();$("board").classList.add("slowmo");flash(o.abort?"加賽中止":"時間到！",ansPad()&&g.word?`答案：${g.word}`:"","up",1600)}}
   else{const last=g.log[g.log.length-1];if(g.word&&(!last||last.w!==g.word))g.log.push({w:g.word,r:"miss",img:snap()});
     t.score=g.score;t.log=g.log;SFX.timeup();$("board").classList.add("slowmo");flash(o.abort?"任務中止":"時間到！",ansPad()&&g.word?`最後一題：${g.word}`:"","up",1400)}
   saveGame();setTimeout(()=>{if(G!==g)return;G=null;showEnd(t,g.tb)},1500)}
@@ -724,8 +738,8 @@ function endTurn(o){const g=G;if(!g||g.done)return;g.done=true;g.lock=true;g.rev
 function showEnd(t,tb){
   $("eName").textContent=t.name;
   if(tb){const r=tbQ.round,w=tbQ.list.find(i=>teams[i].tbs[r]>0);$("eName").textContent=tbQ.list.map(i=>teams[i].name).join(" vs ");$("eLog").innerHTML="";
-    if(w!=null){$("eHead").textContent="MISSION PASSED";$("eScore").textContent=teams[w].tbs[r].toFixed(1)+"s";$("eLabel").textContent=`${teams[w].name} 搶答成功`;SFX.passed()}
-    else{$("eHead").textContent="TIME'S UP";$("eScore").textContent="✗";$("eLabel").textContent="沒人答對，要再抽一題"}
+    if(w!=null){$("eHead").textContent="MISSION PASSED";$("eScore").textContent="WIN";$("eLabel").textContent=`${teams[w].name} 搶答成功`;SFX.passed()}
+    else{$("eHead").textContent="加賽中止";$("eScore").textContent="✗";$("eLabel").textContent="還沒分出勝負，可以再開始一次加賽"}
     tbQ.i=tbQ.list.length;$("bEnd").textContent="看加賽結果"}
   else{$("eHead").textContent="MISSION PASSED";$("eScore").textContent="0";$("eLabel").textContent=`答對 ${t.score} 題`;
     const drawn=t.log.filter(l=>l.img);
@@ -747,11 +761,11 @@ function showFinal(){const R=resolve();if(!R){renderLobby();show("lobby");return
   if(R.winner){$("fTitle").innerHTML=`<span class="slant anton">MISSION PASSED</span><small class="slant">${esc(R.winner.name)} 獲勝！</small>`;
     $("fSub").textContent=`答對 ${R.top} 題，獎金 NT$3,000 由隊員平分。`;$("bTb").style.display="none";SFX.fanfare()}
   else{$("fTitle").innerHTML=`<span class="slant">同分！進入加賽</span>`;
-    $("fSub").textContent=`${R.c.map(t=>t.name).join("、")} 同為 ${R.top} 題。`+(R.failed?"上一輪沒有分出勝負，再加賽一輪。":"")+`主持人作畫、各隊同時搶答，限時 ${cfg.tb} 秒，最先答對的隊伍獲勝。`;
+    $("fSub").textContent=`${R.c.map(t=>t.name).join("、")} 同為 ${R.top} 題。`+(R.failed?"上一輪沒有分出勝負，再加賽一輪。":"")+`主持人作畫、各隊同時搶答，最先答對的隊伍獲勝；每題 ${cfg.tb} 秒，沒人答對自動換下一題。`;
     $("bTb").style.display="";$("bTb").onclick=()=>{tbQ={round:R.k,list:R.c.map(t=>teams.indexOf(t)),i:0};cur=tbQ.list[0];openReady()}}
   const r=teams.filter(t=>t.score!==null).slice().sort(cmp);let rk=0;
   $("rank").innerHTML=r.map((t,i)=>{if(i===0||cmp(r[i-1],t)!==0)rk=i+1;const first=R.winner===t;
-    const tbt=t.tbs.length?`<small>加賽：${t.tbs.map(v=>v<0?"沒搶到":v.toFixed(1)+" 秒搶答成功").join(" → ")}</small>`:"";
+    const tbt=t.tbs.length?`<small>加賽：${t.tbs.map(v=>v<0?"沒搶到":"搶答成功").join(" → ")}</small>`:"";
     return`<div class="rk ${first?"first":""}" style="--i:${i}"><div class="n anton">${rk}</div><div><b>${esc(t.name)}</b>${tbt}</div><div class="s anton">${t.score}</div></div>`}).join("");
   const all=[];teams.forEach(t=>(t.log||[]).forEach(l=>{if(l.img)all.push([l,t.name])}));
   $("fGal").innerHTML=all.length?`<h2 class="out">今晚名畫</h2><div class="galGrid">${all.map(([l,n],i)=>galCard(l,i,n)).join("")}</div>`:"";
