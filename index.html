@@ -150,7 +150,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
         <label for="tPass">PASS 次數</label><select id="tPass"><option value="-1">不限</option><option value="0">不能 PASS</option><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option><option value="5">5 次</option></select>
         <label for="tRev">揭題秒數</label><input id="tRev" type="number" inputmode="numeric" min="1" max="10">
         <label for="tTb">加賽秒數</label><input id="tTb" type="number" inputmode="numeric" min="5" max="60">
-        <label for="tAns">題目顯示</label><select id="tAns"><option value="flash">揭題時大螢幕亮 3 秒，之後只顯示提示</option><option value="pad">大螢幕只顯示提示，題目只在 iPad</option><option value="screen">大螢幕整場顯示題目給觀眾（猜題者看猜題平板）</option></select>
+        <label for="tAns">題目顯示</label><select id="tAns"><option value="pad">題目只在 iPad 和主持人手機，大螢幕和台下一起猜（建議）</option><option value="flash">揭題時大螢幕亮 3 秒，之後只顯示提示</option><option value="screen">大螢幕整場顯示題目給觀眾（猜題者看猜題平板）</option></select>
         <label for="tHint">字數提示</label><select id="tHint"><option value="1">顯示「提示：X 個字」</option><option value="0">不顯示</option></select>
       </div>
     </div>
@@ -442,7 +442,7 @@ body[data-role=screen] .bricks i{width:clamp(26px,2.3vw,40px);height:clamp(26px,
 <script>
 {
 const DEF={
- teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,show:"screen",sound:true,music:"built",vol:60,
+ teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,show:"pad",sound:true,music:"built",vol:60,
  tp:"眼鏡 氣球 星星 愛心 閃電 蠟燭 杯子 時鐘 剪刀 帽子 樹 花 船 雪花 叉子 湯匙 牙刷 鉛筆 雲 椅子",
  p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 滷肉飯 牛肉麵 小籠包 烤地瓜 台北101 摩天輪 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂",
  ph:"臭豆腐 蚵仔煎 刈包 豆花 夜市 舞龍 春聯 便利商店 高鐵 捷運 天燈 大同電鍋 藍白拖 九份 日月潭 阿里山小火車 媽祖 八家將 鹹酥雞 紅白塑膠袋 悠遊卡 垃圾車 夾娃娃機 剉冰 鳳梨酥 放風箏 塞車 加班 自拍 排隊 開會 抽獎 打噴嚏 打瞌睡 盪鞦韆 釣魚 衝浪 迷路 消防員 魔術師 太空人 牙醫 廚師 外送員 美人魚 海盜 新娘 聖誕老人 主持人 工程師 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 一石二鳥 雞同鴨講 亡羊補牢 盲人摸象 馬到成功 三羊開泰"
@@ -454,6 +454,7 @@ const split=s=>[...new Set(String(s||"").split(/[\s,，、]+/).map(x=>x.trim()).
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cfg=Object.assign({},DEF,store.get(CK)||{});
+if((cfg.rv||0)<2){cfg.show="pad";cfg.rv=2;store.set(CK,cfg)}
 const OLDP=["珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂","珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗"];if(OLDP.some(o=>split(o).join(" ")===split(cfg.p).join(" "))){cfg.p=DEF.p;store.set(CK,cfg)}
 let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[],poolH=[],evN=0;
 const QS=new URLSearchParams(location.search),LOCALNET=QS.get("net")==="local",BOOT=Date.now();
@@ -621,7 +622,7 @@ function openReady(){
   const t=teams[cur];
   $("rTag").textContent=tbQ?`同分加賽 · 第 ${tbQ.round+1} 輪`:"下一隊出任務";$("rName").textContent=t.name;
   $("rRule").textContent=tbQ?`只有一題，題目從簡單的加賽題庫抽，揭題後限時 ${cfg.tb} 秒，答對越快越好。`:
-    `限時 ${fmt(cfg.secs)}，${passTxt()}。`+(flashMode()?`題目在大螢幕亮 ${cfg.rev} 秒時，猜題者面向台下；題目消失後轉身看大螢幕猜。`:ansPad()?"題目只出現在畫圖者的 iPad，猜題者看大螢幕猜。":`每題先亮 ${cfg.rev} 秒，猜題者背對螢幕。`)+"答對或 PASS 都要換下一位畫。";
+    `限時 ${fmt(cfg.secs)}，${passTxt()}。`+(flashMode()?`題目在大螢幕亮 ${cfg.rev} 秒時，猜題者面向台下；題目消失後轉身看大螢幕猜。`:ansPad()?"題目只出現在畫圖者的 iPad，猜題者和台下一起看大螢幕猜，不用轉身。":"大螢幕整場顯示題目給台下，猜題者背對大螢幕、看猜題平板猜。")+"答對或 PASS 都要換下一位畫。";
   $("count").style.display="none";$("rBtns").style.display="flex";show("ready");
 }
 let CD=0;
@@ -843,17 +844,17 @@ const joinUrl=roleUrl;
 function renderConn(msg){if(msg!==undefined)connMsg=msg;document.querySelectorAll(".connbox").forEach(box=>{box.style.display="";
   if(screenBlocked){box.innerHTML=`<div class="conn mini"><div><div class="note">房間碼</div><div class="code anton out">${esc(ROOM)}</div><p class="note" style="color:#ffb3c0;font-size:16px">${esc(connMsg)}</p>
     <div class="row"><button class="pinkb newRoom">改用新房間</button></div></div></div>`;return}
-  const tip=connMsg||(qrShown?"用相機掃 QR code，或把下面的網址存成書籤／加入主畫面。建議先連猜題平板，畫板和遙控器都連上後，這裡會自動收起來。":"配對碼已隱藏，台下看不到。沒有配對碼的人就算知道房間碼也連不進來。");
-  const urls=qrShown?`<div class="urls">${[["screen","主控台（筆電）"],["pad","畫板（iPad）"],["guess","猜題平板"],["remote","遙控器（主持人手機）"]].map(([r,n])=>`<div class="url"><b>${n}</b><code>${esc(roleUrl(r))}</code><button class="ghost cpy" data-u="${esc(roleUrl(r))}">複製</button></div>`).join("")}</div>`:"";
+  const tip=connMsg||(qrShown?"用相機掃 QR code，或把下面的網址存成書籤／加入主畫面。畫板和遙控器都連上後，這裡會自動收起來。猜題平板只有在「大螢幕整場顯示題目」時才需要。":"配對碼已隱藏，台下看不到。沒有配對碼的人就算知道房間碼也連不進來。");
+  const urls=qrShown?`<div class="urls">${[["screen","主控台（筆電）"],["pad","畫板（iPad）"],["guess","猜題平板（選用）"],["remote","遙控器（主持人手機）"]].map(([r,n])=>`<div class="url"><b>${n}</b><code>${esc(roleUrl(r))}</code><button class="ghost cpy" data-u="${esc(roleUrl(r))}">複製</button></div>`).join("")}</div>`:"";
   box.innerHTML=`<div class="conn ${qrShown?"":"mini"}"><div><div class="note">房間碼${qrShown?` · 配對碼 <b style="color:#fff;font-size:18px">${esc(ROOM)}-${esc(KEY)}</b>`:""}</div><div class="code anton out">${esc(ROOM)}</div><div class="chips"></div><p class="note">${esc(tip)}</p>
     <div class="row"><button class="${qrShown?"ghost":"pinkb"} qrT">${qrShown?"隱藏配對資訊":"顯示配對 QR code"}</button><button class="ghost rePair">更換配對碼</button></div></div>
-    ${qrShown?`<div class="qr"><div data-qr="pad"></div>畫板（iPad）</div><div class="qr"><div data-qr="guess"></div>猜題平板</div><div class="qr"><div data-qr="remote"></div>遙控器（主持人手機）</div>`:""}</div>${urls}`;
+    ${qrShown?`<div class="qr"><div data-qr="pad"></div>畫板（iPad）</div><div class="qr"><div data-qr="guess"></div>猜題平板（選用）</div><div class="qr"><div data-qr="remote"></div>遙控器（主持人手機）</div>`:""}</div>${urls}`;
   box.querySelectorAll("[data-qr]").forEach(el=>{const u=roleUrl(el.dataset.qr);try{if(window.QRCode)new QRCode(el,{text:u,width:140,height:140,correctLevel:QRCode.CorrectLevel.M});else el.textContent=u}catch(e){el.textContent=u}})});
   renderChips()}
 const peersOf=r=>lastPeers[r]&&typeof lastPeers[r]==="object"?lastPeers[r]:{};
 const okN=r=>Object.values(peersOf(r)).filter(x=>x&&x.h===KH).length,badN=r=>Object.values(peersOf(r)).filter(x=>!(x&&x.h===KH)).length;
 function updChips(v){lastPeers=v||{};renderChips();pub()}
-function renderChips(){document.querySelectorAll(".chips").forEach(el=>{el.innerHTML=["pad","guess","remote"].map(r=>{const n=okN(r),b=badN(r);
+function renderChips(){document.querySelectorAll(".chips").forEach(el=>{el.innerHTML=["pad","guess","remote"].filter(r=>r!=="guess"||okN(r)||badN(r)).map(r=>{const n=okN(r),b=badN(r);
     return`<span class="chip ${n?"on":""}">${{pad:"畫板",guess:"猜題平板",remote:"遙控器"}[r]} ${n?"已連線"+(n>1?` ×${n}`:""):"未連線"}${b?`（擋下 ${b} 台）`:""}</span>`}).join("")});
   document.body.classList.toggle("fallback",ROLE==="screen"&&!!NET&&!okN("remote"));
   const lw=$("lobWarn");if(lw)lw.innerHTML=ROLE==="screen"&&NET?["pad","remote"].filter(r=>!okN(r)).map(r=>`<span class="chip">${r==="pad"?"畫板":"遙控器"} 未連線</span>`).join(""):"";
@@ -917,7 +918,7 @@ let rmCfgOpen=false,rmCfgSig="";
 function sendCfg(k,v){if(!NET||AUTH!==true)return;NET.push("cmd",{a:"cfg",k,v,ts:Date.now(),h:KH})}
 const CFGS=[["secs","每隊秒數","stp",30,600,10,v=>fmt(v)],["pass","PASS 次數","sel",[["-1","不限"],["0","不能 PASS"],["1","1 次"],["2","2 次"],["3","3 次"],["5","5 次"]]],
   ["rev","揭題秒數","stp",1,10,1,v=>v+" 秒"],["tb","加賽秒數","stp",5,60,5,v=>v+" 秒"],["hint","字數提示","sel",[["1","顯示"],["0","不顯示"]]],
-  ["show","題目顯示","sel",[["flash","揭題亮 3 秒"],["pad","只在 iPad"],["screen","大螢幕整場顯示"]]],["music","背景音樂","sel",[["on","開"],["off","關"]]],["vol","音樂音量","stp",0,100,10,v=>v+"%"]];
+  ["show","題目顯示","sel",[["pad","只在 iPad（建議）"],["flash","揭題亮 3 秒"],["screen","大螢幕整場顯示"]]],["music","背景音樂","sel",[["on","開"],["off","關"]]],["vol","音樂音量","stp",0,100,10,v=>v+"%"]];
 function renderRmCfg(){const c=(rmLast&&rmLast.cfg)||null,box=$("rmCfg");box.style.display=rmCfgOpen?"":"none";$("rmGear").textContent=rmCfgOpen?"收起設定":"⚙ 遊戲設定與音量";
   if(!rmCfgOpen)return;if(!c){box.innerHTML="<p class='note'>等待主控台…</p>";rmCfgSig="";return}const sig=JSON.stringify(c);if(sig===rmCfgSig)return;rmCfgSig=sig;
   box.innerHTML=`<p class="note" style="margin:0">改了會馬上同步到主控台；秒數類的設定從下一隊開始生效。</p>`+CFGS.map(([k,n,t,a,b,st,f])=>{const v=c[k];
