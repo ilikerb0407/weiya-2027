@@ -231,6 +231,7 @@ body[data-role=screen] .team button{min-height:60px;font-size:20px}
 .reveal{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--night);text-align:center;padding:16px}
 .reveal.on{display:flex}
 .reveal .eyes{color:var(--pink);font-weight:900;font-size:clamp(30px,4.6vw,52px)}
+.reveal.noE .eyes{display:none}.reveal.noE .eyes+.note{font-size:clamp(24px,3vw,40px)!important;font-weight:900}
 .reveal .w{font-size:clamp(70px,12vw,150px);font-weight:900;color:var(--gold);line-height:1.1}
 .reveal .w .rvh{font-size:.5em;white-space:nowrap}.reveal .w .rvh b{color:var(--pink);letter-spacing:.12em}
 .reveal .bar{width:min(60%,520px);height:14px;background:#2a2333;border:2px solid #000;border-radius:99px;overflow:hidden}
@@ -447,9 +448,9 @@ body[data-role=screen] .bricks i{width:clamp(26px,2.3vw,40px);height:clamp(26px,
 {
 const DEF={
  teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,show:"pad",sound:true,music:"built",vol:60,
- tp:"眼鏡 氣球 星星 愛心 閃電 蠟燭 杯子 時鐘 剪刀 帽子 樹 花 船 雪花 叉子 湯匙 牙刷 鉛筆 雲 椅子",
+ tp:"愛心 星星 閃電 氣球 雲 樹 花 骨頭 梯子 骰子 燈泡 信封 棒棒糖 甜甜圈 蘑菇 山 火 蛇 鑽石 襪子",
  p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 滷肉飯 牛肉麵 小籠包 烤地瓜 台北101 摩天輪 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂",
- ph:"臭豆腐 蚵仔煎 刈包 豆花 夜市 舞龍 春聯 便利商店 高鐵 捷運 天燈 大同電鍋 藍白拖 九份 日月潭 阿里山小火車 媽祖 八家將 鹹酥雞 紅白塑膠袋 悠遊卡 垃圾車 夾娃娃機 剉冰 鳳梨酥 放風箏 塞車 加班 自拍 排隊 開會 抽獎 打噴嚏 打瞌睡 盪鞦韆 釣魚 衝浪 迷路 消防員 魔術師 太空人 牙醫 廚師 外送員 美人魚 海盜 新娘 聖誕老人 主持人 工程師 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 一石二鳥 雞同鴨講 亡羊補牢 盲人摸象 馬到成功 三羊開泰"
+ ph:"垃圾車 夾娃娃機 放風箏 塞車 排隊 盪鞦韆 釣魚 衝浪 消防員 魔術師 太空人 牙醫 廚師 美人魚 海盜 聖誕老人 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 雞同鴨講 亡羊補牢 盲人摸象 三羊開泰 吹泡泡 拔河 跳繩 溜滑梯 潛水艇 救護車 金字塔 木乃伊 小丑"
 };
 const CK="gta-cfg-v3",GK="gta-game-v2";
 const $=id=>document.getElementById(id);
@@ -458,6 +459,8 @@ const split=s=>[...new Set(String(s||"").split(/[\s,，、]+/).map(x=>x.trim()).
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let cfg=Object.assign({},DEF,store.get(CK)||{});
+const same=(a,b)=>split(a).join(" ")===split(b).join(" ");
+if(same(cfg.ph,"臭豆腐 蚵仔煎 刈包 豆花 夜市 舞龍 春聯 便利商店 高鐵 捷運 天燈 大同電鍋 藍白拖 九份 日月潭 阿里山小火車 媽祖 八家將 鹹酥雞 紅白塑膠袋 悠遊卡 垃圾車 夾娃娃機 剉冰 鳳梨酥 放風箏 塞車 加班 自拍 排隊 開會 抽獎 打噴嚏 打瞌睡 盪鞦韆 釣魚 衝浪 迷路 消防員 魔術師 太空人 牙醫 廚師 外送員 美人魚 海盜 新娘 聖誕老人 主持人 工程師 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 一石二鳥 雞同鴨講 亡羊補牢 盲人摸象 馬到成功 三羊開泰")){cfg.ph=DEF.ph;store.set(CK,cfg)}if(same(cfg.tp,"眼鏡 氣球 星星 愛心 閃電 蠟燭 杯子 時鐘 剪刀 帽子 樹 花 船 雪花 叉子 湯匙 牙刷 鉛筆 雲 椅子")){cfg.tp=DEF.tp;store.set(CK,cfg)}
 if((cfg.rv||0)<2){cfg.show="pad";cfg.rv=2;store.set(CK,cfg)}
 const OLDP=["珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂","珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗"];if(OLDP.some(o=>split(o).join(" ")===split(cfg.p).join(" "))){cfg.p=DEF.p;store.set(CK,cfg)}
 let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[],poolH=[],evN=0;
@@ -678,9 +681,9 @@ function startTimer(secs){const g=G;g.end=Date.now()+secs*1000;g.last=secs;rende
     if(left<=0)endTurn({timeUp:true})},100)}
 function nextPrompt(){const g=G;if(!g||g.done)return;g.word=g.tb?drawTb(g.t):draw(g.t);g.n++;clearCv();setPen(0);
   reveal(()=>{if(g.tb){g.t0=Date.now();startTimer(cfg.tb)}})}
-function revealTexts(g){const e=$("reveal").querySelector(".eyes"),n=$("reveal").querySelector(".note"),w=$("rvW");
+function revealTexts(g){const e=$("reveal").querySelector(".eyes"),n=$("reveal").querySelector(".note"),w=$("rvW");$("reveal").classList.toggle("noE",ansPad());
   if(flashMode()){e.textContent="猜題者面向台下，不准回頭！";n.textContent=`題目只亮 ${cfg.rev} 秒，台下的朋友一起記住！`;w.textContent=g.word}
-  else if(ansPad()){e.textContent="畫圖者看 iPad 上的題目";n.textContent="猜題者看大螢幕，準備開始猜！";w.innerHTML=cfg.hint?`<span class="rvh">${hintHTML([...g.word].length)}</span>`:"？"}
+  else if(ansPad()){e.textContent="";n.textContent=g.tb?"準備搶答！":"請準備開始猜！";w.innerHTML=cfg.hint?`<span class="rvh">${hintHTML([...g.word].length)}</span>`:"？"}
   else if(ROLE==="screen"){e.textContent="猜題者背對大螢幕，看猜題平板！";n.textContent="畫圖者看 iPad 上的題目，台下的朋友一起看答案";w.textContent=g.word}
   else{e.textContent="猜題者請背對！";n.textContent="畫圖者看題目，平板轉向自己";w.textContent=g.word}}
 function reveal(cb){const g=G;g.lock=true;g.revealing=true;setBtns();
