@@ -227,11 +227,13 @@ body[data-role=screen] .team button{min-height:60px;font-size:20px}
 .ans small{display:block;font-size:13px;color:var(--mut);font-weight:700}
 .flash{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:clamp(56px,9vw,110px);color:var(--gold);background:rgba(8,6,12,.8);opacity:0;pointer-events:none;transition:opacity .15s;text-align:center}
 .flash small{font-size:clamp(20px,3vw,32px);color:#fff}
+.flash .aw{color:var(--gold);font-size:1.5em;margin:0 .1em}
+body[data-role=screen] .flash small{font-size:clamp(34px,4.4vw,62px);margin-top:12px;line-height:1.25;text-align:center}
 .flash.on{opacity:1}.flash.pass{color:#c9c2d1}.flash.go{color:var(--pink)}.flash.up{color:var(--red)}
 .reveal{position:absolute;inset:0;z-index:3;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:var(--night);text-align:center;padding:16px}
 .reveal.on{display:flex}
 .reveal .eyes{color:var(--pink);font-weight:900;font-size:clamp(30px,4.6vw,52px)}
-.reveal.noE .eyes{display:none}.reveal.noE .eyes+.note{font-size:clamp(24px,3vw,40px)!important;font-weight:900}
+.reveal.noE .eyes{display:none}.reveal.noE .w{font-size:clamp(35px,6vw,75px);line-height:1.15}.reveal.noE .w .rvh{font-size:1em}.reveal.noE .eyes+.note{font-size:clamp(24px,3vw,40px)!important;font-weight:900}
 .reveal .w{font-size:clamp(70px,12vw,150px);font-weight:900;color:var(--gold);line-height:1.1}
 .reveal .w .rvh{font-size:.5em;white-space:nowrap}.reveal .w .rvh b{color:var(--pink);letter-spacing:.12em}
 .reveal .bar{width:min(60%,520px);height:14px;background:#2a2333;border:2px solid #000;border-radius:99px;overflow:hidden}
@@ -663,7 +665,7 @@ function confetti(){if(calm())return;const cols=["#EDB72A","#FF3E9A","#7B2CBF","
     if(i%3===0)d.style.borderRadius="50%";document.body.appendChild(d);setTimeout(()=>d.remove(),5200)}}
 function countUp(el,to){if(calm()||to<=0){el.textContent=to;return}const t0=performance.now(),dur=Math.min(900,250+to*70);
   (function f(t){const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=Math.round(e*to);if(k<1)requestAnimationFrame(f)})(t0)}
-function flash(big,small,kind,ms){const f=$("flash");f.className="flash on "+(kind||"");f.innerHTML=`<span class="out">${esc(big)}</span><small class="out">${esc(small||"")}</small>`;clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove("on"),ms||900)}
+function flash(big,small,kind,ms){const f=$("flash");f.className="flash on "+(kind||"");f.innerHTML=`<span class="out">${esc(big)}</span><small class="out">${esc(small||"").replace(/((?:答案(?:是)?|最後一題)：)([^·]+)/,'$1<b class="aw">$2</b>')}</small>`;clearTimeout(flash.t);flash.t=setTimeout(()=>f.classList.remove("on"),ms||900)}
 
 async function startTurn(){
   const t=teams[cur],tb=!!tbQ;
