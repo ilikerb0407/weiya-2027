@@ -427,7 +427,7 @@ figure.gal.ok figcaption em{background:#163d27;color:#9ee6bd}figure.gal.miss fig
   <div id="rmActs"></div>
   <button class="ghost" id="rmGear" style="margin-top:auto">⚙ 遊戲設定</button>
   <div id="rmCfg" class="card" style="display:none"></div>
-  <p class="note" style="text-align:center;opacity:.6">遊戲版本 12/17-4</p>
+  <p class="note" style="text-align:center;opacity:.6">遊戲版本 12/17-5</p>
 </section>
 
 <style>
@@ -468,8 +468,8 @@ body[data-role=screen] .bricks i{width:clamp(26px,2.3vw,40px);height:clamp(26px,
 const DEF={
  teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,show:"pad",sound:true,
  tp:"愛心 星星 閃電 氣球 雲 樹 花 骨頭 梯子 骰子 燈泡 信封 棒棒糖 甜甜圈 蘑菇 山 火 蛇 鑽石 襪子",
- p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 滷肉飯 牛肉麵 小籠包 烤地瓜 台北101 摩天輪 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂 跑車 警車 直升機 遊艇 棕櫚樹 鱷魚 紅鶴 霓虹燈 加油站 衛星 三角錐 曳引機 獎盃",
- ph:"垃圾車 夾娃娃機 放風箏 塞車 排隊 盪鞦韆 釣魚 衝浪 消防員 魔術師 太空人 牙醫 廚師 美人魚 海盜 聖誕老人 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 雞同鴨講 亡羊補牢 盲人摸象 三羊開泰 吹泡泡 拔河 跳繩 溜滑梯 潛水艇 救護車 金字塔 木乃伊 小丑 年年有餘 魚躍龍門 一帆風順 步步高升 警察 警衛 救生員 發紅包 放煙火 領年終"
+ p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 滷肉飯 牛肉麵 小籠包 烤地瓜 台北101 摩天輪 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂 跑車 警車 直升機 遊艇 棕櫚樹 鱷魚 紅鶴 霓虹燈 加油站 衛星 三角錐 曳引機 獎盃 計程車 手銬 鈔票 金條 保險箱 監獄 小偷",
+ ph:"垃圾車 夾娃娃機 放風箏 塞車 排隊 盪鞦韆 釣魚 衝浪 消防員 魔術師 太空人 牙醫 廚師 美人魚 海盜 聖誕老人 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 雞同鴨講 亡羊補牢 盲人摸象 三羊開泰 吹泡泡 拔河 跳繩 溜滑梯 潛水艇 救護車 金字塔 木乃伊 小丑 年年有餘 魚躍龍門 一帆風順 步步高升 警察 警衛 救生員 發紅包 放煙火 領年終 搶銀行 越獄 跳傘 開罰單 監視器 拖吊車 囚犯 酒測"
 };
 const CK="gta-cfg-v3",GK="gta-game-v2";
 const $=id=>document.getElementById(id);
@@ -485,6 +485,8 @@ const OLDP=["珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 �
 /* 12/17: lists still at the 12/16 defaults pick up the new themed prompts; edited lists are left alone */
 const P1216="珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 滷肉飯 牛肉麵 小籠包 烤地瓜 台北101 摩天輪 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂",PH1216="垃圾車 夾娃娃機 放風箏 塞車 排隊 盪鞦韆 釣魚 衝浪 消防員 魔術師 太空人 牙醫 廚師 美人魚 海盜 聖誕老人 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 雞同鴨講 亡羊補牢 盲人摸象 三羊開泰 吹泡泡 拔河 跳繩 溜滑梯 潛水艇 救護車 金字塔 木乃伊 小丑";
 if(same(cfg.p,P1216)){cfg.p=DEF.p;store.set(CK,cfg)}if(same(cfg.ph,PH1216)){cfg.ph=DEF.ph;store.set(CK,cfg)}
+/* 12/17-5: lists still at the 12/17-5 defaults also pick up the GTA prompts */
+if(same(cfg.p,"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 滷肉飯 牛肉麵 小籠包 烤地瓜 台北101 摩天輪 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂 跑車 警車 直升機 遊艇 棕櫚樹 鱷魚 紅鶴 霓虹燈 加油站 衛星 三角錐 曳引機 獎盃")){cfg.p=DEF.p;store.set(CK,cfg)}if(same(cfg.ph,"垃圾車 夾娃娃機 放風箏 塞車 排隊 盪鞦韆 釣魚 衝浪 消防員 魔術師 太空人 牙醫 廚師 美人魚 海盜 聖誕老人 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 雞同鴨講 亡羊補牢 盲人摸象 三羊開泰 吹泡泡 拔河 跳繩 溜滑梯 潛水艇 救護車 金字塔 木乃伊 小丑 年年有餘 魚躍龍門 一帆風順 步步高升 警察 警衛 救生員 發紅包 放煙火 領年終")){cfg.ph=DEF.ph;store.set(CK,cfg)}
 let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[],poolH=[],evN=0;
 const QS=new URLSearchParams(location.search),LOCALNET=QS.get("net")==="local",BOOT=Date.now();
 const CID=store.get("gta-cid")||Math.random().toString(36).slice(2,10);store.set("gta-cid",CID);
@@ -524,7 +526,7 @@ function info(){
   $("poolInfo").textContent=`簡單題 ${c} 題、難題 ${ch} 題（重複的會自動去掉）。各隊隨機出題、彼此不重複；`+(Math.min(c,ch)<need?`以 ${tn} 隊來說，兩個題庫建議各至少 ${need} 題，不然後面的隊伍可能抽到別隊出過的題目。`:"數量足夠。");
 }
 ["tTeams","tP"].forEach(id=>$(id).addEventListener("input",info));
-$("verNote").textContent="遊戲版本 12/17-4。最近幾場出過的題目會排到最後才出，避免和上一場（例如試玩）重複；想完全重新洗牌再按「清除出題紀錄」。";
+$("verNote").textContent="遊戲版本 12/17-5。最近幾場出過的題目會排到最後才出，避免和上一場（例如試玩）重複；想完全重新洗牌再按「清除出題紀錄」。";
 $("bRecent").onclick=()=>{recent=[];try{localStorage.removeItem(RK)}catch(e){}const b=$("bRecent");b.textContent="已清除 ✓";setTimeout(()=>{b.textContent="清除出題紀錄"},1500)};
 $("bReset").onclick=()=>{$("tP").value=split(DEF.p).join("\n");$("tPH").value=split(DEF.ph).join("\n");$("tTP").value=split(DEF.tp).join("\n");info()};
 
