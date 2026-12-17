@@ -52,7 +52,7 @@ body.playing #sky{display:none}
 .coin{position:absolute;left:50%;top:58%;width:30px;height:30px;border-radius:50%;z-index:2;pointer-events:none;border:2px solid #000;
  background:radial-gradient(circle at 35% 30%,#fff6c2 0 18%,#EDB72A 45%,#a8770a 100%);animation:coin .95s cubic-bezier(.15,.75,.35,1) forwards}
 .confetti{position:fixed;top:0;width:12px;height:18px;z-index:30;pointer-events:none;animation:fall var(--d) linear var(--del) forwards;transform:translateY(-10vh)}
-body[data-role=pad] #mus,body[data-role=remote] #mus,body[data-role=remote] #sky{display:none}
+body[data-role=remote] #sky{display:none}
 body[data-role=screen] #play.on{grid-template-columns:minmax(0,1fr) clamp(300px,27vw,460px)}
 body[data-role=screen] .hud .tm{font-size:clamp(96px,9.5vw,180px)}
 body[data-role=screen] .meta{font-size:clamp(24px,2.2vw,40px);padding:14px}body[data-role=screen] .stats b{font-size:clamp(64px,6vw,120px)}body[data-role=screen] .stats span{font-size:clamp(16px,1.4vw,24px)}body[data-role=screen] .qno{font-size:clamp(16px,1.5vw,26px)}
@@ -68,7 +68,6 @@ body[data-role=screen] .hint{font-size:clamp(30px,3.6vw,60px);top:16px;padding:8
 </style>
 </head>
 <body>
-<button id="mus" aria-label="背景音樂開關">♪</button>
 <div id="sky" aria-hidden="true"></div>
 
 <style>
@@ -100,8 +99,6 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 .conn .qr img,.conn .qr canvas{display:block;width:140px!important;height:140px!important}
 @media (max-width:700px){.conn{grid-template-columns:1fr 1fr}.conn>div:first-child{grid-column:1/-1}}
 .filebtn{display:inline-flex;align-items:center;min-height:50px;border:3px solid #000;border-radius:10px;padding:10px 20px;font-weight:900;background:rgba(255,255,255,.06);box-shadow:4px 4px 0 #000;cursor:pointer}
-#mus{position:fixed;left:12px;bottom:12px;z-index:20;width:52px;height:52px;min-height:0;padding:0;border-radius:50%;font-size:24px;background:var(--pink);color:#2a0014}
-#mus.off{background:#2a2333;color:var(--mut);text-decoration:line-through}
 </style>
 <div id="netBar">連線中斷，重新連線中…</div>
 <style>
@@ -116,7 +113,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
   <div class="kicker">支線任務三 · 寶島尋寶圖</div>
   <h1 class="out"><span class="slant anton">GTA – GUESS THE ART</span><small class="slant">這台裝置要當什麼？</small></h1>
   <div class="roles">
-    <button class="rolec" data-role="screen"><b>大螢幕主控</b><span>接投影的筆電。計時、出題、音效和音樂都在這台</span></button>
+    <button class="rolec" data-role="screen"><b>大螢幕主控</b><span>接投影的筆電。計時、出題和音效都在這台</span></button>
     <button class="rolec" data-role="pad"><b>畫板</b><span>舞台上給參賽者畫畫的 iPad</span></button>
     <button class="rolec" data-role="guess"><b>猜題平板</b><span>給猜題的人看畫作和倒數，看不到題目</span></button>
     <button class="rolec" data-role="remote"><b>遙控器</b><span>主持人的手機：看答案、按答對和 PASS</span></button>
@@ -160,13 +157,6 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
       <div class="row" id="sfxBtns" style="gap:8px">
         <button class="ghost" data-sfx="ok">答對</button><button class="ghost" data-sfx="pass">PASS</button><button class="ghost" data-sfx="reveal">揭題</button><button class="ghost" data-sfx="last">最後 10 秒</button><button class="ghost" data-sfx="timeup">時間到</button><button class="ghost" data-sfx="passed">任務完成</button><button class="ghost" data-sfx="fanfare">公布冠軍</button>
       </div>
-      <h3 style="margin-top:18px">背景音樂</h3>
-      <div class="fields">
-        <label for="tMus">音樂</label><select id="tMus"><option value="built">內建：西岸 G-funk（原創）</option><option value="night">內建：夜城 Soul（原創）</option><option value="file">自選音樂檔</option><option value="off">關閉</option></select>
-        <label for="tVol">音量</label><input id="tVol" type="range" min="0" max="100" style="padding:0">
-      </div>
-      <div class="row" style="margin-top:10px"><label class="filebtn">選擇音樂檔<input type="file" id="tFile" accept="audio/*" hidden></label><span class="note" id="fileName"></span></div>
-      <p style="margin-top:10px">從開始任務到結算一直播放；輪到隊伍作畫時會自動調小，讓猜題的人聽得到。</p>
     </div>
   </div>
   <div class="card" style="margin-top:16px">
@@ -370,7 +360,7 @@ body:not([data-role=screen]) #tbBtns.on,body[data-role=screen].fallback #tbBtns.
 #gScore{font-size:34px;line-height:1;color:var(--gold);min-width:2ch;text-align:center}
 #gHint{font-weight:900;font-size:24px;color:#fff;background:rgba(13,10,20,.92);border:2px solid #2A2140;border-radius:10px;padding:2px 14px;display:none}#gHint.on{display:inline-block}#gHint b{color:var(--gold);font-family:Anton,sans-serif;font-weight:400;letter-spacing:.15em}
 #gBoard{flex:1}#gover .eyes{font-size:clamp(40px,7vw,80px)}
-body[data-role=guess] #mus,body[data-role=guess] #sky{display:none}
+body[data-role=guess] #sky{display:none}
 .pbar{display:flex;gap:10px;align-items:center}
 .pbar #padTeam{flex:1;font-weight:900;font-size:22px}
 .pbar #padTime{font-size:46px;line-height:1}
@@ -435,9 +425,9 @@ figure.gal.ok figcaption em{background:#163d27;color:#9ee6bd}figure.gal.miss fig
     <div style="display:flex;flex-direction:column;gap:14px;margin-top:8px"><div id="rmTb" class="tbBtns"></div><button class="ok" id="rmOk">答對 ✓</button><button class="ghost" id="rmPass">PASS</button><button class="ghost" id="rmAbort" style="min-height:52px;font-size:16px;margin-top:10px">中止這回合</button></div>
   </div>
   <div id="rmActs"></div>
-  <button class="ghost" id="rmGear" style="margin-top:auto">⚙ 遊戲設定與音量</button>
+  <button class="ghost" id="rmGear" style="margin-top:auto">⚙ 遊戲設定</button>
   <div id="rmCfg" class="card" style="display:none"></div>
-  <p class="note" style="text-align:center;opacity:.6">遊戲版本 12/17-3</p>
+  <p class="note" style="text-align:center;opacity:.6">遊戲版本 12/17-4</p>
 </section>
 
 <style>
@@ -476,7 +466,7 @@ body[data-role=screen] .bricks i{width:clamp(26px,2.3vw,40px);height:clamp(26px,
 <script>
 {
 const DEF={
- teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,show:"pad",sound:true,music:"built",vol:60,
+ teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,show:"pad",sound:true,
  tp:"愛心 星星 閃電 氣球 雲 樹 花 骨頭 梯子 骰子 燈泡 信封 棒棒糖 甜甜圈 蘑菇 山 火 蛇 鑽石 襪子",
  p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 滷肉飯 牛肉麵 小籠包 烤地瓜 台北101 摩天輪 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂 跑車 警車 直升機 遊艇 棕櫚樹 鱷魚 紅鶴 霓虹燈 加油站 衛星 三角錐 曳引機 獎盃",
  ph:"垃圾車 夾娃娃機 放風箏 塞車 排隊 盪鞦韆 釣魚 衝浪 消防員 魔術師 太空人 牙醫 廚師 美人魚 海盜 聖誕老人 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 雞同鴨講 亡羊補牢 盲人摸象 三羊開泰 吹泡泡 拔河 跳繩 溜滑梯 潛水艇 救護車 金字塔 木乃伊 小丑 年年有餘 魚躍龍門 一帆風順 步步高升 警察 警衛 救生員 發紅包 放煙火 領年終"
@@ -515,26 +505,26 @@ const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`;
 const tv=v=>v==null||v<0?Infinity:v;
 const passTxt=()=>cfg.pass<0?"PASS 不限次數":cfg.pass===0?"不能 PASS":`可 PASS ${cfg.pass} 次`;
 
-function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));document.body.classList.toggle("playing",id==="play"||id==="pad");level();pub();if(id==="play")fit();window.scrollTo(0,0)}
+function show(id){document.querySelectorAll(".scr").forEach(s=>s.classList.toggle("on",s.id===id));document.body.classList.toggle("playing",id==="play"||id==="pad");pub();if(id==="play")fit();window.scrollTo(0,0)}
 
 function fillSetup(){
   $("tTeams").value=cfg.teams;$("tSecs").value=cfg.secs;$("tPass").value=String(cfg.pass);
   $("tRev").value=cfg.rev;$("tTb").value=cfg.tb;$("tHint").value=String(cfg.hint??1);$("tAns").value=cfg.show||"flash";$("tSnd").checked=cfg.sound!==false;
-  $("tP").value=split(cfg.p).join("\n");$("tPH").value=split(cfg.ph).join("\n");$("tTP").value=split(cfg.tp).join("\n");$("tMus").value=cfg.music||"built";$("tVol").value=cfg.vol??60;info();
+  $("tP").value=split(cfg.p).join("\n");$("tPH").value=split(cfg.ph).join("\n");$("tTP").value=split(cfg.tp).join("\n");info();
   const sv=store.get(GK),played=sv&&Array.isArray(sv.teams)?sv.teams.filter(t=>t.score!==null).length:0;
   $("resumeRow").style.display=played?"flex":"none";if(played)$("bResume").textContent=`繼續上次的遊戲（${played}／${sv.teams.length} 隊已上台）`;
 }
 function readSetup(){
   const n=(id,lo,hi,d)=>{const v=parseInt($(id).value,10);return isNaN(v)?d:Math.max(lo,Math.min(hi,v))};
   cfg.teams=$("tTeams").value;cfg.secs=n("tSecs",30,600,120);cfg.pass=parseInt($("tPass").value,10);
-  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.hint=+$("tHint").value;cfg.show=$("tAns").value;cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.ph=$("tPH").value;cfg.tp=$("tTP").value;cfg.music=$("tMus").value;cfg.vol=+$("tVol").value;store.set(CK,cfg);
+  cfg.rev=n("tRev",1,10,3);cfg.tb=n("tTb",5,60,15);cfg.hint=+$("tHint").value;cfg.show=$("tAns").value;cfg.sound=$("tSnd").checked;cfg.p=$("tP").value;cfg.ph=$("tPH").value;cfg.tp=$("tTP").value;store.set(CK,cfg);
 }
 function info(){
   const tn=$("tTeams").value.split("\n").map(s=>s.trim()).filter(Boolean).length,c=split($("tP").value).length,ch=split($("tPH").value).length,need=tn*8;
   $("poolInfo").textContent=`簡單題 ${c} 題、難題 ${ch} 題（重複的會自動去掉）。各隊隨機出題、彼此不重複；`+(Math.min(c,ch)<need?`以 ${tn} 隊來說，兩個題庫建議各至少 ${need} 題，不然後面的隊伍可能抽到別隊出過的題目。`:"數量足夠。");
 }
 ["tTeams","tP"].forEach(id=>$(id).addEventListener("input",info));
-$("verNote").textContent="遊戲版本 12/17-3。最近幾場出過的題目會排到最後才出，避免和上一場（例如試玩）重複；想完全重新洗牌再按「清除出題紀錄」。";
+$("verNote").textContent="遊戲版本 12/17-4。最近幾場出過的題目會排到最後才出，避免和上一場（例如試玩）重複；想完全重新洗牌再按「清除出題紀錄」。";
 $("bRecent").onclick=()=>{recent=[];try{localStorage.removeItem(RK)}catch(e){}const b=$("bRecent");b.textContent="已清除 ✓";setTimeout(()=>{b.textContent="清除出題紀錄"},1500)};
 $("bReset").onclick=()=>{$("tP").value=split(DEF.p).join("\n");$("tPH").value=split(DEF.ph).join("\n");$("tTP").value=split(DEF.tp).join("\n");info()};
 
@@ -542,7 +532,7 @@ let actx=null,master=null,NB=null,curBus=null,pvBus=null,seqT=[],AN=null,ANB=nul
 function unlockAudio(){if(ROLE==="pad"||ROLE==="remote"||ROLE==="guess")return;try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.8;master.connect(actx.destination);
   try{AN=actx.createAnalyser();AN.fftSize=256;AN.smoothingTimeConstant=.8;master.connect(AN);ANB=new Uint8Array(AN.frequencyBinCount)}catch(e){AN=null}
   NB=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
-  if(actx.resume)actx.resume()}catch(e){}bgmApply()}
+  if(actx.resume)actx.resume()}catch(e){}}
 const on=()=>actx&&cfg.sound!==false;
 function osc(f,at,d,o,out){const v=o.v||.15,os=actx.createOscillator(),g=actx.createGain(),a=o.att||.008;os.type=o.type||"square";
   os.frequency.setValueAtTime(o.from||f,at);if(o.from)os.frequency.exponentialRampToValueAtTime(f,at+(o.glide||.08));if(o.f2)os.frequency.exponentialRampToValueAtTime(o.f2,at+d);
@@ -578,71 +568,8 @@ function stopPreview(){seqT.forEach(clearTimeout);seqT=[];if(pvBus){const old=pv
 $("sfxBtns").addEventListener("click",e=>{const b=e.target.closest("button[data-sfx]");if(!b)return;unlockAudio();if(!actx)return;stopPreview();
   pvBus=actx.createGain();pvBus.connect(master);const was=cfg.sound;cfg.sound=$("tSnd").checked;curBus=pvBus;SFX[b.dataset.sfx]();curBus=null;cfg.sound=was});
 
-const BPM=92,ST=60/BPM/4,SW=.14,ROOT=[55,73.42,87.31,82.41];
-const CH=[[220,261.6,329.6,392],[174.6,220,261.6,329.6],[261.6,329.6,349.2,440],[207.7,246.9,293.7,329.6]];
-const BASS=[[0,1,3],[3,1,1],[6,2,1],[8,1,2],[11,1.5,1],[14,2,1]];
-const LEAD=[[2,659.3,2],[4,587.3,2],[6,523.3,6,587.3],[14,440,2],[18,523.3,2],[20,587.3,2],[22,659.3,8,587.3],[34,784,2],[36,659.3,2],[38,587.3,4],[42,523.3,4],[48,493.9,6,523.3],[56,587.3,2],[58,523.3,2],[60,493.9,4]];
-let bg=null,fileEl=null,fileUrl=null,fileGain=null;
-function bgmVol(){const v=(cfg.vol??60)/100;return document.body.classList.contains("playing")?v*.35:v}
-function level(){if(!actx)return;const v=bgmVol(),t=actx.currentTime;try{if(bg)bg.g.gain.setTargetAtTime(v*.9,t,.4);if(fileGain)fileGain.gain.setTargetAtTime(v,t,.4)}catch(e){}}
-function playStep(s,at,out){const bar=s>>4,i=s&15,r=ROOT[bar];
-  if(i===0||i===7||i===10)osc(140,at,.32,{type:"sine",f2:45,v:.75},out);
-  if(i===4||i===12){nz(at,.16,.22,"highpass",1500,0,out);osc(190,at,.08,{type:"triangle",v:.14},out)}
-  if(i%2===0&&i!==14)nz(at,.035,.07,"highpass",7000,0,out);
-  if(i===14)nz(at,.2,.06,"highpass",6000,0,out);
-  BASS.forEach(([st,m,len])=>{if(i===st)osc(r*m,at,len*ST*.95,{type:"sawtooth",v:.2,lp:420,att:.01,hold:.7},out)});
-  if(i===0)CH[bar].forEach(f=>osc(f,at,16*ST,{type:"triangle",v:.03,att:.25,hold:.6,lp:1600},out));
-  LEAD.forEach(([st,f,len,from])=>{if(s===st)osc(f,at,len*ST,{type:"sine",v:.06,att:.04,hold:.75,vib:7,from,glide:.12},out)})}
-/* 夜城 Soul (original): 98 BPM swung R&B groove, Rhodes-style electric piano on Dm9-Gm9-Bbmaj9-A7(b9), warm walking bass with approach notes, light-drive guitar stabs, soulful lead with slides and echo; 8-bar loop */
-const NT_ST=60/98/4,NT_SW=.16,NT_ROOT=[73.42,98,58.27,55],
- NT_CH=[[174.61,220,261.63,329.63],[233.08,293.66,349.23,440],[293.66,349.23,440,523.25],[277.18,329.63,392,466.16]],
- NT_BASS=[[0,1,3],[3,1,1],[6,2,1],[8,1.5,2],[11,1,1]],NT_COMP=[[0,3],[6,2],[10,3]],
- NT_LEAD=[[[2,440,2],[4,523.25,2,493.88],[6,587.33,4],[12,698.46,2],[14,659.26,2]],[[0,587.33,6,659.26],[8,466.16,2],[10,440,2],[12,392,4]],[[2,349.23,2],[4,440,2],[6,523.25,4],[10,587.33,2],[12,698.46,4,659.26]],[[0,659.26,4],[4,554.37,4],[8,466.16,2],[10,440,6,415.3]]];
-const ntStep=s=>NT_ST*(s%2?1-NT_SW:1+NT_SW);
-function nightBus(b){const g=b.g,pump=actx.createGain();pump.connect(g);
-  const pre=actx.createGain(),ws=actx.createWaveShaper(),cab=actx.createBiquadFilter(),post=actx.createGain(),c=new Float32Array(1024);
-  for(let i=0;i<1024;i++){const x=i/511.5-1;c[i]=Math.tanh(x*2.2)/Math.tanh(2.2)}ws.curve=c;cab.type="lowpass";cab.frequency.value=2600;post.gain.value=.5;
-  pre.connect(ws);ws.connect(cab);cab.connect(post);post.connect(g);
-  const dl=actx.createDelay(1),fb=actx.createGain(),wet=actx.createGain(),dlf=actx.createBiquadFilter();dl.delayTime.value=NT_ST*3;fb.gain.value=.35;wet.gain.value=.45;dlf.type="lowpass";dlf.frequency.value=2200;
-  dl.connect(dlf);dlf.connect(fb);fb.connect(dl);dlf.connect(wet);wet.connect(g);
-  const trem=actx.createGain(),lfo=actx.createOscillator(),lg=actx.createGain();lfo.frequency.value=4.2;lg.gain.value=.18;trem.gain.value=.82;lfo.connect(lg);lg.connect(trem.gain);lfo.start();trem.connect(pump);
-  const comp=actx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.2;
-  const mk=actx.createGain();mk.gain.value=1.6;try{g.disconnect()}catch(e){}g.connect(comp);comp.connect(mk);mk.connect(master);
-  Object.assign(b,{pump,gtr:pre,dly:dl,ep:trem,lfo,comp,mk})}
-function playNight(s,at,b){const g=b.g,bar=s>>4,i=s&15,ch=bar&3,r=NT_ROOT[ch],nx=NT_ROOT[(ch+1)&3],B=bar>=4,cv=NT_CH[ch];
-  if(i===0||i===7||i===10){osc(120,at,.38,{type:"sine",f2:42,v:.85},g);if(i===0)try{b.pump.gain.setValueAtTime(.6,at);b.pump.gain.linearRampToValueAtTime(1,at+.25)}catch(e){}}
-  if(i===4||i===12){nz(at,.2,.3,"bandpass",1800,0,g);[0,.011,.024].forEach(d=>nz(at+d,.16,.16,"bandpass",1200,0,g))}
-  if(i===7||i===15)nz(at,.06,.06,"bandpass",2000,0,g);
-  if(i%2===0)nz(at,.035,i%4===2?.07:.045,"highpass",8000,0,g);else nz(at,.025,.025,"highpass",9000,0,g);
-  NT_BASS.forEach(([st,m,len])=>{if(i===st){osc(r*m,at,len*NT_ST,{type:"sine",v:.34,att:.008,hold:.7},b.pump);osc(r*m,at,len*NT_ST,{type:"triangle",v:.12,att:.008,hold:.6,lp:700},b.pump)}});
-  if(i===14)osc(nx*.944,at,2*NT_ST,{type:"sine",v:.3,att:.008,hold:.7,from:nx*.89,glide:.06},b.pump);
-  NT_COMP.forEach(([st,len])=>{if(i===st)cv.forEach(f=>{osc(f,at,len*NT_ST*1.3,{type:"sine",v:.05,att:.006,hold:.35},b.ep);osc(f*2,at,.25,{type:"sine",v:.012,att:.004},b.ep)})});
-  if(i===6||i===14)cv.slice(2).forEach(f=>osc(f*2,at,NT_ST*.8,{type:"sawtooth",v:.05,att:.003,hold:.4,lp:3000},b.gtr));
-  if(B){NT_LEAD[ch].forEach(([st,f,len,fr])=>{if(i===st){const o={type:"triangle",v:.09,att:.02,hold:.8,vib:5};if(fr){o.from=fr;o.glide=.09}osc(f,at,len*NT_ST,o,g);osc(f,at,len*NT_ST,{type:"triangle",v:.05,att:.02,hold:.8},b.dly)}});
-    if(i===0)cv.forEach(f=>osc(f/2,at,16*NT_ST,{type:"triangle",v:.014,att:.6,hold:.7},b.pump))}
-  if(i===0&&(bar===0||bar===4))nz(at,1.4,.1,"highpass",6000,0,g);
-  if(bar===7&&i===8)nz(at,8*NT_ST,.06,"bandpass",500,5000,g)}
-function tickBgm(){if(!bg)return;try{if(bg.kind==="night"){while(bg.next<actx.currentTime+.15){playNight(bg.step,bg.next,bg);bg.next+=ntStep(bg.step);bg.step=(bg.step+1)%128}return}
-  while(bg.next<actx.currentTime+.15){playStep(bg.step,bg.next,bg.g);bg.next+=ST*(bg.step%2?1-SW:1+SW);bg.step=(bg.step+1)%64}}catch(e){}}
-function startBuilt(kind){const g=actx.createGain();g.gain.value=.0001;g.connect(master);bg={g,kind:kind==="night"?"night":"built",next:actx.currentTime+.15,step:0};if(bg.kind==="night")nightBus(bg);bg.timer=setInterval(tickBgm,25)}
-function stopBuilt(){const b=bg;bg=null;clearInterval(b.timer);try{b.g.gain.setTargetAtTime(0,actx.currentTime,.1)}catch(e){}setTimeout(()=>{try{b.g.disconnect()}catch(e){}try{if(b.mk)b.mk.disconnect()}catch(e){}try{if(b.lfo)b.lfo.stop()}catch(e){}},1500)}
-function startFile(){if(!fileUrl){$("fileName").textContent="還沒選擇音樂檔";return}
-  if(!fileEl){fileEl=new Audio();fileEl.loop=true;try{const n=actx.createMediaElementSource(fileEl);fileGain=actx.createGain();fileGain.gain.value=.0001;n.connect(fileGain);fileGain.connect(master)}catch(e){}}
-  if(fileEl.src!==fileUrl)fileEl.src=fileUrl;const pr=fileEl.play();if(pr&&pr.catch)pr.catch(()=>{})}
-function bgmApply(){if(!actx)return;const m=cfg.music||"built",want=m==="built"||m==="night"?m:null;
-  if(bg&&bg.kind!==want)stopBuilt();if(m!=="file"&&fileEl)fileEl.pause();
-  if(want&&!bg)startBuilt(want);if(m==="file")startFile();level();$("mus").classList.toggle("off",m==="off")}
-function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("gta-bgm",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
-function setFile(blob,name){if(fileUrl)URL.revokeObjectURL(fileUrl);fileUrl=URL.createObjectURL(blob);$("fileName").textContent="目前："+name}
-idb().then(db=>{const q=db.transaction("f").objectStore("f").get("bgm");q.onsuccess=()=>{const v=q.result;if(v&&v.blob)setFile(v.blob,v.name)}}).catch(()=>{});
-$("tFile").onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;setFile(f,f.name);
-  idb().then(db=>db.transaction("f","readwrite").objectStore("f").put({name:f.name,blob:f},"bgm")).catch(()=>{});
-  $("tMus").value="file";cfg.music="file";store.set(CK,cfg);if(fileEl)fileEl.src=fileUrl;unlockAudio()};
-$("tMus").onchange=()=>{cfg.music=$("tMus").value;store.set(CK,cfg);unlockAudio()};
-$("tVol").oninput=()=>{cfg.vol=+$("tVol").value;store.set(CK,cfg);level()};
-$("mus").onclick=()=>{if(cfg.music==="off")cfg.music=cfg.lastMusic||"built";else{cfg.lastMusic=cfg.music;cfg.music="off"}$("tMus").value=cfg.music;store.set(CK,cfg);unlockAudio()};
 document.addEventListener("click",()=>unlockAudio(),{once:true,capture:true});
-/* skyline equalizer: on menus and result screens the brick columns light up with the music and sound effects; the 101 tower stays lit; silent = all bricks lit */
+/* skyline equalizer: on menus and result screens the brick columns light up with the sound effects; the 101 tower stays lit; silent = all bricks lit */
 (function(){const cols=[...document.querySelectorAll("#sky .c")],mid=Math.floor(cols.length/2),bricks=cols.map(c=>[...c.children]);let last=0,lit=true;
   function full(){bricks.forEach((bs,i)=>{if(i!==mid)bs.forEach(b=>{b.style.opacity="";b.style.filter=""})});lit=true}
   function tick(t){requestAnimationFrame(tick);if(t-last<50)return;last=t;
@@ -947,7 +874,7 @@ function actionsFor(id){const sec=$(id);if(!sec||id==="play")return[];
   return[...sec.querySelectorAll("button")].filter(b=>!b.disabled&&b.offsetParent!==null&&!NOACT.has(b.id)&&(id!=="setup"||SETUPACT.includes(b.id))&&!b.closest(".connbox")).map(b=>({id:b.id||(b.dataset.i!=null?"team:"+b.dataset.i:""),label:(b.dataset.i!=null&&teams[+b.dataset.i]?teams[+b.dataset.i].name+"："+b.textContent.trim():b.textContent.trim()),
     k:b.classList.contains("gold")?"gold":b.classList.contains("pinkb")?"pink":"ghost"})).filter(a=>a.id)}
 function pub(){if(ROLE!=="screen"||!NET)return;clearTimeout(pub.t);pub.t=setTimeout(()=>{const on=document.querySelector(".scr.on"),scr=on?on.id:"";
-  const st={scr,ts:Date.now(),actions:actionsFor(scr),board:teams.map(t=>({n:t.name,s:t.score})),cfg:{secs:cfg.secs,pass:cfg.pass,rev:cfg.rev,tb:cfg.tb,hint:cfg.hint?1:0,show:cfg.show||"flash",music:cfg.music==="off"?"off":"on",vol:cfg.vol??60}};
+  const st={scr,ts:Date.now(),actions:actionsFor(scr),board:teams.map(t=>({n:t.name,s:t.score})),cfg:{secs:cfg.secs,pass:cfg.pass,rev:cfg.rev,tb:cfg.tb,hint:cfg.hint?1:0,show:cfg.show||"flash"}};
   if(scr==="ready"){st.count=CD;st.team=teams[cur]?teams[cur].name:""}
   if(G&&scr==="play"){st.ans=ansPad()?"pad":"screen";st.len=cfg.hint?[...(G.word||"")].length:0;st.team=G.label||G.t.name;if(G.tb&&tbQ)st.tbt=tbQ.list.map(i=>({i,n:teams[i].name}));st.score=G.score;st.left=G.last;st.tb=G.tb;st.paused=!!G.paused;st.up=!!G.up;st.grace=G.graceEnd?Math.max(0,Math.ceil((G.graceEnd-Date.now())/1000)):0;st.pass=G.pass;st.word=G.word||"";st.lv=G.tb?"":G.lv;st.phase=G.done?"end":G.revealing?"reveal":G.lock?"wait":"draw";if(G.ev)st.ev=G.ev}
   NET.set("state",JSON.parse(JSON.stringify(st)))},40)}
@@ -955,8 +882,6 @@ function applyCfg(k,v){const n=(lo,hi)=>{const x=parseInt(v,10);return isNaN(x)?
   if(k==="secs"&&(x=n(30,600))!==null){cfg.secs=x;$("tSecs").value=x}else if(k==="rev"&&(x=n(1,10))!==null){cfg.rev=x;$("tRev").value=x}
   else if(k==="tb"&&(x=n(5,60))!==null){cfg.tb=x;$("tTb").value=x}else if(k==="pass"&&["-1","0","1","2","3","5"].includes(String(v))){cfg.pass=+v;$("tPass").value=String(v)}
   else if(k==="hint"){cfg.hint=v==="1"||v===1?1:0;$("tHint").value=String(cfg.hint)}else if(k==="show"&&["flash","pad","screen"].includes(v)){cfg.show=v;$("tAns").value=v}
-  else if(k==="vol"&&(x=n(0,100))!==null){cfg.vol=x;$("tVol").value=x;level()}
-  else if(k==="music"){if(v==="off"){if(cfg.music!=="off")cfg.lastMusic=cfg.music;cfg.music="off"}else cfg.music=cfg.lastMusic&&cfg.lastMusic!=="off"?cfg.lastMusic:"built";$("tMus").value=cfg.music;bgmApply()}
   else return;store.set(CK,cfg);setBtns();pub()}
 function handleCmd(v){if(!v||typeof v!=="object"||(v.ts&&v.ts<BOOT-30000)||!KH||v.h!==KH)return;
   if(v.a==="cfg"){applyCfg(v.k,v.v);return}
@@ -1044,8 +969,8 @@ let rmCfgOpen=false,rmCfgSig="";
 function sendCfg(k,v){if(!NET||AUTH!==true)return;NET.push("cmd",{a:"cfg",k,v,ts:Date.now(),h:KH})}
 const CFGS=[["secs","每隊秒數","stp",30,600,10,v=>fmt(v)],["pass","PASS 次數","sel",[["-1","不限"],["0","不能 PASS"],["1","1 次"],["2","2 次"],["3","3 次"],["5","5 次"]]],
   ["rev","揭題秒數","stp",1,10,1,v=>v+" 秒"],["tb","加賽秒數","stp",5,60,5,v=>v+" 秒"],["hint","字數提示","sel",[["1","顯示"],["0","不顯示"]]],
-  ["show","題目顯示","sel",[["pad","只在 iPad（建議）"],["flash","揭題亮 3 秒"],["screen","大螢幕整場顯示"]]],["music","背景音樂","sel",[["on","開"],["off","關"]]],["vol","音樂音量","stp",0,100,10,v=>v+"%"]];
-function renderRmCfg(){const c=(rmLast&&rmLast.cfg)||null,box=$("rmCfg");box.style.display=rmCfgOpen?"":"none";$("rmGear").textContent=rmCfgOpen?"收起設定":"⚙ 遊戲設定與音量";
+  ["show","題目顯示","sel",[["pad","只在 iPad（建議）"],["flash","揭題亮 3 秒"],["screen","大螢幕整場顯示"]]]];
+function renderRmCfg(){const c=(rmLast&&rmLast.cfg)||null,box=$("rmCfg");box.style.display=rmCfgOpen?"":"none";$("rmGear").textContent=rmCfgOpen?"收起設定":"⚙ 遊戲設定";
   if(!rmCfgOpen)return;if(!c){box.innerHTML="<p class='note'>等待主控台…</p>";rmCfgSig="";return}const sig=JSON.stringify(c);if(sig===rmCfgSig)return;rmCfgSig=sig;
   box.innerHTML=`<p class="note" style="margin:0">改了會馬上同步到主控台；秒數類的設定從下一隊開始生效。</p>`+CFGS.map(([k,n,t,a,b,st,f])=>{const v=c[k];
     if(t==="stp")return`<div class="cfgRow"><span>${n}</span><div class="stp"><button class="ghost" data-k="${k}" data-v="${Math.max(a,v-st)}">−</button><b>${esc(f(v))}</b><button class="ghost" data-k="${k}" data-v="${Math.min(b,v+st)}">＋</button></div></div>`;
@@ -1085,7 +1010,7 @@ $("rmActs").addEventListener("click",e=>{const b=e.target.closest("button[data-a
 async function start(role){ROLE=role;document.body.dataset.role=role;
   if(role==="solo"){fillSetup();show("setup");return}
   if(role==="screen"){ROOM=ROOM||store.get("gta-room")||String(1000+Math.floor(Math.random()*9000));
-    MB.aspect=4/3;MB.frame=true;$("intro").textContent="這台是大螢幕主控：計時、出題、音效和音樂都在這台。iPad 當畫板、主持人手機當遙控器，掃下面的 QR code 就能連進來。題目只會出現在畫圖者的 iPad 和主持人手機上；大螢幕即時顯示畫作和字數提示，猜題者看大螢幕猜，每題答對或 PASS 時再揭曉答案給台下看。（設定頁的「答案顯示」可以切換玩法）";fillSetup();show("setup");renderConn("連線中…");$("intro").textContent=$("intro").textContent.replace("掃下面的 QR code 就能連進來","按下面的「顯示配對 QR code」掃描連線");
+    MB.aspect=4/3;MB.frame=true;$("intro").textContent="這台是大螢幕主控：計時、出題和音效都在這台。iPad 當畫板、主持人手機當遙控器，掃下面的 QR code 就能連進來。題目只會出現在畫圖者的 iPad 和主持人手機上；大螢幕即時顯示畫作和字數提示，猜題者看大螢幕猜，每題答對或 PASS 時再揭曉答案給台下看。（設定頁的「答案顯示」可以切換玩法）";fillSetup();show("setup");renderConn("連線中…");$("intro").textContent=$("intro").textContent.replace("掃下面的 QR code 就能連進來","按下面的「顯示配對 QR code」掃描連線");
     loadScript("https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js").catch(()=>{}).then(()=>renderConn());
     NET=await getNet(ROOM);if(!NET){renderConn("無法連上同步服務。請確認這台電腦有網路，或改用單機模式。");return}
     KEY=KEY||store.get("gta-key-"+ROOM)||"";if(!await claimScreen())return;qrShown=true;renderConn("");
