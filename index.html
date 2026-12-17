@@ -133,7 +133,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
 <section id="setup" class="scr">
   <div class="kicker">支線任務三 · 寶島尋寶圖</div>
   <h1 class="out"><span class="slant anton">GTA – GUESS THE ART</span><small class="slant">看圖說「畫」</small></h1>
-  <p class="note" id="intro" style="max-width:720px">每題題目先在螢幕亮 3 秒，猜題者背對螢幕、不准看平板；題目消失後畫圖者開始畫，答對或 PASS 都直接換下一題。不能寫字、數字、說話或比手勢。</p>
+  <p class="note" id="intro" style="max-width:720px">題目只出現在畫圖者的 iPad，猜題者和台下一起看大螢幕猜。同一個人畫到底，答對或 PASS 都直接換下一題。不能寫字、數字、說話或比手勢。</p>
   <div class="card connbox" style="display:none;margin-bottom:16px"></div>
   <div class="row" id="resumeRow" style="margin:6px 0 14px;display:none"><button class="pinkb" id="bResume"></button><span class="note">重新整理或不小心關掉時，分數會保留在這裡。</span></div>
   <div class="grid">
@@ -144,7 +144,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
     </div>
     <div class="card">
       <h3>規則</h3>
-      <p>每隊 3 人接力：1 人畫、2 人猜，答對或 PASS 後換下一位畫。</p>
+      <p>每隊 3 人：1 人畫、2 人猜，同一個人畫到底，答對或 PASS 就換下一題。</p>
       <div class="fields">
                 <label for="tSecs">每隊秒數</label><input id="tSecs" type="number" inputmode="numeric" min="30" max="600" step="10">
         <label for="tPass">PASS 次數</label><select id="tPass"><option value="-1">不限</option><option value="0">不能 PASS</option><option value="1">1 次</option><option value="2">2 次</option><option value="3">3 次</option><option value="5">5 次</option></select>
@@ -162,7 +162,7 @@ textarea{width:100%;min-height:120px;background:#08060c;border:2px solid #3a2d47
       </div>
       <h3 style="margin-top:18px">背景音樂</h3>
       <div class="fields">
-        <label for="tMus">音樂</label><select id="tMus"><option value="built">內建：西岸 G-funk（原創）</option><option value="file">自選音樂檔</option><option value="off">關閉</option></select>
+        <label for="tMus">音樂</label><select id="tMus"><option value="built">內建：西岸 G-funk（原創）</option><option value="night">內建：夜城 Soul（原創）</option><option value="file">自選音樂檔</option><option value="off">關閉</option></select>
         <label for="tVol">音量</label><input id="tVol" type="range" min="0" max="100" style="padding:0">
       </div>
       <div class="row" style="margin-top:10px"><label class="filebtn">選擇音樂檔<input type="file" id="tFile" accept="audio/*" hidden></label><span class="note" id="fileName"></span></div>
@@ -313,8 +313,28 @@ body:not([data-role=screen]) #tbBtns.on,body[data-role=screen].fallback #tbBtns.
 .log{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:900px;margin:18px 0 24px}
 .log>span{display:inline-block;margin:4px;padding:6px 14px;border-radius:99px;font-weight:700;font-size:18px;border:2px solid #000}
 .log>span.ok{background:#163d27;color:#9ee6bd}.log>span.pass{background:#2a2333;color:var(--mut);text-decoration:line-through}.log>span.miss{background:#4d0b18;color:#ffb3c0}
+/* tie-break WIN: white flash, spinning light rays, WIN slams in and keeps pulsing with a neon glow, confetti and coins */
+#turnEnd{position:relative;overflow:hidden;isolation:isolate}
+#turnEnd .rays{position:absolute;left:50%;top:38%;width:180vmax;height:180vmax;margin:-90vmax 0 0 -90vmax;z-index:-1;pointer-events:none;opacity:0;display:none;
+ background:repeating-conic-gradient(from 0deg,rgba(237,183,42,.24) 0 7deg,transparent 7deg 15deg,rgba(255,62,154,.17) 15deg 22deg,transparent 22deg 30deg);
+ -webkit-mask:radial-gradient(circle,#000 0 10%,transparent 45%);mask:radial-gradient(circle,#000 0 10%,transparent 45%)}
+#turnEnd.win .rays{display:block;animation:raysIn .7s .2s ease-out forwards,spin 24s linear infinite}
+#turnEnd.win::before{content:"";position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6}
+#turnEnd.anim.win::before{animation:bang .6s ease-out}
+#turnEnd.anim.win{animation:shake2 .45s .5s}
+#turnEnd.win #eScore{color:var(--gold);font-size:clamp(140px,26vw,300px)}
+#turnEnd.anim.win #eScore{animation:winPop .85s .25s cubic-bezier(.2,1.4,.4,1) both,winBeat 1.3s 1.2s ease-in-out infinite,winGlow 1.6s 1.1s ease-in-out infinite}
+#turnEnd.win #eLabel{font-size:clamp(34px,5vw,64px)!important;font-weight:900;color:#fff;margin-top:6px}
+#turnEnd.anim.win #eLabel{animation:rise .45s .95s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes raysIn{to{opacity:1}}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes bang{0%{opacity:.85}100%{opacity:0}}
+@keyframes winPop{0%{transform:scale(3.2) rotate(-10deg);opacity:0;filter:blur(10px)}55%{transform:scale(.88) rotate(3deg);opacity:1;filter:none}78%{transform:scale(1.1) rotate(-1deg)}100%{transform:scale(1)}}
+@keyframes winBeat{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes winGlow{0%,100%{text-shadow:0 0 18px rgba(237,183,42,.6),0 0 50px rgba(255,62,154,.35)}50%{text-shadow:0 0 34px rgba(255,214,90,1),0 0 110px rgba(255,62,154,.75)}}
 </style>
 <section id="turnEnd" class="scr">
+  <div class="rays" aria-hidden="true"></div>
   <h2 class="mp anton out"><span class="slant" id="eHead">MISSION PASSED</span></h2>
   <div style="font-size:30px;font-weight:900" id="eName"></div>
   <div class="score-big anton out" id="eScore"></div>
@@ -417,7 +437,7 @@ figure.gal.ok figcaption em{background:#163d27;color:#9ee6bd}figure.gal.miss fig
   <div id="rmActs"></div>
   <button class="ghost" id="rmGear" style="margin-top:auto">⚙ 遊戲設定與音量</button>
   <div id="rmCfg" class="card" style="display:none"></div>
-  <p class="note" style="text-align:center;opacity:.6">遊戲版本 12/16-5</p>
+  <p class="note" style="text-align:center;opacity:.6">遊戲版本 12/17-3</p>
 </section>
 
 <style>
@@ -458,8 +478,8 @@ body[data-role=screen] .bricks i{width:clamp(26px,2.3vw,40px);height:clamp(26px,
 const DEF={
  teams:"崧旭 A 隊\n崧旭 B 隊\n景翊隊\n宸訊隊",secs:120,pass:-1,rev:3,tb:15,hint:1,show:"pad",sound:true,music:"built",vol:60,
  tp:"愛心 星星 閃電 氣球 雲 樹 花 骨頭 梯子 骰子 燈泡 信封 棒棒糖 甜甜圈 蘑菇 山 火 蛇 鑽石 襪子",
- p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 滷肉飯 牛肉麵 小籠包 烤地瓜 台北101 摩天輪 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂",
- ph:"垃圾車 夾娃娃機 放風箏 塞車 排隊 盪鞦韆 釣魚 衝浪 消防員 魔術師 太空人 牙醫 廚師 美人魚 海盜 聖誕老人 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 雞同鴨講 亡羊補牢 盲人摸象 三羊開泰 吹泡泡 拔河 跳繩 溜滑梯 潛水艇 救護車 金字塔 木乃伊 小丑"
+ p:"珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 滷肉飯 牛肉麵 小籠包 烤地瓜 台北101 摩天輪 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂 跑車 警車 直升機 遊艇 棕櫚樹 鱷魚 紅鶴 霓虹燈 加油站 衛星 三角錐 曳引機 獎盃",
+ ph:"垃圾車 夾娃娃機 放風箏 塞車 排隊 盪鞦韆 釣魚 衝浪 消防員 魔術師 太空人 牙醫 廚師 美人魚 海盜 聖誕老人 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 雞同鴨講 亡羊補牢 盲人摸象 三羊開泰 吹泡泡 拔河 跳繩 溜滑梯 潛水艇 救護車 金字塔 木乃伊 小丑 年年有餘 魚躍龍門 一帆風順 步步高升 警察 警衛 救生員 發紅包 放煙火 領年終"
 };
 const CK="gta-cfg-v3",GK="gta-game-v2";
 const $=id=>document.getElementById(id);
@@ -472,6 +492,9 @@ const same=(a,b)=>split(a).join(" ")===split(b).join(" ");
 if(same(cfg.ph,"臭豆腐 蚵仔煎 刈包 豆花 夜市 舞龍 春聯 便利商店 高鐵 捷運 天燈 大同電鍋 藍白拖 九份 日月潭 阿里山小火車 媽祖 八家將 鹹酥雞 紅白塑膠袋 悠遊卡 垃圾車 夾娃娃機 剉冰 鳳梨酥 放風箏 塞車 加班 自拍 排隊 開會 抽獎 打噴嚏 打瞌睡 盪鞦韆 釣魚 衝浪 迷路 消防員 魔術師 太空人 牙醫 廚師 外送員 美人魚 海盜 新娘 聖誕老人 主持人 工程師 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 一石二鳥 雞同鴨講 亡羊補牢 盲人摸象 馬到成功 三羊開泰")){cfg.ph=DEF.ph;store.set(CK,cfg)}if(same(cfg.tp,"眼鏡 氣球 星星 愛心 閃電 蠟燭 杯子 時鐘 剪刀 帽子 樹 花 船 雪花 叉子 湯匙 牙刷 鉛筆 雲 椅子")){cfg.tp=DEF.tp;store.set(CK,cfg)}
 if((cfg.rv||0)<2){cfg.show="pad";cfg.rv=2;store.set(CK,cfg)}
 const OLDP=["珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂","珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 臭豆腐 滷肉飯 牛肉麵 小籠包 蚵仔煎 刈包 豆花 烤地瓜 台北101 摩天輪 夜市 捷運 高鐵 便利商店 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 舞龍 春聯 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗"];if(OLDP.some(o=>split(o).join(" ")===split(cfg.p).join(" "))){cfg.p=DEF.p;store.set(CK,cfg)}
+/* 12/17: lists still at the 12/16 defaults pick up the new themed prompts; edited lists are left alone */
+const P1216="珍珠奶茶 雞排 粽子 西瓜 鳳梨 香蕉 便當 茶葉蛋 湯圓 水餃 包子 羊 貓 狗 魚 雞 豬 兔子 烏龜 紅包 鞭炮 燈籠 雨傘 腳踏車 機車 紅綠燈 太陽 月亮 彩虹 蛋糕 滷肉飯 牛肉麵 小籠包 烤地瓜 台北101 摩天輪 稻草人 稻穗 地圖 指南針 斑馬線 公車 熊貓 長頸鹿 企鵝 獅子 金幣 寶箱 麥克風 墨鏡 雪人 恐龍 火箭 熱氣球 鯊魚 外星人 機器人 電風扇 手機 吉他 足球 飛機 房子 蝴蝶 蘋果 冰淇淋 漢堡 皇冠 鑰匙 熱狗 玉米 瓢蟲 毛毛蟲 蜜蜂",PH1216="垃圾車 夾娃娃機 放風箏 塞車 排隊 盪鞦韆 釣魚 衝浪 消防員 魔術師 太空人 牙醫 廚師 美人魚 海盜 聖誕老人 畫蛇添足 對牛彈琴 守株待兔 井底之蛙 雞同鴨講 亡羊補牢 盲人摸象 三羊開泰 吹泡泡 拔河 跳繩 溜滑梯 潛水艇 救護車 金字塔 木乃伊 小丑";
+if(same(cfg.p,P1216)){cfg.p=DEF.p;store.set(CK,cfg)}if(same(cfg.ph,PH1216)){cfg.ph=DEF.ph;store.set(CK,cfg)}
 let teams=[],cur=-1,G=null,tbQ=null,wake=null,pool=[],poolH=[],evN=0;
 const QS=new URLSearchParams(location.search),LOCALNET=QS.get("net")==="local",BOOT=Date.now();
 const CID=store.get("gta-cid")||Math.random().toString(36).slice(2,10);store.set("gta-cid",CID);
@@ -511,12 +534,13 @@ function info(){
   $("poolInfo").textContent=`簡單題 ${c} 題、難題 ${ch} 題（重複的會自動去掉）。各隊隨機出題、彼此不重複；`+(Math.min(c,ch)<need?`以 ${tn} 隊來說，兩個題庫建議各至少 ${need} 題，不然後面的隊伍可能抽到別隊出過的題目。`:"數量足夠。");
 }
 ["tTeams","tP"].forEach(id=>$(id).addEventListener("input",info));
-$("verNote").textContent="遊戲版本 12/16-5。最近幾場出過的題目會排到最後才出，避免和上一場（例如試玩）重複；想完全重新洗牌再按「清除出題紀錄」。";
+$("verNote").textContent="遊戲版本 12/17-3。最近幾場出過的題目會排到最後才出，避免和上一場（例如試玩）重複；想完全重新洗牌再按「清除出題紀錄」。";
 $("bRecent").onclick=()=>{recent=[];try{localStorage.removeItem(RK)}catch(e){}const b=$("bRecent");b.textContent="已清除 ✓";setTimeout(()=>{b.textContent="清除出題紀錄"},1500)};
 $("bReset").onclick=()=>{$("tP").value=split(DEF.p).join("\n");$("tPH").value=split(DEF.ph).join("\n");$("tTP").value=split(DEF.tp).join("\n");info()};
 
-let actx=null,master=null,NB=null,curBus=null,pvBus=null,seqT=[];
+let actx=null,master=null,NB=null,curBus=null,pvBus=null,seqT=[],AN=null,ANB=null;
 function unlockAudio(){if(ROLE==="pad"||ROLE==="remote"||ROLE==="guess")return;try{if(!actx){actx=new (window.AudioContext||window.webkitAudioContext)();master=actx.createGain();master.gain.value=.8;master.connect(actx.destination);
+  try{AN=actx.createAnalyser();AN.fftSize=256;AN.smoothingTimeConstant=.8;master.connect(AN);ANB=new Uint8Array(AN.frequencyBinCount)}catch(e){AN=null}
   NB=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);const c=NB.getChannelData(0);for(let i=0;i<c.length;i++)c[i]=Math.random()*2-1}
   if(actx.resume)actx.resume()}catch(e){}bgmApply()}
 const on=()=>actx&&cfg.sound!==false;
@@ -569,15 +593,45 @@ function playStep(s,at,out){const bar=s>>4,i=s&15,r=ROOT[bar];
   BASS.forEach(([st,m,len])=>{if(i===st)osc(r*m,at,len*ST*.95,{type:"sawtooth",v:.2,lp:420,att:.01,hold:.7},out)});
   if(i===0)CH[bar].forEach(f=>osc(f,at,16*ST,{type:"triangle",v:.03,att:.25,hold:.6,lp:1600},out));
   LEAD.forEach(([st,f,len,from])=>{if(s===st)osc(f,at,len*ST,{type:"sine",v:.06,att:.04,hold:.75,vib:7,from,glide:.12},out)})}
-function tickBgm(){if(!bg)return;try{while(bg.next<actx.currentTime+.15){playStep(bg.step,bg.next,bg.g);bg.next+=ST*(bg.step%2?1-SW:1+SW);bg.step=(bg.step+1)%64}}catch(e){}}
-function startBuilt(){const g=actx.createGain();g.gain.value=.0001;g.connect(master);bg={g,next:actx.currentTime+.15,step:0,timer:setInterval(tickBgm,25)}}
-function stopBuilt(){const b=bg;bg=null;clearInterval(b.timer);try{b.g.gain.setTargetAtTime(0,actx.currentTime,.1)}catch(e){}setTimeout(()=>{try{b.g.disconnect()}catch(e){}},1500)}
+/* 夜城 Soul (original): 98 BPM swung R&B groove, Rhodes-style electric piano on Dm9-Gm9-Bbmaj9-A7(b9), warm walking bass with approach notes, light-drive guitar stabs, soulful lead with slides and echo; 8-bar loop */
+const NT_ST=60/98/4,NT_SW=.16,NT_ROOT=[73.42,98,58.27,55],
+ NT_CH=[[174.61,220,261.63,329.63],[233.08,293.66,349.23,440],[293.66,349.23,440,523.25],[277.18,329.63,392,466.16]],
+ NT_BASS=[[0,1,3],[3,1,1],[6,2,1],[8,1.5,2],[11,1,1]],NT_COMP=[[0,3],[6,2],[10,3]],
+ NT_LEAD=[[[2,440,2],[4,523.25,2,493.88],[6,587.33,4],[12,698.46,2],[14,659.26,2]],[[0,587.33,6,659.26],[8,466.16,2],[10,440,2],[12,392,4]],[[2,349.23,2],[4,440,2],[6,523.25,4],[10,587.33,2],[12,698.46,4,659.26]],[[0,659.26,4],[4,554.37,4],[8,466.16,2],[10,440,6,415.3]]];
+const ntStep=s=>NT_ST*(s%2?1-NT_SW:1+NT_SW);
+function nightBus(b){const g=b.g,pump=actx.createGain();pump.connect(g);
+  const pre=actx.createGain(),ws=actx.createWaveShaper(),cab=actx.createBiquadFilter(),post=actx.createGain(),c=new Float32Array(1024);
+  for(let i=0;i<1024;i++){const x=i/511.5-1;c[i]=Math.tanh(x*2.2)/Math.tanh(2.2)}ws.curve=c;cab.type="lowpass";cab.frequency.value=2600;post.gain.value=.5;
+  pre.connect(ws);ws.connect(cab);cab.connect(post);post.connect(g);
+  const dl=actx.createDelay(1),fb=actx.createGain(),wet=actx.createGain(),dlf=actx.createBiquadFilter();dl.delayTime.value=NT_ST*3;fb.gain.value=.35;wet.gain.value=.45;dlf.type="lowpass";dlf.frequency.value=2200;
+  dl.connect(dlf);dlf.connect(fb);fb.connect(dl);dlf.connect(wet);wet.connect(g);
+  const trem=actx.createGain(),lfo=actx.createOscillator(),lg=actx.createGain();lfo.frequency.value=4.2;lg.gain.value=.18;trem.gain.value=.82;lfo.connect(lg);lg.connect(trem.gain);lfo.start();trem.connect(pump);
+  const comp=actx.createDynamicsCompressor();comp.threshold.value=-14;comp.ratio.value=3;comp.attack.value=.01;comp.release.value=.2;
+  const mk=actx.createGain();mk.gain.value=1.6;try{g.disconnect()}catch(e){}g.connect(comp);comp.connect(mk);mk.connect(master);
+  Object.assign(b,{pump,gtr:pre,dly:dl,ep:trem,lfo,comp,mk})}
+function playNight(s,at,b){const g=b.g,bar=s>>4,i=s&15,ch=bar&3,r=NT_ROOT[ch],nx=NT_ROOT[(ch+1)&3],B=bar>=4,cv=NT_CH[ch];
+  if(i===0||i===7||i===10){osc(120,at,.38,{type:"sine",f2:42,v:.85},g);if(i===0)try{b.pump.gain.setValueAtTime(.6,at);b.pump.gain.linearRampToValueAtTime(1,at+.25)}catch(e){}}
+  if(i===4||i===12){nz(at,.2,.3,"bandpass",1800,0,g);[0,.011,.024].forEach(d=>nz(at+d,.16,.16,"bandpass",1200,0,g))}
+  if(i===7||i===15)nz(at,.06,.06,"bandpass",2000,0,g);
+  if(i%2===0)nz(at,.035,i%4===2?.07:.045,"highpass",8000,0,g);else nz(at,.025,.025,"highpass",9000,0,g);
+  NT_BASS.forEach(([st,m,len])=>{if(i===st){osc(r*m,at,len*NT_ST,{type:"sine",v:.34,att:.008,hold:.7},b.pump);osc(r*m,at,len*NT_ST,{type:"triangle",v:.12,att:.008,hold:.6,lp:700},b.pump)}});
+  if(i===14)osc(nx*.944,at,2*NT_ST,{type:"sine",v:.3,att:.008,hold:.7,from:nx*.89,glide:.06},b.pump);
+  NT_COMP.forEach(([st,len])=>{if(i===st)cv.forEach(f=>{osc(f,at,len*NT_ST*1.3,{type:"sine",v:.05,att:.006,hold:.35},b.ep);osc(f*2,at,.25,{type:"sine",v:.012,att:.004},b.ep)})});
+  if(i===6||i===14)cv.slice(2).forEach(f=>osc(f*2,at,NT_ST*.8,{type:"sawtooth",v:.05,att:.003,hold:.4,lp:3000},b.gtr));
+  if(B){NT_LEAD[ch].forEach(([st,f,len,fr])=>{if(i===st){const o={type:"triangle",v:.09,att:.02,hold:.8,vib:5};if(fr){o.from=fr;o.glide=.09}osc(f,at,len*NT_ST,o,g);osc(f,at,len*NT_ST,{type:"triangle",v:.05,att:.02,hold:.8},b.dly)}});
+    if(i===0)cv.forEach(f=>osc(f/2,at,16*NT_ST,{type:"triangle",v:.014,att:.6,hold:.7},b.pump))}
+  if(i===0&&(bar===0||bar===4))nz(at,1.4,.1,"highpass",6000,0,g);
+  if(bar===7&&i===8)nz(at,8*NT_ST,.06,"bandpass",500,5000,g)}
+function tickBgm(){if(!bg)return;try{if(bg.kind==="night"){while(bg.next<actx.currentTime+.15){playNight(bg.step,bg.next,bg);bg.next+=ntStep(bg.step);bg.step=(bg.step+1)%128}return}
+  while(bg.next<actx.currentTime+.15){playStep(bg.step,bg.next,bg.g);bg.next+=ST*(bg.step%2?1-SW:1+SW);bg.step=(bg.step+1)%64}}catch(e){}}
+function startBuilt(kind){const g=actx.createGain();g.gain.value=.0001;g.connect(master);bg={g,kind:kind==="night"?"night":"built",next:actx.currentTime+.15,step:0};if(bg.kind==="night")nightBus(bg);bg.timer=setInterval(tickBgm,25)}
+function stopBuilt(){const b=bg;bg=null;clearInterval(b.timer);try{b.g.gain.setTargetAtTime(0,actx.currentTime,.1)}catch(e){}setTimeout(()=>{try{b.g.disconnect()}catch(e){}try{if(b.mk)b.mk.disconnect()}catch(e){}try{if(b.lfo)b.lfo.stop()}catch(e){}},1500)}
 function startFile(){if(!fileUrl){$("fileName").textContent="還沒選擇音樂檔";return}
   if(!fileEl){fileEl=new Audio();fileEl.loop=true;try{const n=actx.createMediaElementSource(fileEl);fileGain=actx.createGain();fileGain.gain.value=.0001;n.connect(fileGain);fileGain.connect(master)}catch(e){}}
   if(fileEl.src!==fileUrl)fileEl.src=fileUrl;const pr=fileEl.play();if(pr&&pr.catch)pr.catch(()=>{})}
-function bgmApply(){if(!actx)return;const m=cfg.music||"built";
-  if(m!=="built"&&bg)stopBuilt();if(m!=="file"&&fileEl)fileEl.pause();
-  if(m==="built"&&!bg)startBuilt();if(m==="file")startFile();level();$("mus").classList.toggle("off",m==="off")}
+function bgmApply(){if(!actx)return;const m=cfg.music||"built",want=m==="built"||m==="night"?m:null;
+  if(bg&&bg.kind!==want)stopBuilt();if(m!=="file"&&fileEl)fileEl.pause();
+  if(want&&!bg)startBuilt(want);if(m==="file")startFile();level();$("mus").classList.toggle("off",m==="off")}
 function idb(){return new Promise((res,rej)=>{try{const r=indexedDB.open("gta-bgm",1);r.onupgradeneeded=()=>r.result.createObjectStore("f");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
 function setFile(blob,name){if(fileUrl)URL.revokeObjectURL(fileUrl);fileUrl=URL.createObjectURL(blob);$("fileName").textContent="目前："+name}
 idb().then(db=>{const q=db.transaction("f").objectStore("f").get("bgm");q.onsuccess=()=>{const v=q.result;if(v&&v.blob)setFile(v.blob,v.name)}}).catch(()=>{});
@@ -588,6 +642,17 @@ $("tMus").onchange=()=>{cfg.music=$("tMus").value;store.set(CK,cfg);unlockAudio(
 $("tVol").oninput=()=>{cfg.vol=+$("tVol").value;store.set(CK,cfg);level()};
 $("mus").onclick=()=>{if(cfg.music==="off")cfg.music=cfg.lastMusic||"built";else{cfg.lastMusic=cfg.music;cfg.music="off"}$("tMus").value=cfg.music;store.set(CK,cfg);unlockAudio()};
 document.addEventListener("click",()=>unlockAudio(),{once:true,capture:true});
+/* skyline equalizer: on menus and result screens the brick columns light up with the music and sound effects; the 101 tower stays lit; silent = all bricks lit */
+(function(){const cols=[...document.querySelectorAll("#sky .c")],mid=Math.floor(cols.length/2),bricks=cols.map(c=>[...c.children]);let last=0,lit=true;
+  function full(){bricks.forEach((bs,i)=>{if(i!==mid)bs.forEach(b=>{b.style.opacity="";b.style.filter=""})});lit=true}
+  function tick(t){requestAnimationFrame(tick);if(t-last<50)return;last=t;
+    if(!AN||!ANB||document.hidden||document.body.classList.contains("playing")||calm()){if(!lit)full();return}
+    AN.getByteFrequencyData(ANB);let sum=0;for(let i=0;i<ANB.length;i++)sum+=ANB[i];if(sum<ANB.length*4){if(!lit)full();return}
+    lit=false;const half=Math.max(1,mid);
+    bricks.forEach((bs,i)=>{if(i===mid||!bs.length)return;const d=Math.abs(i-mid)/half,bin=Math.min(ANB.length-1,1+Math.round(Math.pow(d,1.4)*44)),
+      v=Math.min(1,ANB[bin]/200),h=bs.length,n=Math.max(1,Math.round(h*(.2+v*.95)));
+      bs.forEach((b,k)=>{const on=k>=h-n;b.style.opacity=on?"":"0.14";b.style.filter=on&&k===h-n?"brightness(1.6)":""})})}
+  if(cols.length)requestAnimationFrame(tick)})();
 
 const RK="gta-recent-v1";let recent=[];try{const r=JSON.parse(localStorage.getItem(RK)||"[]");if(Array.isArray(r))recent=r.filter(x=>typeof x==="string").slice(-400)}catch(e){}
 function noteRecent(w){recent=recent.filter(x=>x!==w);recent.push(w);if(recent.length>400)recent=recent.slice(-400);try{localStorage.setItem(RK,JSON.stringify(recent))}catch(e){}}
@@ -655,7 +720,7 @@ function openReady(){
   const t=teams[cur];
   $("rTag").textContent=tbQ?`同分加賽 · 第 ${tbQ.round+1} 輪`:"下一隊出任務";$("rName").textContent=tbQ?tbQ.list.map(i=>teams[i].name).join(" vs "):t.name;
   $("rRule").textContent=tbQ?`主持人當畫家，題目從簡單的加賽題庫抽。各隊同時搶答，最先答對的隊伍獲勝；每題 ${cfg.tb} 秒，沒人答對就自動換下一題，直到有人答對。`:
-    `限時 ${fmt(cfg.secs)}，${passTxt()}。`+(flashMode()?`題目在大螢幕亮 ${cfg.rev} 秒時，猜題者面向台下；題目消失後轉身看大螢幕猜。`:ansPad()?"題目只出現在畫圖者的 iPad，猜題者和台下一起看大螢幕猜，不用轉身。":"大螢幕整場顯示題目給台下，猜題者背對大螢幕、看猜題平板猜。")+"答對或 PASS 都要換下一位畫。";
+    `限時 ${fmt(cfg.secs)}，${passTxt()}。`+(flashMode()?`題目在大螢幕亮 ${cfg.rev} 秒時，猜題者面向台下；題目消失後轉身看大螢幕猜。`:ansPad()?"題目只出現在畫圖者的 iPad，猜題者和台下一起看大螢幕猜，不用轉身。":"大螢幕整場顯示題目給台下，猜題者背對大螢幕、看猜題平板猜。")+"同一個人畫到底，答對或 PASS 就換下一題。";
   $("count").style.display="none";$("rBtns").style.display="flex";show("ready");
 }
 let CD=0;
@@ -765,11 +830,11 @@ function endTurn(o){const g=G;if(!g||g.done)return;g.done=true;g.lock=true;g.rev
   saveGame();setTimeout(()=>{if(G!==g)return;G=null;showEnd(t,g.tb)},1500)}
 
 function showEnd(t,tb){
-  $("eName").textContent=t.name;
+  $("turnEnd").classList.remove("win");$("eName").textContent=t.name;
   if(tb){const r=tbQ.round,w=tbQ.list.find(i=>teams[i].tbs[r]>0);$("eName").textContent=tbQ.list.map(i=>teams[i].name).join(" vs ");$("eLog").innerHTML="";
-    if(w!=null){$("eHead").textContent="MISSION PASSED";$("eScore").textContent="WIN";$("eLabel").textContent=`${teams[w].name} 搶答成功`;SFX.passed()}
+    if(w!=null){$("eHead").textContent="MISSION PASSED";$("eScore").textContent="WIN";$("eLabel").textContent=`${teams[w].name} 搶答成功！`;$("turnEnd").classList.add("win");SFX.fanfare();setTimeout(confetti,400);setTimeout(()=>coins($("turnEnd")),550);setTimeout(()=>coins($("turnEnd")),950)}
     else{$("eHead").textContent="加賽中止";$("eScore").textContent="✗";$("eLabel").textContent="還沒分出勝負，可以再開始一次加賽"}
-    $("eFix").innerHTML=w!=null?tbQ.list.filter(i=>i!==w).map(i=>`<button class="ghost" id="bFix-${i}">選錯了？改判 ${esc(teams[i].name)} 獲勝</button>`).join(""):"";
+    $("eFix").innerHTML="";
     tbQ.i=tbQ.list.length;$("bEnd").textContent="看加賽結果"}
   else{$("eHead").textContent="MISSION PASSED";$("eScore").textContent="0";$("eLabel").textContent=`答對 ${t.score} 題`;
     const drawn=t.log.filter(l=>l.img);
