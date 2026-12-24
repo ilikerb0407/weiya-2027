@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尾牙音控台（GTA 對照版）</title>
+<style>
+:root{--ink:#1d0526;--plum:#2c0938;--plum2:#3d1250;--line:#5d2f73;--paper:#fbf6ff;--mute:#c9b3d6;--gold:#f0a82a;--green:#7ed957;--blue:#3fb0ff;--pink:#ff3e9a;
+--f:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei UI","Microsoft JhengHei",sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font-family:var(--f);background:var(--ink);color:var(--paper);font-size:16px;line-height:1.5;display:grid;grid-template:minmax(0,1fr) auto/240px minmax(0,1fr) 372px;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;border-radius:0;text-align:left;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+kbd{font:700 13px/1 var(--f);min-width:24px;height:24px;padding:0 6px;display:inline-grid;place-items:center;border:1px solid currentColor;border-bottom-width:3px;font-variant-numeric:tabular-nums;flex:none}
+/* run sheet */
+#run{overflow:auto;border-right:1px solid var(--line);padding:8px 0;background:var(--plum)}
+#run button{display:grid;grid-template-columns:52px 1fr;width:100%;padding:7px 12px 7px 14px;align-items:baseline;border-left:6px solid transparent}
+#run time{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+#run b{font-weight:500}
+#run button:hover{background:var(--plum2)}
+#run .done b{color:var(--mute)}
+#run .on{background:var(--gold);color:var(--ink);border-left-color:var(--paper)}
+#run .on b{font-weight:800}#run .on time{color:var(--ink)}
+/* stage */
+#stage{overflow:auto;padding:20px 26px 24px}
+#stage header{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;margin-bottom:14px}
+h1{font-size:38px;line-height:1.2;font-weight:900;color:var(--gold)}
+#stage header p{color:var(--mute);font-variant-numeric:tabular-nums}
+.pad{position:relative;margin-bottom:10px;background:var(--plum2);border:2px solid var(--line)}
+.hit{display:grid;grid-template-columns:auto 1fr auto;gap:2px 16px;align-items:center;width:100%;padding:13px 18px 14px}
+.seek{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 172px;gap:12px;align-items:center;padding:0 18px 10px 72px;margin-top:-6px;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums}
+.seek output:first-child{text-align:right}
+.seek input{-webkit-appearance:none;appearance:none;width:100%;height:28px;margin:0;background:none;cursor:pointer;touch-action:none}
+.seek input::-webkit-slider-runnable-track{height:8px;background:linear-gradient(90deg,transparent var(--p,0%),var(--rest,#5d2f73) var(--p,0%)),repeating-linear-gradient(90deg,transparent 0 18px,var(--gap,#3d1250) 18px 21px),linear-gradient(90deg,var(--blue),#b04fd6 45%,var(--pink) 70%,var(--gold))}
+.seek input::-moz-range-track{height:8px;background:linear-gradient(90deg,transparent var(--p,0%),var(--rest,#5d2f73) var(--p,0%)),linear-gradient(90deg,var(--blue),#b04fd6 45%,var(--pink) 70%,var(--gold))}
+.seek input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:26px;margin-top:-9px;background:var(--paper);border:0;border-radius:0}
+.seek input::-moz-range-thumb{width:12px;height:26px;background:var(--paper);border:0;border-radius:0}
+.live .seek{color:#5a3a6b}.live .seek input{--rest:#dccbe6;--gap:#fbf6ff}.live .seek input::-webkit-slider-thumb{background:var(--ink)}.live .seek input::-moz-range-thumb{background:var(--ink)}
+.resume{background:var(--green);color:var(--ink);font-weight:800;font-size:15px;padding:4px 10px;display:flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap}
+.resume[hidden]{display:flex;visibility:hidden}
+.resume kbd{font-size:12px;height:20px;min-width:0;grid-row:auto}
+.pad:hover{border-color:var(--gold)}
+.hit kbd{font-size:20px;min-width:38px;height:38px;grid-row:span 2}
+.pad strong{font-size:23px;line-height:1.3;font-weight:800}
+.pad span{grid-column:2;color:var(--mute);font-size:15.5px}
+.pad em{font-style:normal;font-size:14px;color:var(--mute);font-variant-numeric:tabular-nums;grid-row:1;grid-column:3;white-space:nowrap}
+.pad.sting strong{color:var(--pink)}
+.pad.fx{background:transparent}.pad.fx .hit{padding-top:8px;padding-bottom:9px}.fx.live em{font-size:0}.fx.live em::after{content:'再按一次就停';font-size:14px;font-weight:700}.pad.fx strong{font-size:19px;color:var(--blue)}.pad.fx kbd{height:32px}
+.pad.live{background:var(--paper);color:var(--ink);border-color:var(--paper);box-shadow:7px 7px 0 var(--pink)}
+.pad.live span,.pad.live em{color:#5a3a6b}.pad.live strong{color:var(--ink)}
+.pad i{position:absolute;left:0;bottom:0;height:6px;width:0;background:repeating-linear-gradient(90deg,transparent 0 18px,var(--paper) 18px 21px),linear-gradient(90deg,var(--blue),#b04fd6 45%,var(--pink) 70%,var(--gold));background-size:auto,560px 100%}
+.pad.live i{display:block}
+.swap{display:inline-block;margin:-4px 0 12px 74px;font-size:14px;color:var(--green);text-decoration:underline;text-underline-offset:3px;padding:2px 0}
+.gta{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:-2px 0 14px 74px;font-size:14px}.gta>span{color:var(--gold);font-weight:800;margin-right:2px}.gt{display:flex;flex-direction:column;min-height:44px;justify-content:center;padding:5px 12px;border:1px solid var(--line);line-height:1.3}.gt:hover{border-color:var(--gold)}.gt b{font-weight:700}.gt b::before{content:'▶ ';color:var(--gold);font-size:12px}.gt small{font-size:13px;color:var(--mute)}.gt.on{background:var(--gold);color:var(--ink);border-color:var(--gold)}.gt.on b::before,.gt.on small{color:var(--ink)}
+#yt{margin:-4px 0 18px;padding-bottom:16px;border-bottom:1px solid var(--line);scroll-margin-bottom:250px}#yt[hidden]{display:none}.yth{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:8px}.yth strong{font-size:15px;line-height:1.35;color:var(--gold)}#ytX{border:1px solid var(--line);padding:6px 12px;font-size:14px;font-weight:700;flex:none}#ytX:hover{border-color:var(--paper)}.ytbox{position:relative;width:100%;aspect-ratio:16/9;min-height:200px;min-width:200px;background:#000}.ytbox iframe{position:absolute;inset:0;width:100%;height:100%;border:0}#ytN{font-size:13.5px;color:var(--mute);margin-top:6px}#ytN a{color:var(--green)}
+@media (max-width:999px){.gta{margin-left:14px}}
+#tip{border-left:6px solid var(--green);padding:4px 0 4px 14px;margin-top:16px;max-width:44em}
+#stage footer{margin-top:18px;display:flex;gap:10px}
+.go{border:2px solid var(--line);padding:8px 16px;display:flex;gap:10px;align-items:center;font-weight:700}
+.go:hover{border-color:var(--gold)}
+/* sfx = left hand of the keyboard */
+#sfx{border-left:1px solid var(--line);background:var(--plum);padding:18px 14px 14px 16px;overflow:auto}
+#sfx h2{font-size:17px;font-weight:800;margin-bottom:10px}
+.keys{display:grid;gap:8px}
+.keys div{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.keys div:nth-child(2){margin-left:10px;margin-right:-4px}.keys div:nth-child(3){margin-left:20px;margin-right:-8px}
+.key{height:82px;padding:8px 4px 6px 7px;background:var(--plum2);border:1px solid var(--line);border-bottom:5px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;font-weight:800;font-size:18px;line-height:1.25;white-space:nowrap}
+.key small{font-size:13px;font-weight:700;color:var(--blue)}
+.key u{text-decoration:none;color:var(--green);margin-left:6px}.key.live u{display:none}
+.key:hover{border-color:var(--blue)}
+.key.live{background:var(--blue);color:var(--ink);border-color:var(--blue);transform:translateY(3px);border-bottom-width:2px}.key.live small{color:var(--ink)}.key.live small::after{content:' 停止'}
+#songs{margin-top:18px;font-size:14.5px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+#songs button{color:var(--green);text-decoration:underline;text-underline-offset:3px;font-weight:700}
+/* transport */
+#bar{grid-column:1/-1;display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:14px 20px;align-items:center;background:#000;padding:12px 18px}
+#now{display:flex;flex-direction:column;min-width:0}
+#now strong{font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#now span{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums}
+#ctl{display:flex;gap:10px;align-items:stretch}
+#ctl button{display:flex;gap:10px;align-items:center;padding:10px 16px;font-weight:800;border:2px solid var(--line);white-space:nowrap}
+#ctl button:hover{border-color:var(--paper)}
+#bFade{background:var(--gold);color:var(--ink);border-color:var(--gold)!important}
+#bDuck[aria-pressed=true]{background:var(--green);color:var(--ink);border-color:var(--green)}
+#bKill{color:var(--pink)}
+#ctl{flex-wrap:wrap;justify-content:flex-end}#bFix{color:var(--blue)}#bFix.warn{background:var(--pink);color:var(--ink);border-color:var(--pink)!important}
+@media (max-width:999px){#bFix{grid-column:1/-1}}
+#ctl label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+#vol{width:110px;accent-color:var(--gold)}
+/* dialogs */
+dialog{margin:auto;border:0;padding:0;background:var(--plum);color:var(--paper);max-width:min(760px,94vw);max-height:92vh;overflow:auto;box-shadow:10px 10px 0 var(--pink)}
+dialog::backdrop{background:rgba(10,0,16,.86)}
+dialog>div{padding:28px 32px 30px}
+dialog h2{font-size:30px;line-height:1.25;font-weight:900;color:var(--gold);margin-bottom:12px}
+dialog ol,dialog p{margin-bottom:16px;max-width:42em}dialog ol{padding-left:1.4em}dialog li{margin-bottom:6px}
+.big{background:var(--gold);color:var(--ink);font-weight:900;font-size:20px;padding:12px 26px}
+.big[disabled]{background:var(--line);color:var(--mute);cursor:default}
+table{border-collapse:collapse;width:100%;margin-bottom:18px;font-size:15px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mute);font-weight:500}
+td:first-child{font-weight:800;white-space:nowrap}.ok{color:var(--green);font-weight:700}
+@media (max-height:720px) and (min-width:1000px){#stage{padding:12px 22px}h1{font-size:30px}#stage header{margin-bottom:8px}.hit{padding:6px 16px 8px}.pad{margin-bottom:7px}.pad strong{font-size:20px}.seek{padding-bottom:5px;margin-top:-6px}.seek input{height:22px}#tip{margin-top:10px}#stage footer{margin-top:12px}.go{padding:6px 14px}#run button{padding-top:5px;padding-bottom:5px}.key{height:70px}#sfx{padding-top:12px}#bar{padding:9px 18px}}
+@media (max-width:1180px) and (min-width:1000px){body{grid-template-columns:190px minmax(0,1fr) 316px}.key{font-size:16px}.seek{grid-template-columns:38px minmax(0,1fr) 38px 150px;padding-left:16px;gap:8px}#ctl button{padding:9px 11px}}
+@media (max-width:999px){html,body{height:auto}body{display:block;overflow:auto;padding-bottom:190px}
+#run{display:flex;overflow-x:auto;border:0;border-bottom:1px solid var(--line);padding:0;position:sticky;top:0;z-index:3}#run button{display:block;width:auto;flex:none;border-left:0;padding:8px 14px}#run time{display:block;font-size:12px}#run b{white-space:nowrap}
+#stage{padding:16px 16px 20px}h1{font-size:30px}.hit{padding:12px 14px 14px;gap:2px 12px}.seek{grid-template-columns:38px minmax(0,1fr) 38px;padding:0 14px 12px;gap:10px}.resume{grid-column:1/-1;padding:9px}.resume[hidden]{display:none}.pad strong{font-size:20px}.swap{margin-left:14px}
+#sfx{border:0;border-top:1px solid var(--line);padding:16px}.keys div:nth-child(n){margin:0}.key{height:72px;font-size:17px}
+#bar{position:fixed;left:0;right:0;bottom:0;z-index:4;grid-template-columns:1fr;gap:8px;padding:10px 14px 14px}#ctl{display:grid;grid-template-columns:1fr 1fr}#ctl button{justify-content:center;padding:9px 8px;font-size:15px;white-space:normal}#ctl label{display:none}#bar kbd,.pad kbd{display:none}.pad span{grid-column:1}.hit{grid-template-columns:1fr auto}.pad em{grid-column:2}dialog>div{padding:22px 20px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<nav id="run" aria-label="流程"></nav>
+<main id="stage"></main>
+<aside id="sfx"><section id="yt" hidden aria-label="GTA 版片段"><div class="yth"><strong id="ytT"></strong><button id="ytX">關閉</button></div><div class="ytbox"><div id="ytP"></div></div><p id="ytN"></p></section><h2>短音效，再按一次就停</h2><div class="keys" id="keys"></div><p id="songs"></p></aside>
+<section id="bar" aria-label="播放控制"><div id="now" aria-live="polite"><strong>沒有播放</strong><span></span></div>
+<div id="ctl"><label>音量<input id="vol" type="range" min="0" max="100" value="85"></label>
+<button id="bGap"><kbd>0</kbd>空檔音樂</button><button id="bDuck" aria-pressed="false"><kbd>M</kbd>壓低，讓人講話</button><button id="bFade"><kbd>空白鍵</kbd>淡出停止</button><button id="bKill"><kbd>Esc</kbd>立刻全靜音</button><button id="bFix" title="聲音突然不見時按這裡，會從剛剛的地方接著播">沒聲音？重新接上</button></div></section>
+<dialog id="dStart"><div><h2>尾牙音控台（GTA 對照版）</h2><p>先選段落，再按按鈕，就會播放。短音效再按一次就停。</p><p>有些段落下面有「聽 GTA 版」，按了會直接在這頁播那一段（電腦在右邊，手機在下方），播到片段結尾會自己停。需要網路，沒有 YouTube Premium 的話，可能會先跳廣告。</p><p>用手機聽的話，記得關掉靜音模式。尾牙當天請用資料夾裡的離線版，不用網路。</p><button class="big" id="bStart" disabled>音效載入中</button></div></dialog>
+<dialog id="dSongs"><div><h2>換成正式歌曲</h2><p>把買來的歌改成下面的檔名，放進這個檔案旁邊的「自選歌曲」資料夾，再重新整理這一頁。找到檔案時，按鈕會自動改播正式歌曲。沒放的就播原創音樂。</p><table id="tSongs"></table><p>副檔名用 .m4a 或 .mp3 都可以。進場和用餐可以放很多首，依 01-1、01-2、01-3 接續播放，最多 12 首。</p><p>右邊的短音效也能換：檔名用按鍵的字母，例如 F.mp3 會換掉 F 的喇叭。</p><button class="big" id="bCloseSongs">關閉</button></div></dialog>
+<script>
+const MAN={"01": {"loop": 1, "s": 0.25, "e": 129.480771, "d": 129.230771}, "01h": {"loop": 0, "s": 0.25, "e": 5.25, "d": 5.0}, "02": {"loop": 0, "s": 0, "e": 48.262494, "d": 48.262494}, "03": {"loop": 0, "s": 0, "e": 21.436349, "d": 21.436349}, "04A": {"loop": 0, "s": 0, "e": 13.1, "d": 13.1}, "04B": {"loop": 1, "s": 0.25, "e": 65.704535, "d": 65.454535}, "04Bh": {"loop": 0, "s": 0.25, "e": 5.25, "d": 5.0}, "05": {"loop": 1, "s": 0.25, "e": 61.202381, "d": 60.952381}, "05h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "06": {"loop": 0, "s": 0, "e": 27.725805, "d": 27.725805}, "07": {"loop": 1, "s": 0.25, "e": 60.25, "d": 60.0}, "07h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "08": {"loop": 0, "s": 0, "e": 5.2, "d": 5.2}, "09": {"loop": 0, "s": 0, "e": 17.088231, "d": 17.088231}, "10": {"loop": 1, "s": 0.25, "e": 55.634626, "d": 55.384626}, "10h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "11": {"loop": 1, "s": 0.25, "e": 51.45, "d": 51.2}, "11h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "12": {"loop": 1, "s": 0.25, "e": 134.203492, "d": 133.953492}, "12h": {"loop": 0, "s": 0.25, "e": 6.25, "d": 6.0}, "13A": {"loop": 1, "s": 0.25, "e": 66.456893, "d": 66.206893}, "13Ah": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "13B": {"loop": 1, "s": 0.25, "e": 66.456893, "d": 66.206893}, "13Bh": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "14": {"loop": 1, "s": 0.25, "e": 58.431814, "d": 58.181814}, "14h": {"loop": 0, "s": 0.25, "e": 5.25, "d": 5.0}, "15": {"loop": 1, "s": 0.25, "e": 106.916667, "d": 106.666667}, "15h": {"loop": 0, "s": 0.25, "e": 6.25, "d": 6.0}, "16": {"loop": 0, "s": 0, "e": 7.2, "d": 7.2}, "S01": {"loop": 0, "s": 0, "e": 1.640975, "d": 1.640975}, "S02": {"loop": 0, "s": 0, "e": 1.108435, "d": 1.108435}, "S03": {"loop": 0, "s": 0, "e": 12.2, "d": 12.2}, "S04": {"loop": 0, "s": 0, "e": 3.03873, "d": 3.03873}, "S05": {"loop": 0, "s": 0, "e": 9.999048, "d": 9.999048}, "S06": {"loop": 0, "s": 0, "e": 7.706825, "d": 7.706825}, "S07": {"loop": 0, "s": 0, "e": 2.124921, "d": 2.124921}, "S08": {"loop": 0, "s": 0, "e": 3.260363, "d": 3.260363}, "S09": {"loop": 0, "s": 0, "e": 5.154059, "d": 5.154059}, "S10": {"loop": 0, "s": 0, "e": 2.703311, "d": 2.703311}, "S11": {"loop": 0, "s": 0, "e": 5.88907, "d": 5.88907}, "S12": {"loop": 0, "s": 0, "e": 3.957347, "d": 3.957347}, "S13": {"loop": 0, "s": 0, "e": 1.870091, "d": 1.870091}, "S14": {"loop": 0, "s": 0, "e": 5.032268, "d": 5.032268}, "S15": {"loop": 0, "s": 0, "e": 3.416848, "d": 3.416848}};
+const NAME={'01':'進場音樂','02':'開場','03':'上台音樂','04':'資深員工獎','05':'小朋友紅包','06':'開桌儀式','07':'抽獎中','08':'公布得獎','09':'頭獎公布','10':'海盜桶進行中','11':'猜拳王進行中','12':'用餐音樂','13A':'隊伍上台、公布冠軍','13B':'畫圖猜題中','14':'總經理紅包','15':'散場音樂','16':'任務完成',S01:'答對',S02:'答錯',S03:'倒數 10 秒',S04:'時間到',S05:'鼓聲 8 秒',S06:'掌聲歡呼',S07:'收銀機金幣',S08:'DJ 喇叭',S09:'跑車呼嘯',S10:'吐槽咚咚鏘',S11:'尷尬烏鴉',S12:'失敗喇叭',S13:'插劍',S14:'海盜彈飛',S15:'剪刀石頭布'};
+// type: m=music (replaces what is playing), t=sting (stops music, plays once), f=effect on top of music
+const TYPE=id=>['08','09','16','S05'].includes(id)?'t':id[0]=='S'?'f':'m';
+const P=(id,when,label)=>({id,when,label});
+const SEG=[
+{t:'17:30',n:'進場',r:'17:30–18:00',p:'簡報第 1 頁',a:[P('01','17:30 開門就按，會一直循環。')],tip:'18:00 開場前 10 秒按空白鍵，讓音樂慢慢淡出。'},
+{t:'18:00',n:'開場',r:'18:00',p:'簡報第 1 頁，影片在第 2 頁',a:[P('02','燈暗、主持人準備出場時按。前 7 秒是引擎聲，第 8 秒音樂炸開，主持人這時走出來。')],tip:'開場影片自己有聲音。播影片前先按空白鍵，確定這裡沒有音樂。'},
+{t:'18:00',n:'總經理致詞',r:'18:00–18:25',p:'簡報第 3–5 頁',a:[P('03','主持人喊出名字時按。總經理走到麥克風前，按空白鍵淡出。每一位都再按一次。','上台音樂'),P('S06','致詞結束時按。')],tip:'致詞中間不放任何音樂。'},
+{t:'18:25',n:'資深員工獎',r:'18:25–18:40',p:'簡報第 6 頁',a:[P('04','主持人說「頒發資深員工獎」時按。先吹號角，10 秒後自動接頒獎音樂，一直循環。'),P('S06','拍合照時按。')],tip:'唸得獎名字時按 M 壓低，唸完再按一次 M 回來。'},
+{t:'接著',n:'小朋友紅包',r:'18:40 前，接在資深員工獎後面',p:'簡報第 7 頁',a:[P('05','請小朋友上台時按，會一直循環。')],tip:'發完紅包按空白鍵淡出。'},
+{t:'接著',n:'開桌儀式',r:'接在小朋友紅包後面',p:'簡報第 8 頁',a:[P('06','畫面出現 LOADING 時按。前 8 秒聲音一路升高，第 8 秒鑼響，主持人這時喊「開桌」。')],tip:'活動流程表沒有列這一段，時間請再跟主持人確認。'},
+{t:'18:45',n:'抽獎 A',r:'18:45–19:00',p:'簡報第 9 頁',a:[P('07','開始抽的時候按，會一直循環。'),P('08','得獎名字出現時按。抽獎音樂會自動停。')],tip:'下一輪再從 1 開始。主持人唸名字時不要放音樂。'},
+{t:'19:05',n:'海盜桶',r:'19:05–19:20',p:'簡報第 10 頁，結束翻第 11 頁',a:[P('03','隊伍上台時按。','隊伍上台'),P('10','插第一把劍之前按，會一直循環。'),P('S13','每插一把劍按一次，來不及可以不按。'),P('S14','海盜跳出來就按。'),P('16','簡報翻到 MISSION PASSED 時按。')]},
+{t:'19:25',n:'猜拳王',r:'19:25–19:40',p:'簡報第 12 頁，結束翻第 13 頁',a:[P('11','大家掃碼加入時就可以按，會一直循環。'),P('S15','主持人喊「剪刀、石頭、布」時按，第三聲是「布」。'),P('16','簡報翻到 MISSION PASSED 時按。')],tip:'主持人說明規則時按 M 壓低。'},
+{t:'19:40',n:'用餐',r:'19:40–20:00',p:'簡報第 14 頁',a:[P('12','宣布用餐時按，會一直循環，音量本來就比較小。')]},
+{t:'20:00',n:'抽獎 B',r:'20:00–20:15',p:'簡報第 15–27 頁',a:[P('07','開始抽的時候按，會一直循環。'),P('08','得獎名字出現時按。抽獎音樂會自動停。')],tip:'一共 12 個獎，每個獎都是先按 1、再按 2。'},
+{t:'20:20',n:'看圖說「畫」',r:'20:20–20:35',p:'簡報第 28 頁，結束翻第 29 頁',a:[P('13A','隊伍上台時按。最後公布冠軍時再按一次。'),P('13B','每隊開始畫的時候按，聲音比較小，不會蓋過猜題。'),P('16','簡報翻到 MISSION PASSED 時按。')],tip:'遊戲網頁自己有答對和時間的音效，這裡不用另外按。'},
+{t:'待定',n:'總經理紅包',r:'時間待定，暫排在看圖說「畫」之後',p:'簡報第 30 頁',a:[P('14','總經理拿出紅包時按，會一直循環。'),P('S07','喊出金額時按。')]},
+{t:'20:40',n:'抽獎 C',r:'20:40–20:55',p:'簡報第 31–36 頁',a:[P('07','開始抽的時候按，會一直循環。'),P('08','五獎到二獎，得獎名字出現時按。'),P('S05','開頭獎之前按。第 8 秒會有一聲重擊，這時揭曉名字。'),P('09','頭獎名字出現時按，只用這一次。')]},
+{t:'21:00',n:'散場',r:'21:00',p:'簡報第 37 頁',a:[P('15','主持人說完結語時按，會一直循環到大家離開。'),P('S06','主持人鞠躬時按。')]}];
+const KEYS=[['KeyQ','S01'],['KeyW','S02'],['KeyE','S03'],['KeyR','S04'],['KeyA','S06'],['KeyS','S07'],['KeyD','S05'],['KeyF','S08'],['KeyZ','S10'],['KeyX','S11'],['KeyC','S12'],['KeyV','S09']];
+const SHORT={S01:'答對',S02:'答錯',S03:'倒數',S04:'時間到',S05:'鼓聲',S06:'掌聲',S07:'金幣',S08:'喇叭',S09:'跑車',S10:'吐槽',S11:'尷尬',S12:'失敗'};
+const SLOTS=[['01-1','進場','Speedboat Sunset'],['01-2','進場','Ambulance Ride'],['01-3','進場','Getaway Driver'],['02','開場','Starting From Zero'],['07','三次抽獎','Payday (IV)'],['10','海盜桶','Pusher'],['11','猜拳王','Party Hard'],['12-1','用餐','自己挑'],['13A','看圖說「畫」上台、冠軍','Flower In A Hurricane'],['15','散場','自己挑']];
+// GTA VI score clips (official Justice uploads, same videos as the EMCT 尾牙離線 playlist): [name, YouTube id, start s, end s, what to listen for]
+const GTA={'01':[['Speedboat Sunset','yIu66zFBAl0',136,212,'2:46 炸開'],['Ambulance Ride','Ut0zqIXuY6s',144,268,'慢慢疊上去'],['Getaway Driver','gYFKjHQyZzQ',128,182,'2:16 全開']],
+'02':[['Starting From Zero','hYvK824FQK8',101,156,'1:49 炸開，主持人走出來']],
+'07':[['Payday (IV)','ErqgbYl0nco',64,134,'1:20 喊名字']],
+'10':[['Pusher','Ip_Kc3EQiOI',20,182,'重低音一路壓著'],['Pusher（最後幾把劍）','Ip_Kc3EQiOI',270,410,'4:52 最大聲']],
+'11':[['Party Hard','s6FR6pN7hTs',16,126,'0:32 炸開'],['Party Hard（決賽）','s6FR6pN7hTs',126,188,'2:38 衝最後一次']],
+'13A':[['Flower In A Hurricane（上台）','5dPwBWvmcbQ',48,125,'1:05 副歌'],['Flower In A Hurricane（公布冠軍）','5dPwBWvmcbQ',141,208,'2:43 喊冠軍']]};
+const CG={'12':.32,'13B':.3,'01':.5};           // bought songs are mastered louder than ours
+const $=s=>document.querySelector(s);const fmt=s=>{s=Math.max(0,Math.round(s));return (s/60|0)+':'+String(s%60).padStart(2,'0')};
+let vol=.85;try{const v=localStorage.getItem('vol');if(v)vol=+v}catch(e){}
+// the audio engine; rebuilt from scratch if the browser loses the sound output
+let AC,master,mus,lim,G=0,fixing=false,started=false;
+function mkAC(){AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();mus=AC.createGain();lim=AC.createDynamicsCompressor();
+lim.threshold.value=-3;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.12;lim.knee.value=2;mus.connect(master);master.connect(lim);lim.connect(AC.destination);
+master.gain.value=vol*vol;AC.onstatechange=health}
+mkAC();$('#vol').value=vol*100;
+const bufs={},pend={};
+function dec(id){if(bufs[id])return Promise.resolve(bufs[id]);if(pend[id])return pend[id];
+ const g=G,x=AC;return pend[id]=fetch('audio/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(u=>new Promise((ok,no)=>x.decodeAudioData(u,ok,no))).then(b=>{if(g==G){bufs[id]=b;delete pend[id]}return b},e=>{if(g==G)delete pend[id];throw e})}
+const isLoop=id=>MAN[id]&&MAN[id].loop;
+// ---- bought songs beside this file
+const own={},useOwn={};
+function probe(base){return new Promise(ok=>{const ex=['m4a','mp3'];let i=0;const go=()=>{if(i>=ex.length)return ok(null);const u='自選歌曲/'+base+'.'+ex[i++],a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>ok({u,f:base+u.slice(u.lastIndexOf('.')),d:a.duration});a.onerror=go;a.src=u};go()})}
+async function findSongs(){for(const id of ['01','02','03','04','05','06','07','10','11','12','13A','13B','14','15']){let l=[];const one=await probe(id);if(one)l=[one];else if(id=='01'||id=='12'){for(let k=1;k<=12;k++){const s=await probe(id+'-'+k);if(!s)break;l.push(s)}}if(l.length){own[id]=l;useOwn[id]=true}}for(const [c,id] of KEYS)if(id!='S05'){const f=await probe(KN(c));if(f){own[id]=[f];useOwn[id]=true}}keycaps();draw();songs()}
+// ---- playback
+let cur=null,duck=false,fx={},tok=0;
+const dg=()=>duck?.2:1;
+function ramp(p,v,s,ac){const t=(ac||AC).currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(v,t+s)}
+// position on a music track's own time line; loops fold back into one pass
+const HORN=9.6,full=id=>id=='04'?HORN+MAN['04B'].d:MAN[id].d;
+const last={};let lastId=null;
+// copies that are still fading out; anything new hurries them off so two tracks never play on top of each other
+const ghosts=new Set();
+function hush(id){ghosts.forEach(c=>{const s=c.id==id?.02:.25;if(c.el){if(c.id==id)c.cut=true;else c.fast=true}else{ramp(c.g.gain,0,s,c.ac);c.src.forEach(x=>{try{x.stop(c.ac.currentTime+s+.01)}catch(e){}})}});ghosts.clear()}
+function posNow(){if(!cur)return 0;if(cur.el)return cur.el.currentTime||0;const t=Math.max(0,cur.ac.currentTime-cur.t0),T=full(cur.id);return cur.id=='04'?(t<T?t:HORN+(t-HORN)%MAN['04B'].d):cur.loopFrom!=null?t%T:Math.min(t,T)}
+const lenNow=id=>cur&&cur.id==id&&cur.el?(cur.el.duration||0):useOwn[id]&&own[id]?own[id][(last[id]&&last[id].i)||0].d:full(id);
+function keep(id,p,i){if(p>.4){last[id]={p,i:i||0};lastId=id}else{delete last[id];if(lastId==id)lastId=null}}
+const resume=id=>{id=id||lastId;if(id&&last[id])play(id,last[id].p,last[id].i)};
+function seek(id,p){if(cur&&cur.id==id){if(cur.el)cur.el.currentTime=p;else play(id,p,0,true)}else{keep(id,p,last[id]&&last[id].i);draw()}}
+function stopCur(s,forget){if(!cur)return;const c=cur;if(!forget&&TYPE(c.id)=='m')keep(c.id,posNow(),c.i);cur=null;ghosts.add(c);setTimeout(()=>ghosts.delete(c),s*1000+300);if(c.el){c.fade=true;const v0=c.el.volume,t0=performance.now();const iv=setInterval(()=>{const k=c.cut?1:Math.min(1,(performance.now()-t0)/((c.fast?Math.min(s,.25):s)*1000));c.el.volume=v0*(1-k);if(k>=1){clearInterval(iv);c.el.pause();c.el.src=''}},25)}
+ else{ramp(c.g.gain,0,s,c.ac);c.src.forEach(x=>{try{x.stop(c.ac.currentTime+s+.01)}catch(e){}})}}
+function elVol(){if(cur&&cur.el&&!cur.fade)cur.el.volume=Math.min(1,vol*vol*(CG[cur.id]||.6)*dg())}
+async function play(id,from=0,i=0,same=false){AC.resume();const ty=TYPE(id);
+ if(ty=='f')return effect(id);if(!same)ytPause();
+ if(cur&&cur.id==id&&!same){if(id=='S05'){tok++;stopCur(.05);draw()}else flash();return}
+ const my=++tok;if(!same)setDuck(false);
+ if(useOwn[id]&&own[id]){hush(id);stopCur(.3);const c={id,el:new Audio(),i:Math.min(i,own[id].length-1),list:own[id]};cur=c;const go=at=>{c.el.src=c.list[c.i].u;c.el.loop=c.list.length==1&&(isLoop(id)||id=='04');if(at)c.el.currentTime=at;elVol();c.el.play().catch(()=>{if(cur==c){useOwn[id]=false;cur=null;play(id)}})};
+  c.el.onended=()=>{if(cur!=c)return;if(c.list.length>1){c.i=(c.i+1)%c.list.length;go(0)}else{cur=null;delete last[id];draw()}};go(from);mark(id);draw();return}
+ const ids=id=='04'?['04A','04B','04Bh']:isLoop(id)?[id,id+'h']:[id];
+ const b=await Promise.all(ids.map(dec));if(my!=tok)return;hush(id);stopCur(same?.02:ty=='t'?.12:.3,same);
+ const g=AC.createGain();g.connect(ty=='t'?master:mus);const t=AC.currentTime+.03,c={id,g,src:[],t0:t-from,ac:AC};
+ if(from>0){g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(1,t+(same?.06:.35))}
+ const src=(buf,at,off,out)=>{const s=AC.createBufferSource();s.buffer=buf;s.connect(out);s.start(at,off);c.src.push(s);return s};
+ // a loop: clean opening first, then the seamless loop takes over at the same spot
+ const loop=(lid,buf,hb,at,off)=>{const m=MAN[lid],h=MAN[lid+'h'].d;let T=at;const gl=AC.createGain();gl.connect(g);if(off<h){T=at+h-off;const gh=AC.createGain();gh.connect(g);gh.gain.setValueAtTime(1,at);gh.gain.setValueAtTime(1,T);gh.gain.linearRampToValueAtTime(0,T+.03);src(hb,at,m.s+off,gh).stop(T+.04);gl.gain.setValueAtTime(0,at);gl.gain.setValueAtTime(0,T);gl.gain.linearRampToValueAtTime(1,T+.03)}
+  const s=AC.createBufferSource();s.buffer=buf;s.connect(gl);s.loop=true;s.loopStart=m.s;s.loopEnd=m.e;s.start(T,m.s+Math.max(off,h));c.src.push(s)};
+ if(id=='04'){if(from<HORN)src(b[0],t,from,g);loop('04B',b[1],b[2],t+Math.max(0,HORN-from),Math.max(0,from-HORN));c.loopFrom=HORN;c.len=MAN['04B'].d}
+ else if(isLoop(id)){loop(id,b[0],b[1],t,from);c.len=MAN[id].d;c.loopFrom=0}
+ else{c.len=MAN[id].d;src(b[0],t,from,g).onended=()=>{if(cur==c){cur=null;delete last[id];if(lastId==id)lastId=null;draw()}}}
+ cur=c;mark(id);draw()}
+function stopFx(id,s=.04){const f=fx[id];if(!f)return;delete fx[id];if(f.el){f.el.pause();light(id,0);return}ramp(f.g.gain,0,s,f.ac);try{f.s.stop(f.ac.currentTime+s+.02)}catch(e){}light(id,0)}
+async function effect(id){if(fx[id]){stopFx(id);return}
+ if(useOwn[id]&&own[id]){const el=new Audio(own[id][0].u);el.volume=Math.min(1,vol*vol*1.1);fx[id]={el};light(id,1);mark(id);el.onended=()=>{if(fx[id]&&fx[id].el==el){delete fx[id];light(id,0)}};el.play().catch(()=>{delete fx[id];light(id,0);useOwn[id]=false;keycaps();effect(id)});return}
+ const q=G,b=await dec(id);if(fx[id])return;if(q!=G)return effect(id);const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=.95;s.connect(g);g.connect(master);s.start();fx[id]={s,g,ac:AC};light(id,1);s.onended=()=>{if(fx[id]&&fx[id].s==s){delete fx[id];light(id,0)}};mark(id)}
+function light(id,on){document.querySelectorAll('[data-id="'+id+'"]').forEach(e=>e.classList.toggle('live',!!on))}
+function flash(){const n=$('#now span');n.textContent='已經在播放了。要從頭，把進度條拉到最左邊。'; hold=performance.now()+2500}
+let hold=0;
+function setDuck(v){duck=v;ramp(mus.gain,dg(),.35);elVol();$('#bDuck').setAttribute('aria-pressed',v);$('#bDuck').lastChild.textContent=v?'壓低中，按一下恢復':'壓低，讓人講話'}
+const fade=()=>{tok++;if(!cur)Object.keys(fx).forEach(k=>stopFx(k,.4));stopCur(2.5);draw();setTimeout(()=>{if(!cur&&duck)setDuck(false)},2600)};
+const kill=()=>{tok++;stopCur(.04);Object.keys(fx).forEach(k=>stopFx(k));if(duck)setDuck(false);draw()};
+// ---- if the browser loses the sound output (Safari after switching away, headphones or speakers changing),
+// build a fresh audio engine and carry on from the same spot; the old one keeps playing until the new one is ready
+const idsOf=id=>id=='04'?['04A','04B','04Bh']:isLoop(id)?[id,id+'h']:[id];
+const SAFARI=/^((?!chrome|chromium|crios|fxios|edg|opr|android).)*safari/i.test(navigator.userAgent);
+async function rebuild(){if(fixing||!started)return;fixing=true;tick();
+ const old=AC;G++;for(const k in bufs)delete bufs[k];for(const k in pend)delete pend[k];
+ mkAC();mus.gain.value=dg();AC.resume().catch(()=>{});
+ const oc=cur&&!cur.el&&TYPE(cur.id)=='m'?cur:null;
+ if(oc){try{await Promise.all(idsOf(oc.id).map(dec))}catch(e){}if(cur==oc)await play(oc.id,posNow(),0,true)}
+ fixing=false;draw();
+ setTimeout(()=>{if(cur&&cur.ac===old){cur=null;draw()}for(const k of Object.keys(fx))if(fx[k].ac===old){delete fx[k];light(k,0)}Promise.resolve().then(()=>old.close()).catch(()=>{})},20000);
+ warm().catch(()=>{});(async()=>{for(const id of Object.keys(MAN).filter(i=>!isLoop(i)))await dec(id).catch(()=>{})})()}
+function health(e){if(e&&e.target!==AC)return;if(started&&(AC.state=='suspended'||AC.state=='interrupted'))AC.resume().catch(()=>{});tick()}
+const wake=()=>{if(started&&AC.state!='running'&&AC.state!='closed')AC.resume().catch(()=>{})};
+addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
+let away=0;const gone=()=>{away=away||performance.now()},back=()=>{const a=away;away=0;if(!started)return;
+ if(AC.state!='running'){AC.resume().catch(()=>{});setTimeout(()=>{if(started&&AC.state!='running')rebuild()},800)}
+ else if(SAFARI&&a&&performance.now()-a>1500&&(cur&&!cur.el||Object.values(fx).some(f=>!f.el)))rebuild()};
+document.addEventListener('visibilitychange',()=>document.hidden?gone():back());addEventListener('blur',gone);addEventListener('focus',back);
+let dvT;try{navigator.mediaDevices.addEventListener('devicechange',()=>{clearTimeout(dvT);dvT=setTimeout(rebuild,700)})}catch(e){}
+// ---- view
+let si=0;const done=new Set();
+function mark(){done.add(si);nav()}
+function nav(){$('#run').innerHTML='';SEG.forEach((s,i)=>{const b=document.createElement('button');b.className=(i==si?'on':'')+(done.has(i)&&i!=si?' done':'');b.innerHTML='<time>'+s.t+'</time><b>'+s.n+'</b>';if(i==si)b.setAttribute('aria-current','step');b.onclick=()=>go(i);$('#run').append(b)});const o=$('#run .on');o.scrollIntoView({block:'nearest',inline:'center'})}
+function go(i){si=Math.max(0,Math.min(SEG.length-1,i));nav();draw();$('#stage').scrollTop=0;warm()}
+let drag=null,redraw=false;
+function draw(){if(drag){redraw=true;return}const s=SEG[si],m=$('#stage');m.innerHTML='';const h=document.createElement('header');h.innerHTML='<h1>'+s.n+'</h1><p>'+s.r+'</p><p>'+s.p+'</p>';m.append(h);
+ s.a.forEach((a,i)=>{const b=document.createElement('div'),ty=TYPE(a.id);b.className='pad'+(ty=='t'?' sting':ty=='f'?' fx':'');b.dataset.id=a.id;const o=useOwn[a.id]&&own[a.id];
+  const len=o?'':a.id=='04'||isLoop(a.id)?'循環':Math.round(MAN[a.id].d)+' 秒';
+  b.innerHTML='<button class="hit"><kbd>'+(i+1)+'</kbd><strong>'+(a.label||NAME[a.id])+'</strong><em>'+len+'</em><span>'+a.when+'</span></button>'+(ty=='m'?'<div class="seek"><output></output><input type="range" min="0" max="1000" value="0" aria-label="'+(a.label||NAME[a.id])+'播放位置"><output></output><button class="resume" hidden></button></div>':ty=='t'?'<i></i>':'');
+  const h=b.querySelector('.hit');h.onclick=()=>{play(a.id);h.blur()};
+  if(ty=='m'){const r=b.querySelector('input'),at=()=>r.value/1000*lenNow(a.id);r.onpointerdown=()=>{drag=a.id};r.oninput=()=>{r.style.setProperty('--p',r.value/10+'%');b.querySelector('output').textContent=fmt(at())};
+   r.onchange=()=>{const p=Math.min(at(),lenNow(a.id)-.2);drag=null;redraw=false;seek(a.id,p)};r.onpointerup=r.onpointercancel=()=>setTimeout(()=>{r.blur();if(drag){drag=null;if(redraw){redraw=false;draw()}}},0);
+   b.querySelector('.resume').onclick=()=>resume(a.id)}
+if(cur&&cur.id==a.id||fx[a.id])b.classList.add('live');m.append(b);
+  if(own[a.id]){const w=document.createElement('button');w.className='swap';w.textContent=useOwn[a.id]?'目前用正式歌曲 '+own[a.id].map(x=>x.f).join('、')+'，改播原創音樂':'目前用原創音樂，改播正式歌曲 '+own[a.id].map(x=>x.f).join('、');w.onclick=()=>{useOwn[a.id]=!useOwn[a.id];draw()};m.append(w)}
+  if(GTA[a.id]){const d=document.createElement('div');d.className='gta';d.innerHTML='<span>聽 GTA 版</span>';GTA[a.id].forEach(c=>{const k=c[1]+'|'+c[2],x=document.createElement('button');x.className='gt'+(ytKey==k?' on':'');x.dataset.k=k;x.innerHTML='<b>'+c[0]+'</b><small>'+fmt(c[2])+'–'+fmt(c[3])+'，'+c[4]+'</small>';x.onclick=()=>{clip(c);x.blur()};d.append(x)});m.append(d)}});
+ if(s.tip){const p=document.createElement('p');p.id='tip';p.textContent=s.tip;m.append(p)}
+ document.querySelectorAll('.key').forEach(k=>k.classList.toggle('live',!!(fx[k.dataset.id]||cur&&cur.id==k.dataset.id)));
+ const f=document.createElement('footer');if(si>0){const b=document.createElement('button');b.className='go';b.innerHTML='<kbd>◀</kbd>'+SEG[si-1].n;b.onclick=()=>go(si-1);f.append(b)}if(si<SEG.length-1){const b=document.createElement('button');b.className='go';b.innerHTML='下一段：'+SEG[si+1].n+'<kbd>▶</kbd>';b.onclick=()=>go(si+1);f.append(b)}m.append(f);tick()}
+function songs(){const n=Object.values(own).reduce((a,l)=>a+l.length,0);$('#songs').innerHTML=(n?'已找到 '+n+' 個自選檔案。':'目前全部播原創音樂。')+' <button>'+(n?'看清單':'換成買來的歌')+'</button>';$('#songs button').onclick=()=>{$('#dSongs').showModal()};
+ const have=new Set(Object.values(own).flat().map(x=>x.f.replace(/\.\w+$/,'')));$('#tSongs').innerHTML='<tr><th>檔名</th><th>用在哪裡</th><th>建議的 GTA VI 曲目</th><th>狀態</th></tr>'+SLOTS.map(s=>'<tr><td>'+s[0]+'</td><td>'+s[1]+'</td><td>'+s[2]+'</td><td class="'+(have.has(s[0])?'ok':'')+'">'+(have.has(s[0])?'已找到':'未放')+'</td></tr>').join('')}
+const KN=c=>c.slice(3);
+function keycaps(){document.querySelectorAll('.key').forEach(b=>{const id=b.dataset.id,o=useOwn[id]&&own[id];b.querySelector('u').textContent=o?'自選':'';b.title=NAME[id]+(o?'（'+own[id][0].f+'）':'')})}
+[0,4,8].forEach(r=>{const d=document.createElement('div');KEYS.slice(r,r+4).forEach(([c,id])=>{const b=document.createElement('button');b.className='key';b.dataset.id=id;b.innerHTML='<small>'+KN(c)+'<u></u></small>'+SHORT[id];b.title=NAME[id];b.onclick=()=>{play(id);b.blur()};d.append(b)});$('#keys').append(d)});
+function tick0(){const n=$('#now strong'),s=$('#now span');if(!cur){n.textContent='沒有播放';if(performance.now()>hold)s.textContent=lastId?'「'+NAME[lastId]+'」停在 '+fmt(last[lastId].p)+'，按 Enter 接著播':'目前段落：'+SEG[si].n}
+ else{const seg=NAME[cur.id];let pr=0,tx='';if(cur.el){const e=cur.el;n.textContent=seg+'（正式歌曲 '+cur.list[cur.i].f+'）';pr=e.duration?e.currentTime/e.duration:0;tx=fmt(e.currentTime)+' / '+(e.duration?fmt(e.duration):'')+(e.loop||cur.list.length>1?'，播完會繼續':'')}
+  else{n.textContent=seg;const t=cur.ac.currentTime-cur.t0;if(cur.loopFrom!=null){const q=t-cur.loopFrom;pr=q<0?t/cur.loopFrom:(q%cur.len)/cur.len;tx='已播 '+fmt(t)+'，循環中，按空白鍵才會停'}else{pr=t/cur.len;tx='剩 '+fmt(cur.len-t)}}
+  if(performance.now()>hold)s.textContent=(duck?'已壓低。':'')+tx;document.querySelectorAll('.pad.live[data-id="'+cur.id+'"] i').forEach(i=>i.style.width=Math.min(100,pr*100)+'%')}
+ document.querySelectorAll('.pad .seek').forEach(k=>{const id=k.parentNode.dataset.id;if(drag==id)return;const L=lenNow(id),on=cur&&cur.id==id,p=on?posNow():last[id]?last[id].p:0,q=L?Math.min(1,p/L):0,[o,t]=k.querySelectorAll('output'),r=k.querySelector('input'),b=k.querySelector('.resume');
+  r.value=q*1000;r.style.setProperty('--p',q*100+'%');o.textContent=fmt(p);t.textContent=L?fmt(L):'';const show=!on&&!!last[id],w=show?'從 '+fmt(p)+' 接著播'+(lastId==id?'<kbd>Enter</kbd>':''):'';b.hidden=!show;if(b.dataset.w!=w){b.dataset.w=w;b.innerHTML=w}})
+ }
+function tick(){tick0();if(!started)return;const bad=fixing||AC.state!='running';$('#bFix').classList.toggle('warn',bad);
+ if(bad&&performance.now()>hold){$('#now strong').textContent=fixing?'正在重新接上聲音…':'聲音被系統暫停了';$('#now span').textContent=fixing?'馬上好，會從剛剛的地方接著播':'點一下畫面任何地方就會恢復。還是沒聲音，按「沒聲音？重新接上」'}}
+setInterval(tick,120);
+$('#bFix').onclick=()=>rebuild();
+// ---- GTA clips: one embedded YouTube player, from the clip's start to its end
+let ytApi=null,ytp=null,ytKey=null,ytC=null;
+function ytLoad(){return ytApi||(ytApi=new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=()=>ok(window.YT);const s=document.createElement('script');s.src='https://www.youtube.com/iframe_api';s.onerror=()=>{ytApi=null;no()};document.head.append(s);setTimeout(()=>no(),15000)}))}
+function ytPause(){try{if(ytp&&ytp.pauseVideo)ytp.pauseVideo()}catch(e){}}
+const ytLink=c=>'<a href="https://www.youtube.com/watch?v='+c[1]+'&amp;t='+c[2]+'s" target="_blank" rel="noopener">在 YouTube 開啟</a>';
+function ytNote(t){$('#ytN').innerHTML=t+(ytC?'　'+ytLink(ytC):'')}
+function ytMark(){document.querySelectorAll('.gt').forEach(b=>b.classList.toggle('on',b.dataset.k==ytKey))}
+function ytClose(){try{ytp&&ytp.destroy()}catch(e){}ytp=null;ytKey=null;ytC=null;$('#yt').hidden=true;$('.ytbox').innerHTML='<div id="ytP"></div>';ytMark()}
+async function clip(c){if(cur)fade();ytC=c;ytKey=c[1]+'|'+c[2];ytMark();const y=$('#yt');y.hidden=false;
+ $('#ytT').textContent='GTA 版：'+c[0];ytNote('片段 '+fmt(c[2])+'–'+fmt(c[3])+'，'+c[4]+'。播到結尾會自己停。');
+ try{y.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}
+ const opts={videoId:c[1],startSeconds:c[2],endSeconds:c[3]};
+ if(ytp&&ytp.loadVideoById){ytp.loadVideoById(opts);return}
+ let YT;try{YT=await ytLoad()}catch(e){ytNote('YouTube 載入失敗，請確認有網路。');return}
+ if(ytC!==c)return;
+ ytp=new YT.Player('ytP',{videoId:c[1],playerVars:{start:c[2],end:c[3],autoplay:1,playsinline:1,rel:0},
+  events:{onReady:e=>{try{e.target.playVideo()}catch(x){}},
+   onStateChange:e=>{if(e.data==YT.PlayerState.PLAYING){if(cur)fade();ytNote('片段 '+fmt(ytC[2])+'–'+fmt(ytC[3])+'，'+ytC[4]+'。播到結尾會自己停。')}else if(e.data==YT.PlayerState.ENDED)ytNote('這段播完了，再按一次片段可以重聽。')},
+   onError:()=>ytNote('這支影片現在沒辦法在這裡播。')}})}
+$('#ytX').onclick=ytClose;
+$('#vol').oninput=e=>{vol=e.target.value/100;ramp(master.gain,vol*vol,.05);elVol();try{localStorage.setItem('vol',vol)}catch(x){}};
+$('#bFade').onclick=()=>{fade();ytPause()};$('#bKill').onclick=()=>{kill();ytPause()};$('#bDuck').onclick=()=>setDuck(!duck);$('#bGap').onclick=()=>play('12');$('#bCloseSongs').onclick=()=>$('#dSongs').close();
+document.querySelectorAll('#ctl button').forEach(b=>b.addEventListener('click',()=>b.blur()));$('#vol').addEventListener('change',e=>e.target.blur());
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if($('#dStart').open){return}if($('#dSongs').open)return;const c=e.code;let ok=true;
+ if(e.target.type=='range'&&/^(Arrow|Home|End|Page)/.test(c))return;
+ if(e.repeat){if(c=='Space')e.preventDefault();return}
+ if(c=='Space'){fade();ytPause()}else if(c=='Escape'){kill();ytPause()}else if(c=='KeyM')setDuck(!duck);else if(c=='ArrowRight')go(si+1);else if(c=='ArrowLeft')go(si-1);
+ else if(c=='Enter'||c=='NumpadEnter'){if(e.target.tagName=='BUTTON')return;if(!cur||lastId!=cur.id)resume()}
+ else if(c=='Digit0'||c=='Numpad0')play('12');else if(/^(Digit|Numpad)[1-9]$/.test(c)){const a=SEG[si].a[+c.slice(-1)-1];if(a)play(a.id)}else{const k=KEYS.find(x=>x[0]==c);if(k)play(k[1]);else ok=false}
+ if(ok)e.preventDefault()});
+addEventListener('beforeunload',e=>{if(cur){e.preventDefault();e.returnValue=''}});
+// ---- loading: everything short up front, long loops only around the current step
+const near=()=>{const w=new Set(['12']);[si-1,si,si+1,si+2].forEach(i=>SEG[i]&&SEG[i].a.forEach(a=>a.id=='04'?w.add('04A').add('04B').add('04Bh'):w.add(a.id)));return w};
+async function warm(){const w=near();for(const id of w)await dec(id);for(const id in bufs)if(isLoop(id)&&!near().has(id)&&!(cur&&(cur.id==id||cur.id=='04'&&id=='04B')))delete bufs[id]}
+$('#dStart').addEventListener('cancel',e=>e.preventDefault());
+(async()=>{nav();draw();$('#songs').remove();$('#dStart').showModal();const b=$('#bStart'),l=Object.keys(MAN).filter(i=>!isLoop(i));let n=0;try{await dec('S01');await dec('01h');await dec('01');b.textContent='開始，並播一聲試音';b.disabled=false;b.focus()}catch(e){b.textContent='音效載入失敗，請重新整理這一頁'}
+ b.onclick=()=>{started=true;AC.resume();$('#dStart').close();effect('S01');done.clear();nav();warm();(async()=>{for(const id of l)await dec(id).catch(()=>{})})();try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}})();
+</script>
+
+</body></html>
