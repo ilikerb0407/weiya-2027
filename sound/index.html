@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>尾牙音控台（原創版）</title>
+<title>尾牙音控台</title>
 <style>
 :root{--ink:#1d0526;--plum:#2c0938;--plum2:#3d1250;--line:#5d2f73;--paper:#fbf6ff;--mute:#c9b3d6;--gold:#f0a82a;--green:#7ed957;--blue:#3fb0ff;--pink:#ff3e9a;
 --f:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei UI","Microsoft JhengHei",sans-serif}
@@ -107,17 +107,17 @@ td:first-child{font-weight:800;white-space:nowrap}.ok{color:var(--green);font-we
 <section id="bar" aria-label="播放控制"><div id="now" aria-live="polite"><strong>沒有播放</strong><span></span></div>
 <div id="ctl"><label>音量<input id="vol" type="range" min="0" max="100" value="85"></label>
 <button id="bGap"><kbd>0</kbd>空檔音樂</button><button id="bDuck" aria-pressed="false"><kbd>M</kbd>壓低，讓人講話</button><button id="bFade"><kbd>空白鍵</kbd>淡出停止</button><button id="bKill"><kbd>Esc</kbd>立刻全靜音</button><button id="bFix" title="聲音突然不見時按這裡，會從剛剛的地方接著播">沒聲音？重新接上</button></div></section>
-<dialog id="dStart"><div><h2>尾牙音控台（原創版）</h2><p>先選段落，再按按鈕，就會播放。短音效再按一次就停。</p><p>用手機聽的話，記得關掉靜音模式。尾牙當天請用資料夾裡的離線版，不用網路。</p><button class="big" id="bStart" disabled>音效載入中</button></div></dialog>
+<dialog id="dStart"><div><h2>尾牙音控台</h2><p>先選段落，再按按鈕，就會播放。短音效再按一次就停。</p><p>用手機聽的話，記得關掉靜音模式。尾牙當天請用資料夾裡的離線版，不用網路。</p><button class="big" id="bStart" disabled>音效載入中</button></div></dialog>
 <dialog id="dSongs"><div><h2>換成正式歌曲</h2><p>把買來的歌改成下面的檔名，放進這個檔案旁邊的「自選歌曲」資料夾，再重新整理這一頁。找到檔案時，按鈕會自動改播正式歌曲。沒放的就播原創音樂。</p><table id="tSongs"></table><p>副檔名用 .m4a 或 .mp3 都可以。進場和用餐可以放很多首，依 01-1、01-2、01-3 接續播放，最多 12 首。</p><p>右邊的短音效也能換：檔名用按鍵的字母，例如 F.mp3 會換掉 F 的喇叭。</p><button class="big" id="bCloseSongs">關閉</button></div></dialog>
 <script>
-const MAN={"01": {"loop": 1, "s": 0.25, "e": 129.480771, "d": 129.230771}, "01h": {"loop": 0, "s": 0.25, "e": 5.25, "d": 5.0}, "02": {"loop": 0, "s": 0, "e": 48.262494, "d": 48.262494}, "03": {"loop": 0, "s": 0, "e": 21.436349, "d": 21.436349}, "04A": {"loop": 0, "s": 0, "e": 13.1, "d": 13.1}, "04B": {"loop": 1, "s": 0.25, "e": 65.704535, "d": 65.454535}, "04Bh": {"loop": 0, "s": 0.25, "e": 5.25, "d": 5.0}, "05": {"loop": 1, "s": 0.25, "e": 61.202381, "d": 60.952381}, "05h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "06": {"loop": 0, "s": 0, "e": 27.725805, "d": 27.725805}, "07": {"loop": 1, "s": 0.25, "e": 60.25, "d": 60.0}, "07h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "08": {"loop": 0, "s": 0, "e": 5.2, "d": 5.2}, "09": {"loop": 0, "s": 0, "e": 17.088231, "d": 17.088231}, "10": {"loop": 1, "s": 0.25, "e": 55.634626, "d": 55.384626}, "10h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "11": {"loop": 1, "s": 0.25, "e": 51.45, "d": 51.2}, "11h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "12": {"loop": 1, "s": 0.25, "e": 134.203492, "d": 133.953492}, "12h": {"loop": 0, "s": 0.25, "e": 6.25, "d": 6.0}, "13A": {"loop": 1, "s": 0.25, "e": 66.456893, "d": 66.206893}, "13Ah": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "13B": {"loop": 1, "s": 0.25, "e": 66.456893, "d": 66.206893}, "13Bh": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "14": {"loop": 1, "s": 0.25, "e": 58.431814, "d": 58.181814}, "14h": {"loop": 0, "s": 0.25, "e": 5.25, "d": 5.0}, "15": {"loop": 1, "s": 0.25, "e": 106.916667, "d": 106.666667}, "15h": {"loop": 0, "s": 0.25, "e": 6.25, "d": 6.0}, "16": {"loop": 0, "s": 0, "e": 7.2, "d": 7.2}, "S01": {"loop": 0, "s": 0, "e": 1.640975, "d": 1.640975}, "S02": {"loop": 0, "s": 0, "e": 1.108435, "d": 1.108435}, "S03": {"loop": 0, "s": 0, "e": 12.2, "d": 12.2}, "S04": {"loop": 0, "s": 0, "e": 3.03873, "d": 3.03873}, "S05": {"loop": 0, "s": 0, "e": 9.999048, "d": 9.999048}, "S06": {"loop": 0, "s": 0, "e": 7.706825, "d": 7.706825}, "S07": {"loop": 0, "s": 0, "e": 2.124921, "d": 2.124921}, "S08": {"loop": 0, "s": 0, "e": 3.260363, "d": 3.260363}, "S09": {"loop": 0, "s": 0, "e": 5.154059, "d": 5.154059}, "S10": {"loop": 0, "s": 0, "e": 2.703311, "d": 2.703311}, "S11": {"loop": 0, "s": 0, "e": 5.88907, "d": 5.88907}, "S12": {"loop": 0, "s": 0, "e": 3.957347, "d": 3.957347}, "S13": {"loop": 0, "s": 0, "e": 1.870091, "d": 1.870091}, "S14": {"loop": 0, "s": 0, "e": 5.032268, "d": 5.032268}, "S15": {"loop": 0, "s": 0, "e": 3.416848, "d": 3.416848}};
+const MAN={"01": {"loop": 1, "s": 0.25, "e": 129.480771, "d": 129.230771}, "01h": {"loop": 0, "s": 0.25, "e": 5.25, "d": 5.0}, "02": {"loop": 0, "s": 0, "e": 45.6, "d": 45.6}, "03": {"loop": 0, "s": 0, "e": 21.436349, "d": 21.436349}, "04A": {"loop": 0, "s": 0, "e": 13.1, "d": 13.1}, "04B": {"loop": 1, "s": 0.25, "e": 65.704535, "d": 65.454535}, "04Bh": {"loop": 0, "s": 0.25, "e": 5.25, "d": 5.0}, "05": {"loop": 1, "s": 0.25, "e": 61.202381, "d": 60.952381}, "05h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "06": {"loop": 0, "s": 0, "e": 27.725805, "d": 27.725805}, "07": {"loop": 1, "s": 0.25, "e": 60.25, "d": 60.0}, "07h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "08": {"loop": 0, "s": 0, "e": 5.2, "d": 5.2}, "09": {"loop": 0, "s": 0, "e": 17.088231, "d": 17.088231}, "10": {"loop": 1, "s": 0.25, "e": 55.634626, "d": 55.384626}, "10h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "11": {"loop": 1, "s": 0.25, "e": 51.45, "d": 51.2}, "11h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "12": {"loop": 1, "s": 0.25, "e": 134.203492, "d": 133.953492}, "12h": {"loop": 0, "s": 0.25, "e": 6.25, "d": 6.0}, "13A": {"loop": 1, "s": 0.25, "e": 66.456893, "d": 66.206893}, "13Ah": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "13B": {"loop": 1, "s": 0.25, "e": 66.456893, "d": 66.206893}, "13Bh": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "14": {"loop": 1, "s": 0.25, "e": 58.431814, "d": 58.181814}, "14h": {"loop": 0, "s": 0.25, "e": 5.25, "d": 5.0}, "15": {"loop": 1, "s": 0.25, "e": 106.916667, "d": 106.666667}, "15h": {"loop": 0, "s": 0.25, "e": 6.25, "d": 6.0}, "16": {"loop": 0, "s": 0, "e": 7.2, "d": 7.2}, "S01": {"loop": 0, "s": 0, "e": 1.640975, "d": 1.640975}, "S02": {"loop": 0, "s": 0, "e": 1.108435, "d": 1.108435}, "S03": {"loop": 0, "s": 0, "e": 12.2, "d": 12.2}, "S04": {"loop": 0, "s": 0, "e": 3.03873, "d": 3.03873}, "S05": {"loop": 0, "s": 0, "e": 9.999048, "d": 9.999048}, "S06": {"loop": 0, "s": 0, "e": 7.706825, "d": 7.706825}, "S07": {"loop": 0, "s": 0, "e": 2.124921, "d": 2.124921}, "S08": {"loop": 0, "s": 0, "e": 3.260363, "d": 3.260363}, "S09": {"loop": 0, "s": 0, "e": 5.154059, "d": 5.154059}, "S10": {"loop": 0, "s": 0, "e": 2.703311, "d": 2.703311}, "S11": {"loop": 0, "s": 0, "e": 5.88907, "d": 5.88907}, "S12": {"loop": 0, "s": 0, "e": 3.957347, "d": 3.957347}, "S13": {"loop": 0, "s": 0, "e": 1.870091, "d": 1.870091}, "S14": {"loop": 0, "s": 0, "e": 5.032268, "d": 5.032268}, "S15": {"loop": 0, "s": 0, "e": 3.416848, "d": 3.416848}};
 const NAME={'01':'進場音樂','02':'開場','03':'上台音樂','04':'資深員工獎','05':'小朋友紅包','06':'開桌儀式','07':'抽獎中','08':'公布得獎','09':'頭獎公布','10':'海盜桶進行中','11':'猜拳王進行中','12':'用餐音樂','13A':'隊伍上台、公布冠軍','13B':'畫圖猜題中','14':'總經理紅包','15':'散場音樂','16':'任務完成',S01:'答對',S02:'答錯',S03:'倒數 10 秒',S04:'時間到',S05:'鼓聲 8 秒',S06:'掌聲歡呼',S07:'收銀機金幣',S08:'DJ 喇叭',S09:'跑車呼嘯',S10:'吐槽咚咚鏘',S11:'尷尬烏鴉',S12:'失敗喇叭',S13:'插劍',S14:'海盜彈飛',S15:'剪刀石頭布'};
 // type: m=music (replaces what is playing), t=sting (stops music, plays once), f=effect on top of music
 const TYPE=id=>['08','09','16','S05'].includes(id)?'t':id[0]=='S'?'f':'m';
 const P=(id,when,label)=>({id,when,label});
 const SEG=[
 {t:'17:30',n:'進場',r:'17:30–18:00',p:'簡報第 1 頁',a:[P('01','17:30 開門就按，會一直循環。')],tip:'18:00 開場前 10 秒按空白鍵，讓音樂慢慢淡出。'},
-{t:'18:00',n:'開場',r:'18:00',p:'簡報第 1 頁，影片在第 2 頁',a:[P('02','燈暗、主持人準備出場時按。前 7 秒是引擎聲，第 8 秒音樂炸開，主持人這時走出來。')],tip:'開場影片自己有聲音。播影片前先按空白鍵，確定這裡沒有音樂。'},
+{t:'18:00',n:'開場',r:'18:00',p:'簡報第 1 頁，影片在第 2 頁',a:[P('02','燈暗、主持人準備出場時按。前奏悶悶的，像站在夜店門外。第 8 秒門打開，貝斯和鼓全部進來，主持人這時走出來。')],tip:'開場影片自己有聲音。播影片前先按空白鍵，確定這裡沒有音樂。'},
 {t:'18:00',n:'總經理致詞',r:'18:00–18:25',p:'簡報第 3–5 頁',a:[P('03','主持人喊出名字時按。總經理走到麥克風前，按空白鍵淡出。每一位都再按一次。','上台音樂'),P('S06','致詞結束時按。')],tip:'致詞中間不放任何音樂。'},
 {t:'18:25',n:'資深員工獎',r:'18:25–18:40',p:'簡報第 6 頁',a:[P('04','主持人說「頒發資深員工獎」時按。先吹號角，10 秒後自動接頒獎音樂，一直循環。'),P('S06','拍合照時按。')],tip:'唸得獎名字時按 M 壓低，唸完再按一次 M 回來。'},
 {t:'接著',n:'小朋友紅包',r:'18:40 前，接在資深員工獎後面',p:'簡報第 7 頁',a:[P('05','請小朋友上台時按，會一直循環。')],tip:'發完紅包按空白鍵淡出。'},
@@ -145,7 +145,7 @@ master.gain.value=vol*vol;AC.onstatechange=health}
 mkAC();$('#vol').value=vol*100;
 const bufs={},pend={};
 function dec(id){if(bufs[id])return Promise.resolve(bufs[id]);if(pend[id])return pend[id];
- const g=G,x=AC;return pend[id]=fetch('audio/'+id+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(u=>new Promise((ok,no)=>x.decodeAudioData(u,ok,no))).then(b=>{if(g==G){bufs[id]=b;delete pend[id]}return b},e=>{if(g==G)delete pend[id];throw e})}
+ const g=G,x=AC;return pend[id]=fetch('audio/'+(id=='02'?'02A':id)+'.mp3').then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()}).then(u=>new Promise((ok,no)=>x.decodeAudioData(u,ok,no))).then(b=>{if(g==G){bufs[id]=b;delete pend[id]}return b},e=>{if(g==G)delete pend[id];throw e})}
 const isLoop=id=>MAN[id]&&MAN[id].loop;
 // ---- bought songs beside this file
 const own={},useOwn={};
@@ -169,7 +169,7 @@ function seek(id,p){if(cur&&cur.id==id){if(cur.el)cur.el.currentTime=p;else play
 function stopCur(s,forget){if(!cur)return;const c=cur;if(!forget&&TYPE(c.id)=='m')keep(c.id,posNow(),c.i);cur=null;ghosts.add(c);setTimeout(()=>ghosts.delete(c),s*1000+300);if(c.el){c.fade=true;const v0=c.el.volume,t0=performance.now();const iv=setInterval(()=>{const k=c.cut?1:Math.min(1,(performance.now()-t0)/((c.fast?Math.min(s,.25):s)*1000));c.el.volume=v0*(1-k);if(k>=1){clearInterval(iv);c.el.pause();c.el.src=''}},25)}
  else{ramp(c.g.gain,0,s,c.ac);c.src.forEach(x=>{try{x.stop(c.ac.currentTime+s+.01)}catch(e){}})}}
 function elVol(){if(cur&&cur.el&&!cur.fade)cur.el.volume=Math.min(1,vol*vol*(CG[cur.id]||.6)*dg())}
-async function play(id,from=0,i=0,same=false){AC.resume();const ty=TYPE(id);
+async function play(id,from=0,i=0,same=false){if(AC.state!='closed')AC.resume().catch(()=>{});const ty=TYPE(id);
  if(ty=='f')return effect(id);
  if(cur&&cur.id==id&&!same){if(id=='S05'){tok++;stopCur(.05);draw()}else flash();return}
  const my=++tok;if(!same)setDuck(false);
@@ -186,7 +186,7 @@ async function play(id,from=0,i=0,same=false){AC.resume();const ty=TYPE(id);
  if(id=='04'){if(from<HORN)src(b[0],t,from,g);loop('04B',b[1],b[2],t+Math.max(0,HORN-from),Math.max(0,from-HORN));c.loopFrom=HORN;c.len=MAN['04B'].d}
  else if(isLoop(id)){loop(id,b[0],b[1],t,from);c.len=MAN[id].d;c.loopFrom=0}
  else{c.len=MAN[id].d;src(b[0],t,from,g).onended=()=>{if(cur==c){cur=null;delete last[id];if(lastId==id)lastId=null;draw()}}}
- cur=c;mark(id);draw()}
+ cur=c;if(!same)mark(id);draw()}
 function stopFx(id,s=.04){const f=fx[id];if(!f)return;delete fx[id];if(f.el){f.el.pause();light(id,0);return}ramp(f.g.gain,0,s,f.ac);try{f.s.stop(f.ac.currentTime+s+.02)}catch(e){}light(id,0)}
 async function effect(id){if(fx[id]){stopFx(id);return}
  if(useOwn[id]&&own[id]){const el=new Audio(own[id][0].u);el.volume=Math.min(1,vol*vol*1.1);fx[id]={el};light(id,1);mark(id);el.onended=()=>{if(fx[id]&&fx[id].el==el){delete fx[id];light(id,0)}};el.play().catch(()=>{delete fx[id];light(id,0);useOwn[id]=false;keycaps();effect(id)});return}
@@ -197,26 +197,33 @@ let hold=0;
 function setDuck(v){duck=v;ramp(mus.gain,dg(),.35);elVol();$('#bDuck').setAttribute('aria-pressed',v);$('#bDuck').lastChild.textContent=v?'壓低中，按一下恢復':'壓低，讓人講話'}
 const fade=()=>{tok++;if(!cur)Object.keys(fx).forEach(k=>stopFx(k,.4));stopCur(2.5);draw();setTimeout(()=>{if(!cur&&duck)setDuck(false)},2600)};
 const kill=()=>{tok++;stopCur(.04);Object.keys(fx).forEach(k=>stopFx(k));if(duck)setDuck(false);draw()};
-// ---- if the browser loses the sound output (Safari after switching away, headphones or speakers changing),
-// build a fresh audio engine and carry on from the same spot; the old one keeps playing until the new one is ready
-const idsOf=id=>id=='04'?['04A','04B','04Bh']:isLoop(id)?[id,id+'h']:[id];
+// ---- if the browser loses the sound output (Safari after switching desktops, headphones or a projector changing),
+// open a fresh audio engine and carry on from the same spot. Safari only lets a new engine start inside a press,
+// so coming back restarts the engine we already have, and the first press after that moves everything to a new one.
 const SAFARI=/^((?!chrome|chromium|crios|fxios|edg|opr|android).)*safari/i.test(navigator.userAgent);
-async function rebuild(){if(fixing||!started)return;fixing=true;tick();
- const old=AC;G++;for(const k in bufs)delete bufs[k];for(const k in pend)delete pend[k];
- mkAC();mus.gain.value=dg();AC.resume().catch(()=>{});
- const oc=cur&&!cur.el&&TYPE(cur.id)=='m'?cur:null;
- if(oc){try{await Promise.all(idsOf(oc.id).map(dec))}catch(e){}if(cur==oc)await play(oc.id,posNow(),0,true)}
- fixing=false;draw();
- setTimeout(()=>{if(cur&&cur.ac===old){cur=null;draw()}for(const k of Object.keys(fx))if(fx[k].ac===old){delete fx[k];light(k,0)}Promise.resolve().then(()=>old.close()).catch(()=>{})},20000);
- warm().catch(()=>{});(async()=>{for(const id of Object.keys(MAN).filter(i=>!isLoop(i)))await dec(id).catch(()=>{})})()}
-function health(e){if(e&&e.target!==AC)return;if(started&&(AC.state=='suspended'||AC.state=='interrupted'))AC.resume().catch(()=>{});tick()}
-const wake=()=>{if(started&&AC.state!='running'&&AC.state!='closed')AC.resume().catch(()=>{})};
+const nap=t=>new Promise(r=>setTimeout(r,t)),lock=()=>{try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};
+const busy=()=>!!(cur&&!cur.el||Object.values(fx).some(f=>!f.el)),later=x=>setTimeout(()=>{if(cur&&cur.ac===x){cur=null;draw()}for(const k of Object.keys(fx))if(fx[k].ac===x){delete fx[k];light(k,0)}Promise.resolve().then(()=>x.close()).catch(()=>{})},20000);
+let need=false,kicking=false;
+function fresh(){const o=AC;need=false;mkAC();mus.gain.value=dg();AC.resume().catch(()=>{});hold=0;later(o)}
+async function rebuild(){if(fixing||!started)return;fixing=true;need=false;const old=AC,was=[AC,master,mus,lim];G++;for(const k in pend)delete pend[k];
+ mkAC();const mine=AC;mus.gain.value=dg();const up=AC.resume().catch(()=>{});tick();await Promise.race([up,nap(700)]);
+ if(mine.state!='running'&&old.state=='running'){[AC,master,mus,lim]=was;mine.onstatechange=null;mine.close().catch(()=>{});need=true;fixing=false;if(cur&&cur.ac===mine){const id=cur.id;cur=null;play(id)}tick();return}
+ const oc=cur&&!cur.el&&cur.ac===old?cur:null;if(oc){const p=posNow();if(oc.loopFrom!=null||p<full(oc.id)-.15)await play(oc.id,p,0,true)}
+ fixing=false;hold=0;draw();later(old);warm().catch(()=>{})}
+async function kick(){if(kicking)return;kicking=true;const x=AC;try{await Promise.race([x.suspend(),nap(400)])}catch(e){}try{await Promise.race([x.resume(),nap(600)])}catch(e){}kicking=false;tick()}
+function health(e){if(e&&e.target!==AC||kicking)return;if(started&&(AC.state=='suspended'||AC.state=='interrupted'))AC.resume().catch(()=>{});tick()}
+const wake=e=>{if(!started||fixing)return;if(e.type=='keydown'&&(e.metaKey||e.ctrlKey||e.altKey||/^(Meta|Control|Alt|Shift|Escape|CapsLock|Tab)$/.test(e.key)))return;if(e.target.closest&&e.target.closest('#bFix'))return;
+ if(need||AC.state=='closed'){if(busy())rebuild();else fresh()}else if(AC.state!='running')AC.resume().catch(()=>{})};
 addEventListener('pointerdown',wake,true);addEventListener('keydown',wake,true);
-let away=0;const gone=()=>{away=away||performance.now()},back=()=>{const a=away;away=0;if(!started)return;
- if(AC.state!='running'){AC.resume().catch(()=>{});setTimeout(()=>{if(started&&AC.state!='running')rebuild()},800)}
- else if(SAFARI&&a&&performance.now()-a>1500&&(cur&&!cur.el||Object.values(fx).some(f=>!f.el)))rebuild()};
+function say(t){$('#now span').textContent=t;hold=performance.now()+7000}
+let away=0;const gone=()=>{away=away||performance.now()},back=()=>{const a=away;away=0;if(!started||!a)return;lock();const long=performance.now()-a>1000;
+ if(long&&(SAFARI||!busy()))need=true;
+ if(AC.state!='running'){AC.resume().catch(()=>{});setTimeout(()=>{if(started&&!fixing&&AC.state!='running'&&AC.state!='closed'&&busy())rebuild()},800)}
+ else if(SAFARI&&long&&busy()){kick();say('剛切回來。沒聲音的話，點一下畫面任何地方就會接上。')}};
 document.addEventListener('visibilitychange',()=>document.hidden?gone():back());addEventListener('blur',gone);addEventListener('focus',back);
-let dvT;try{navigator.mediaDevices.addEventListener('devicechange',()=>{clearTimeout(dvT);dvT=setTimeout(rebuild,700)})}catch(e){}
+let dvT;try{navigator.mediaDevices.addEventListener('devicechange',()=>{clearTimeout(dvT);dvT=setTimeout(()=>{if(busy())rebuild();else need=true},700)})}catch(e){}
+// the clock standing still while something should be playing means the output is gone
+let bt=-1,bn=0;setInterval(()=>{if(!started||fixing||kicking)return;const t=AC.currentTime,ok=!busy()||AC.state=='running'&&t!=bt;bt=t;bn=ok?0:bn+1;if(bn==3)rebuild()},500);
 // ---- view
 let si=0;const done=new Set();
 function mark(){done.add(si);nav()}
@@ -248,10 +255,10 @@ function tick0(){const n=$('#now strong'),s=$('#now span');if(!cur){n.textConten
  document.querySelectorAll('.pad .seek').forEach(k=>{const id=k.parentNode.dataset.id;if(drag==id)return;const L=lenNow(id),on=cur&&cur.id==id,p=on?posNow():last[id]?last[id].p:0,q=L?Math.min(1,p/L):0,[o,t]=k.querySelectorAll('output'),r=k.querySelector('input'),b=k.querySelector('.resume');
   r.value=q*1000;r.style.setProperty('--p',q*100+'%');o.textContent=fmt(p);t.textContent=L?fmt(L):'';const show=!on&&!!last[id],w=show?'從 '+fmt(p)+' 接著播'+(lastId==id?'<kbd>Enter</kbd>':''):'';b.hidden=!show;if(b.dataset.w!=w){b.dataset.w=w;b.innerHTML=w}})
  }
-function tick(){tick0();if(!started)return;const bad=fixing||AC.state!='running';$('#bFix').classList.toggle('warn',bad);
+function tick(){tick0();if(!started)return;const bad=!kicking&&(fixing||AC.state!='running');$('#bFix').classList.toggle('warn',bad);
  if(bad&&performance.now()>hold){$('#now strong').textContent=fixing?'正在重新接上聲音…':'聲音被系統暫停了';$('#now span').textContent=fixing?'馬上好，會從剛剛的地方接著播':'點一下畫面任何地方就會恢復。還是沒聲音，按「沒聲音？重新接上」'}}
 setInterval(tick,120);
-$('#bFix').onclick=()=>rebuild();
+$('#bFix').onclick=async()=>{if(cur&&cur.el){const e=cur.el,p=e.currentTime;e.load();e.currentTime=p;e.play().catch(()=>{});need=true}else if(busy())await rebuild();else{fresh();effect('S01')}say('已重新接上。還是沒聲音的話，請看電腦的音量和聲音輸出裝置。')};
 $('#vol').oninput=e=>{vol=e.target.value/100;ramp(master.gain,vol*vol,.05);elVol();try{localStorage.setItem('vol',vol)}catch(x){}};
 $('#bFade').onclick=fade;$('#bKill').onclick=kill;$('#bDuck').onclick=()=>setDuck(!duck);$('#bGap').onclick=()=>play('12');$('#bCloseSongs').onclick=()=>$('#dSongs').close();
 document.querySelectorAll('#ctl button').forEach(b=>b.addEventListener('click',()=>b.blur()));$('#vol').addEventListener('change',e=>e.target.blur());
@@ -259,7 +266,7 @@ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if($('#d
  if(e.target.type=='range'&&/^(Arrow|Home|End|Page)/.test(c))return;
  if(e.repeat){if(c=='Space')e.preventDefault();return}
  if(c=='Space')fade();else if(c=='Escape')kill();else if(c=='KeyM')setDuck(!duck);else if(c=='ArrowRight')go(si+1);else if(c=='ArrowLeft')go(si-1);
- else if(c=='Enter'||c=='NumpadEnter'){if(e.target.tagName=='BUTTON')return;if(!cur||lastId!=cur.id)resume()}
+ else if(c=='Enter'||c=='NumpadEnter'){if(e.target.tagName=='BUTTON'||e.target.tagName=='A')return;if(!cur||lastId!=cur.id)resume()}
  else if(c=='Digit0'||c=='Numpad0')play('12');else if(/^(Digit|Numpad)[1-9]$/.test(c)){const a=SEG[si].a[+c.slice(-1)-1];if(a)play(a.id)}else{const k=KEYS.find(x=>x[0]==c);if(k)play(k[1]);else ok=false}
  if(ok)e.preventDefault()});
 addEventListener('beforeunload',e=>{if(cur){e.preventDefault();e.returnValue=''}});
@@ -268,7 +275,7 @@ const near=()=>{const w=new Set(['12']);[si-1,si,si+1,si+2].forEach(i=>SEG[i]&&S
 async function warm(){const w=near();for(const id of w)await dec(id);for(const id in bufs)if(isLoop(id)&&!near().has(id)&&!(cur&&(cur.id==id||cur.id=='04'&&id=='04B')))delete bufs[id]}
 $('#dStart').addEventListener('cancel',e=>e.preventDefault());
 (async()=>{nav();draw();$('#songs').remove();$('#dStart').showModal();const b=$('#bStart'),l=Object.keys(MAN).filter(i=>!isLoop(i));let n=0;try{await dec('S01');await dec('01h');await dec('01');b.textContent='開始，並播一聲試音';b.disabled=false;b.focus()}catch(e){b.textContent='音效載入失敗，請重新整理這一頁'}
- b.onclick=()=>{started=true;AC.resume();$('#dStart').close();effect('S01');done.clear();nav();warm();(async()=>{for(const id of l)await dec(id).catch(()=>{})})();try{navigator.wakeLock&&navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}}})();
+ b.onclick=()=>{started=true;AC.resume();$('#dStart').close();effect('S01');done.clear();nav();warm();(async()=>{for(const id of l)await dec(id).catch(()=>{})})();lock()}})();
 </script>
 
 </body></html>
