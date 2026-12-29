@@ -21,6 +21,8 @@
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html{touch-action:manipulation}
 html,body{height:100%}
+/* full-height views leave out the status bar and home bar when opened from the iPad / iPhone home screen */
+:root{--full:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))}
 body{margin:0;color:var(--ink);font:17px/1.5 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
  background:linear-gradient(180deg,#0d0a14 0%,#1a0c2e 45%,#47103f 78%,#9c1239 100%) fixed;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
 body.playing{background:var(--night);overflow:hidden;overscroll-behavior:none}
@@ -213,7 +215,7 @@ body[data-role=screen] .team button{min-height:60px;font-size:20px}
 </section>
 
 <style>
-#play{height:100dvh;gap:12px;padding:12px}
+#play{height:var(--full);gap:12px;padding:12px}
 #play.on{display:grid;grid-template-columns:minmax(0,1fr) 270px}
 .board{position:relative;background:#0a0810;border:3px solid #2d2238;border-radius:16px;overflow:hidden;touch-action:none}
 .board canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
@@ -361,7 +363,7 @@ body:not([data-role=screen]) #tbBtns.on,body[data-role=screen].fallback #tbBtns.
 </section>
 
 <style>
-#pad,#guess{height:100dvh;flex-direction:column;gap:10px;padding:10px}
+#pad,#guess{height:var(--full);flex-direction:column;gap:10px;padding:10px}
 #gTeam{flex:1;font-weight:900;font-size:22px}#gTime{font-size:46px;line-height:1}#gTime.low{color:var(--red)}
 #gScore{font-size:34px;line-height:1;color:var(--gold);min-width:2ch;text-align:center}
 #gHint{font-weight:900;font-size:24px;color:#fff;background:rgba(13,10,20,.92);border:2px solid #2A2140;border-radius:10px;padding:2px 14px;display:none}#gHint.on{display:inline-block}#gHint b{color:var(--gold);font-family:Anton,sans-serif;font-weight:400;letter-spacing:.15em}
@@ -375,7 +377,7 @@ body[data-role=guess] #sky{display:none}
 .pbar button{min-height:50px;font-size:17px;padding:8px 16px}
 #padWrap{flex:1;min-height:0;min-width:0;display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center}#padBoard{width:100%;height:100%;flex:none}#padTip{display:none;margin:0;font-weight:900;font-size:20px;color:var(--gold)}@media (orientation:portrait){#padTip{display:block}}
 #pover .eyes{font-size:clamp(40px,7vw,80px)}
-#remote{flex-direction:column;gap:14px;padding:16px;max-width:560px;margin:0 auto;width:100%;min-height:100dvh}
+#remote{flex-direction:column;gap:14px;padding:16px;max-width:560px;margin:0 auto;width:100%;min-height:var(--full)}
 .rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font-weight:900;font-size:20px}
 .rhead .anton{font-size:34px;line-height:1}
 #rmTime{font-size:56px!important}
