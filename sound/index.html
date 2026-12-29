@@ -107,7 +107,7 @@ td:first-child{font-weight:800;white-space:nowrap}.ok{color:var(--green);font-we
 <section id="bar" aria-label="播放控制"><div id="now" aria-live="polite"><strong>沒有播放</strong><span></span></div>
 <div id="ctl"><label>音量<input id="vol" type="range" min="0" max="100" value="85"></label>
 <button id="bGap"><kbd>0</kbd>空檔音樂</button><button id="bDuck" aria-pressed="false"><kbd>M</kbd>壓低，讓人講話</button><button id="bFade"><kbd>空白鍵</kbd>淡出停止</button><button id="bKill"><kbd>Esc</kbd>立刻全靜音</button><button id="bFix" title="聲音突然不見時按這裡，會從剛剛的地方接著播">沒聲音？重新接上</button></div></section>
-<dialog id="dStart"><div><h2>尾牙音控台</h2><p>先選段落，再按按鈕，就會播放。短音效再按一次就停。</p><p>用手機聽的話，記得關掉靜音模式。尾牙當天請用資料夾裡的離線版，不用網路。</p><button class="big" id="bStart" disabled>音效載入中</button></div></dialog>
+<dialog id="dStart"><div><h2>尾牙音控台</h2><p>先選段落，再按按鈕就會播放。音樂再按一次會淡出暫停，再按一次接著播。短音效再按一次就停。</p><p>用手機聽的話，記得關掉靜音模式。尾牙當天請用資料夾裡的離線版，不用網路。</p><button class="big" id="bStart" disabled>音效載入中</button></div></dialog>
 <dialog id="dSongs"><div><h2>換成正式歌曲</h2><p>把買來的歌改成下面的檔名，放進這個檔案旁邊的「自選歌曲」資料夾，再重新整理這一頁。找到檔案時，按鈕會自動改播正式歌曲。沒放的就播原創音樂。</p><table id="tSongs"></table><p>副檔名用 .m4a 或 .mp3 都可以。進場和用餐可以放很多首，依 01-1、01-2、01-3 接續播放，最多 12 首。</p><p>右邊的短音效也能換：檔名用按鍵的字母，例如 F.mp3 會換掉 F 的喇叭。</p><button class="big" id="bCloseSongs">關閉</button></div></dialog>
 <script>
 const MAN={"01": {"loop": 1, "s": 0.25, "e": 176.576531, "d": 176.326531}, "01h": {"loop": 0, "s": 0.25, "e": 6.25, "d": 6.0}, "02": {"loop": 0, "s": 0, "e": 45.6, "d": 45.6}, "03": {"loop": 0, "s": 0, "e": 21.436349, "d": 21.436349}, "04A": {"loop": 0, "s": 0, "e": 13.1, "d": 13.1}, "04B": {"loop": 1, "s": 0.25, "e": 65.704535, "d": 65.454535}, "04Bh": {"loop": 0, "s": 0.25, "e": 5.25, "d": 5.0}, "05": {"loop": 1, "s": 0.25, "e": 61.202381, "d": 60.952381}, "05h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "06": {"loop": 0, "s": 0, "e": 27.725805, "d": 27.725805}, "07": {"loop": 1, "s": 0.25, "e": 60.25, "d": 60.0}, "07h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "08": {"loop": 0, "s": 0, "e": 5.2, "d": 5.2}, "09": {"loop": 0, "s": 0, "e": 17.088231, "d": 17.088231}, "10": {"loop": 1, "s": 0.25, "e": 55.634626, "d": 55.384626}, "10h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "11": {"loop": 1, "s": 0.25, "e": 51.45, "d": 51.2}, "11h": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "12": {"loop": 1, "s": 0.25, "e": 134.203492, "d": 133.953492}, "12h": {"loop": 0, "s": 0.25, "e": 6.25, "d": 6.0}, "13A": {"loop": 1, "s": 0.25, "e": 66.456893, "d": 66.206893}, "13Ah": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "13B": {"loop": 1, "s": 0.25, "e": 66.456893, "d": 66.206893}, "13Bh": {"loop": 0, "s": 0.25, "e": 4.25, "d": 4.0}, "14": {"loop": 1, "s": 0.25, "e": 58.431814, "d": 58.181814}, "14h": {"loop": 0, "s": 0.25, "e": 5.25, "d": 5.0}, "15": {"loop": 1, "s": 0.25, "e": 106.916667, "d": 106.666667}, "15h": {"loop": 0, "s": 0.25, "e": 6.25, "d": 6.0}, "16": {"loop": 0, "s": 0, "e": 7.2, "d": 7.2}, "S01": {"loop": 0, "s": 0, "e": 1.640975, "d": 1.640975}, "S02": {"loop": 0, "s": 0, "e": 1.108435, "d": 1.108435}, "S03": {"loop": 0, "s": 0, "e": 12.2, "d": 12.2}, "S04": {"loop": 0, "s": 0, "e": 3.03873, "d": 3.03873}, "S05": {"loop": 0, "s": 0, "e": 9.999048, "d": 9.999048}, "S06": {"loop": 0, "s": 0, "e": 7.706825, "d": 7.706825}, "S07": {"loop": 0, "s": 0, "e": 2.124921, "d": 2.124921}, "S08": {"loop": 0, "s": 0, "e": 3.260363, "d": 3.260363}, "S09": {"loop": 0, "s": 0, "e": 5.154059, "d": 5.154059}, "S10": {"loop": 0, "s": 0, "e": 2.703311, "d": 2.703311}, "S11": {"loop": 0, "s": 0, "e": 5.88907, "d": 5.88907}, "S12": {"loop": 0, "s": 0, "e": 3.957347, "d": 3.957347}, "S13": {"loop": 0, "s": 0, "e": 1.870091, "d": 1.870091}, "S14": {"loop": 0, "s": 0, "e": 5.032268, "d": 5.032268}, "S15": {"loop": 0, "s": 0, "e": 3.416848, "d": 3.416848}};
@@ -117,8 +117,8 @@ const TYPE=id=>['08','09','16','S05'].includes(id)?'t':id[0]=='S'?'f':'m';
 const P=(id,when,label)=>({id,when,label});
 const SEG=[
 {t:'17:30',n:'進場',r:'17:30–18:00',p:'簡報第 1 頁',a:[P('01','17:30 開門就按，會一直循環。')],tip:'18:00 開場前 10 秒按空白鍵，讓音樂慢慢淡出。'},
-{t:'18:00',n:'開場',r:'18:00',p:'簡報第 1 頁，影片在第 2 頁',a:[P('02','燈暗、主持人準備出場時按。前奏悶悶的，像站在夜店門外。第 8 秒門打開，貝斯和鼓全部進來，主持人這時走出來。')],tip:'開場影片自己有聲音。播影片前先按空白鍵，確定這裡沒有音樂。'},
-{t:'18:00',n:'總經理致詞',r:'18:00–18:25',p:'簡報第 3–5 頁',a:[P('03','主持人喊出名字時按。總經理走到麥克風前，按空白鍵淡出。每一位都再按一次。','上台音樂'),P('S06','致詞結束時按。')],tip:'致詞中間不放任何音樂。'},
+{t:'18:00',n:'開場',r:'18:00',p:'簡報第 1 頁，影片在第 2 頁',a:[P('02','燈暗、主持人準備出場時按。前奏悶悶的，像站在夜店門外。第 8 秒門打開，貝斯和鼓全部進來，主持人這時走出來。')],tip:'開場影片自己有聲音。播影片前看左下角是「沒有播放」，還有聲音就按 Esc。空白鍵會接著播，別拿來當保險。'},
+{t:'18:00',n:'總經理致詞',r:'18:00–18:25',p:'簡報第 3–5 頁',a:[P('03','主持人喊出名字時按。總經理走到麥克風前，按空白鍵淡出。每一位都再按一次，會從頭播。','上台音樂'),P('S06','致詞結束時按。')],tip:'致詞中間不放任何音樂。'},
 {t:'18:25',n:'資深員工獎',r:'18:25–18:40',p:'簡報第 6 頁',a:[P('04','主持人說「頒發資深員工獎」時按。先吹號角，10 秒後自動接頒獎音樂，一直循環。'),P('S06','拍合照時按。')],tip:'唸得獎名字時按 M 壓低，唸完再按一次 M 回來。'},
 {t:'接著',n:'小朋友紅包',r:'18:40 前，接在資深員工獎後面',p:'簡報第 7 頁',a:[P('05','請小朋友上台時按，會一直循環。')],tip:'發完紅包按空白鍵淡出。'},
 {t:'接著',n:'開桌儀式',r:'接在小朋友紅包後面',p:'簡報第 8 頁',a:[P('06','畫面出現 LOADING 時按。前 8 秒聲音一路升高，第 8 秒鑼響，主持人這時喊「開桌」。')],tip:'活動流程表沒有列這一段，時間請再跟主持人確認。'},
@@ -155,6 +155,11 @@ async function findSongs(){for(const id of ['01','02','03','04','05','06','07','
 let cur=null,duck=false,fx={},tok=0;
 const dg=()=>duck?.2:1;
 function ramp(p,v,s,ac){const t=(ac||AC).currentTime;p.cancelScheduledValues(t);p.setValueAtTime(p.value,t);p.linearRampToValueAtTime(v,t+s)}
+// click, number key and space bar share one rule: playing -> fade out and pause, paused -> carry on
+let paused=null;
+const FRESH=new Set(['03','13A']);      // walk-on cues: a click always starts from the top
+function press(id){if(TYPE(id)!='m')return play(id);if(cur&&cur.id==id)return fade();if(last[id]&&!FRESH.has(id))return resume(id);play(id)}
+function space(){if(cur||Object.keys(fx).length||!paused)return fade();const l=last[paused];play(paused,l?l.p:0,l?l.i:0)}
 // position on a music track's own time line; loops fold back into one pass
 const HORN=9.6,full=id=>id=='04'?HORN+MAN['04B'].d:MAN[id].d;
 const last={};let lastId=null;
@@ -165,14 +170,14 @@ function posNow(){if(!cur)return 0;if(cur.el)return cur.el.currentTime||0;const 
 const lenNow=id=>cur&&cur.id==id&&cur.el?(cur.el.duration||0):useOwn[id]&&own[id]?own[id][(last[id]&&last[id].i)||0].d:full(id);
 function keep(id,p,i){if(p>.4){last[id]={p,i:i||0};lastId=id}else{delete last[id];if(lastId==id)lastId=null}}
 const resume=id=>{id=id||lastId;if(id&&last[id])play(id,last[id].p,last[id].i)};
-function seek(id,p){if(cur&&cur.id==id){if(cur.el)cur.el.currentTime=p;else play(id,p,0,true)}else{keep(id,p,last[id]&&last[id].i);draw()}}
+function seek(id,p){if(cur&&cur.id==id){if(cur.el)cur.el.currentTime=p;else play(id,p,0,true)}else{keep(id,p,last[id]&&last[id].i);paused=last[id]?id:null;draw()}}
 function stopCur(s,forget){if(!cur)return;const c=cur;if(!forget&&TYPE(c.id)=='m')keep(c.id,posNow(),c.i);cur=null;ghosts.add(c);setTimeout(()=>ghosts.delete(c),s*1000+300);if(c.el){c.fade=true;const v0=c.el.volume,t0=performance.now();const iv=setInterval(()=>{const k=c.cut?1:Math.min(1,(performance.now()-t0)/((c.fast?Math.min(s,.25):s)*1000));c.el.volume=v0*(1-k);if(k>=1){clearInterval(iv);c.el.pause();c.el.src=''}},25)}
  else{ramp(c.g.gain,0,s,c.ac);c.src.forEach(x=>{try{x.stop(c.ac.currentTime+s+.01)}catch(e){}})}}
 function elVol(){if(cur&&cur.el&&!cur.fade)cur.el.volume=Math.min(1,vol*vol*(CG[cur.id]||.6)*dg())}
 async function play(id,from=0,i=0,same=false){if(AC.state!='closed')AC.resume().catch(()=>{});const ty=TYPE(id);
  if(ty=='f')return effect(id);
  if(cur&&cur.id==id&&!same){if(id=='S05'){tok++;stopCur(.05);draw()}else flash();return}
- const my=++tok;if(!same)setDuck(false);
+ const my=++tok;if(!same){setDuck(false);paused=null}
  if(useOwn[id]&&own[id]){hush(id);stopCur(.3);const c={id,el:new Audio(),i:Math.min(i,own[id].length-1),list:own[id]};cur=c;const go=at=>{c.el.src=c.list[c.i].u;c.el.loop=c.list.length==1&&(isLoop(id)||id=='04');if(at)c.el.currentTime=at;elVol();c.el.play().catch(()=>{if(cur==c){useOwn[id]=false;cur=null;play(id)}})};
   c.el.onended=()=>{if(cur!=c)return;if(c.list.length>1){c.i=(c.i+1)%c.list.length;go(0)}else{cur=null;delete last[id];draw()}};go(from);mark(id);draw();return}
  const ids=id=='04'?['04A','04B','04Bh']:isLoop(id)?[id,id+'h']:[id];
@@ -192,11 +197,11 @@ async function effect(id){if(fx[id]){stopFx(id);return}
  if(useOwn[id]&&own[id]){const el=new Audio(own[id][0].u);el.volume=Math.min(1,vol*vol*1.1);fx[id]={el};light(id,1);mark(id);el.onended=()=>{if(fx[id]&&fx[id].el==el){delete fx[id];light(id,0)}};el.play().catch(()=>{delete fx[id];light(id,0);useOwn[id]=false;keycaps();effect(id)});return}
  const q=G,b=await dec(id);if(fx[id])return;if(q!=G)return effect(id);const s=AC.createBufferSource();s.buffer=b;const g=AC.createGain();g.gain.value=.95;s.connect(g);g.connect(master);s.start();fx[id]={s,g,ac:AC};light(id,1);s.onended=()=>{if(fx[id]&&fx[id].s==s){delete fx[id];light(id,0)}};mark(id)}
 function light(id,on){document.querySelectorAll('[data-id="'+id+'"]').forEach(e=>e.classList.toggle('live',!!on))}
-function flash(){const n=$('#now span');n.textContent='已經在播放了。要從頭，把進度條拉到最左邊。'; hold=performance.now()+2500}
+function flash(){const n=$('#now span');n.textContent='已經在播放了。'; hold=performance.now()+2500}
 let hold=0;
 function setDuck(v){duck=v;ramp(mus.gain,dg(),.35);elVol();$('#bDuck').setAttribute('aria-pressed',v);$('#bDuck').lastChild.textContent=v?'壓低中，按一下恢復':'壓低，讓人講話'}
-const fade=()=>{tok++;if(!cur)Object.keys(fx).forEach(k=>stopFx(k,.4));stopCur(2.5);draw();setTimeout(()=>{if(!cur&&duck)setDuck(false)},2600)};
-const kill=()=>{tok++;stopCur(.04);Object.keys(fx).forEach(k=>stopFx(k));if(duck)setDuck(false);draw()};
+const fade=()=>{tok++;if(cur)paused=TYPE(cur.id)=='m'?cur.id:null;if(!cur)Object.keys(fx).forEach(k=>stopFx(k,.4));stopCur(2.5);draw();setTimeout(()=>{if(!cur&&duck)setDuck(false)},2600)};
+const kill=()=>{tok++;if(cur)paused=TYPE(cur.id)=='m'?cur.id:null;stopCur(.04);Object.keys(fx).forEach(k=>stopFx(k));if(duck)setDuck(false);draw()};
 // ---- if the browser loses the sound output (Safari after switching desktops, headphones or a projector changing),
 // open a fresh audio engine and carry on from the same spot. Safari only lets a new engine start inside a press,
 // so coming back restarts the engine we already have, and the first press after that moves everything to a new one.
@@ -234,10 +239,10 @@ function draw(){if(drag){redraw=true;return}const s=SEG[si],m=$('#stage');m.inne
  s.a.forEach((a,i)=>{const b=document.createElement('div'),ty=TYPE(a.id);b.className='pad'+(ty=='t'?' sting':ty=='f'?' fx':'');b.dataset.id=a.id;const o=useOwn[a.id]&&own[a.id];
   const len=o?'':a.id=='04'||isLoop(a.id)?'循環':Math.round(MAN[a.id].d)+' 秒';
   b.innerHTML='<button class="hit"><kbd>'+(i+1)+'</kbd><strong>'+(a.label||NAME[a.id])+'</strong><em>'+len+'</em><span>'+a.when+'</span></button>'+(ty=='m'?'<div class="seek"><output></output><input type="range" min="0" max="1000" value="0" aria-label="'+(a.label||NAME[a.id])+'播放位置"><output></output><button class="resume" hidden></button></div>':ty=='t'?'<i></i>':'');
-  const h=b.querySelector('.hit');h.onclick=()=>{play(a.id);h.blur()};
+  const h=b.querySelector('.hit');h.onclick=()=>{press(a.id);h.blur()};
   if(ty=='m'){const r=b.querySelector('input'),at=()=>r.value/1000*lenNow(a.id);r.onpointerdown=()=>{drag=a.id};r.oninput=()=>{r.style.setProperty('--p',r.value/10+'%');b.querySelector('output').textContent=fmt(at())};
    r.onchange=()=>{const p=Math.min(at(),lenNow(a.id)-.2);drag=null;redraw=false;seek(a.id,p)};r.onpointerup=r.onpointercancel=()=>setTimeout(()=>{r.blur();if(drag){drag=null;if(redraw){redraw=false;draw()}}},0);
-   b.querySelector('.resume').onclick=()=>resume(a.id)}
+   b.querySelector('.resume').onclick=()=>FRESH.has(a.id)?resume(a.id):play(a.id)}
 if(cur&&cur.id==a.id||fx[a.id])b.classList.add('live');m.append(b);
   if(own[a.id]){const w=document.createElement('button');w.className='swap';w.textContent=useOwn[a.id]?'目前用正式歌曲 '+own[a.id].map(x=>x.f).join('、')+'，改播原創音樂':'目前用原創音樂，改播正式歌曲 '+own[a.id].map(x=>x.f).join('、');w.onclick=()=>{useOwn[a.id]=!useOwn[a.id];draw()};m.append(w)}});
  if(s.tip){const p=document.createElement('p');p.id='tip';p.textContent=s.tip;m.append(p)}
@@ -248,26 +253,26 @@ function songs(){const n=Object.values(own).reduce((a,l)=>a+l.length,0);$('#song
 const KN=c=>c.slice(3);
 function keycaps(){document.querySelectorAll('.key').forEach(b=>{const id=b.dataset.id,o=useOwn[id]&&own[id];b.querySelector('u').textContent=o?'自選':'';b.title=NAME[id]+(o?'（'+own[id][0].f+'）':'')})}
 [0,4,8].forEach(r=>{const d=document.createElement('div');KEYS.slice(r,r+4).forEach(([c,id])=>{const b=document.createElement('button');b.className='key';b.dataset.id=id;b.innerHTML='<small>'+KN(c)+'<u></u></small>'+SHORT[id];b.title=NAME[id];b.onclick=()=>{play(id);b.blur()};d.append(b)});$('#keys').append(d)});
-function tick0(){const n=$('#now strong'),s=$('#now span');if(!cur){n.textContent='沒有播放';if(performance.now()>hold)s.textContent=lastId?'「'+NAME[lastId]+'」停在 '+fmt(last[lastId].p)+'，按 Enter 接著播':'目前段落：'+SEG[si].n}
+function tick0(){const n=$('#now strong'),s=$('#now span');if(!cur){n.textContent='沒有播放';if(performance.now()>hold)s.textContent=paused&&last[paused]?'「'+NAME[paused]+'」停在 '+fmt(last[paused].p)+'，按空白鍵接著播':'目前段落：'+SEG[si].n}
  else{const seg=NAME[cur.id];let pr=0,tx='';if(cur.el){const e=cur.el;n.textContent=seg+'（正式歌曲 '+cur.list[cur.i].f+'）';pr=e.duration?e.currentTime/e.duration:0;tx=fmt(e.currentTime)+' / '+(e.duration?fmt(e.duration):'')+(e.loop||cur.list.length>1?'，播完會繼續':'')}
-  else{n.textContent=seg;const t=cur.ac.currentTime-cur.t0;if(cur.loopFrom!=null){const q=t-cur.loopFrom;pr=q<0?t/cur.loopFrom:(q%cur.len)/cur.len;tx='已播 '+fmt(t)+'，循環中，按空白鍵才會停'}else{pr=t/cur.len;tx='剩 '+fmt(cur.len-t)}}
+  else{n.textContent=seg;const t=cur.ac.currentTime-cur.t0;if(cur.loopFrom!=null){const q=t-cur.loopFrom;pr=q<0?t/cur.loopFrom:(q%cur.len)/cur.len;tx='已播 '+fmt(t)+'，循環中，按空白鍵或再點一次暫停'}else{pr=t/cur.len;tx='剩 '+fmt(cur.len-t)}}
   if(performance.now()>hold)s.textContent=(duck?'已壓低。':'')+tx;document.querySelectorAll('.pad.live[data-id="'+cur.id+'"] i').forEach(i=>i.style.width=Math.min(100,pr*100)+'%')}
  document.querySelectorAll('.pad .seek').forEach(k=>{const id=k.parentNode.dataset.id;if(drag==id)return;const L=lenNow(id),on=cur&&cur.id==id,p=on?posNow():last[id]?last[id].p:0,q=L?Math.min(1,p/L):0,[o,t]=k.querySelectorAll('output'),r=k.querySelector('input'),b=k.querySelector('.resume');
-  r.value=q*1000;r.style.setProperty('--p',q*100+'%');o.textContent=fmt(p);t.textContent=L?fmt(L):'';const show=!on&&!!last[id],w=show?'從 '+fmt(p)+' 接著播'+(lastId==id?'<kbd>Enter</kbd>':''):'';b.hidden=!show;if(b.dataset.w!=w){b.dataset.w=w;b.innerHTML=w}})
+  r.value=q*1000;r.style.setProperty('--p',q*100+'%');o.textContent=fmt(p);t.textContent=L?fmt(L):'';const show=!on&&!!last[id],w=show?(FRESH.has(id)?'從 '+fmt(p)+' 接著播':'從頭播'):'';b.hidden=!show;if(b.dataset.w!=w){b.dataset.w=w;b.innerHTML=w}})
  }
-function tick(){tick0();if(!started)return;const bad=!kicking&&(fixing||AC.state!='running');$('#bFix').classList.toggle('warn',bad);
+function tick(){tick0();{const b=$('#bFade'),w=!cur&&paused&&!Object.keys(fx).length?'接著播':'淡出停止';if(b.dataset.w!=w){b.dataset.w=w;b.innerHTML='<kbd>空白鍵</kbd>'+w}}if(!started)return;const bad=!kicking&&(fixing||AC.state!='running');$('#bFix').classList.toggle('warn',bad);
  if(bad&&performance.now()>hold){$('#now strong').textContent=fixing?'正在重新接上聲音…':'聲音被系統暫停了';$('#now span').textContent=fixing?'馬上好，會從剛剛的地方接著播':'點一下畫面任何地方就會恢復。還是沒聲音，按「沒聲音？重新接上」'}}
 setInterval(tick,120);
 $('#bFix').onclick=async()=>{if(cur&&cur.el){const e=cur.el,p=e.currentTime;e.load();e.currentTime=p;e.play().catch(()=>{});need=true}else if(busy())await rebuild();else{fresh();effect('S01')}say('已重新接上。還是沒聲音的話，請看電腦的音量和聲音輸出裝置。')};
 $('#vol').oninput=e=>{vol=e.target.value/100;ramp(master.gain,vol*vol,.05);elVol();try{localStorage.setItem('vol',vol)}catch(x){}};
-$('#bFade').onclick=fade;$('#bKill').onclick=kill;$('#bDuck').onclick=()=>setDuck(!duck);$('#bGap').onclick=()=>play('12');$('#bCloseSongs').onclick=()=>$('#dSongs').close();
+$('#bFade').onclick=space;$('#bKill').onclick=kill;$('#bDuck').onclick=()=>setDuck(!duck);$('#bGap').onclick=()=>press('12');$('#bCloseSongs').onclick=()=>$('#dSongs').close();
 document.querySelectorAll('#ctl button').forEach(b=>b.addEventListener('click',()=>b.blur()));$('#vol').addEventListener('change',e=>e.target.blur());
 addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if($('#dStart').open){return}if($('#dSongs').open)return;const c=e.code;let ok=true;
  if(e.target.type=='range'&&/^(Arrow|Home|End|Page)/.test(c))return;
- if(e.repeat){if(c=='Space')e.preventDefault();return}
- if(c=='Space')fade();else if(c=='Escape')kill();else if(c=='KeyM')setDuck(!duck);else if(c=='ArrowRight')go(si+1);else if(c=='ArrowLeft')go(si-1);
- else if(c=='Enter'||c=='NumpadEnter'){if(e.target.tagName=='BUTTON'||e.target.tagName=='A')return;if(!cur||lastId!=cur.id)resume()}
- else if(c=='Digit0'||c=='Numpad0')play('12');else if(/^(Digit|Numpad)[1-9]$/.test(c)){const a=SEG[si].a[+c.slice(-1)-1];if(a)play(a.id)}else{const k=KEYS.find(x=>x[0]==c);if(k)play(k[1]);else ok=false}
+ if(e.repeat){if(c=='Space'||c=='Enter'||c=='NumpadEnter')e.preventDefault();return}
+ if(c=='Space')space();else if(c=='Escape')kill();else if(c=='KeyM')setDuck(!duck);else if(c=='ArrowRight')go(si+1);else if(c=='ArrowLeft')go(si-1);
+ else if(c=='Enter'||c=='NumpadEnter'){}
+ else if(c=='Digit0'||c=='Numpad0')press('12');else if(/^(Digit|Numpad)[1-9]$/.test(c)){const a=SEG[si].a[+c.slice(-1)-1];if(a)press(a.id)}else{const k=KEYS.find(x=>x[0]==c);if(k)play(k[1]);else ok=false}
  if(ok)e.preventDefault()});
 addEventListener('beforeunload',e=>{if(cur){e.preventDefault();e.returnValue=''}});
 // ---- loading: everything short up front, long loops only around the current step
